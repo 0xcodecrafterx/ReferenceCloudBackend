@@ -14,7 +14,7 @@ SECRET_KEY = config("SECRET_KEY", default="insecure@referencecloud.settings.loca
 
 DEBUG = config("DEBUG", default=True, cast=bool)
 
-ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="127.0.0.1,localhost", cast=Csv())
+ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="0.0.0.0,127.0.0.1,localhost", cast=Csv())
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -79,7 +79,9 @@ TEMPLATES = [
 
 DATABASES = {
     "default": dj_database_url.config(
-        default=config("DATABASE_URL", default="postgres://referencecloud:referencecloud@localhost:5432/referencecloud"),
+        default=config(
+            "DATABASE_URL", default="postgres://referencecloud:referencecloud@localhost:5432/referencecloud"
+        ),
         conn_max_age=600,
     )
 }
