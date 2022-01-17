@@ -1,4 +1,26 @@
 # ReferenceCloudBackend
 
-###Requirements:
-Runs on Python3.10
+## Requirements:
+Runs on **Python3.10**
+
+**Dev Setup, running via terminal**
+1. Create virtualenvironment
+2. Ensure you're in the same directory as [manage.py](manage.py).
+3. Run `cp .env.example .env`, and populate necessary values
+4. Install requirements `pip install -r requirements/dev.txt`
+5. Run migrations `./manage.py migrate --settings="referencecloud.settings.dev`
+6. Access site at [http://localhost:8000/](http://localhost:8000/)
+
+
+**Dev Setup, running via docker-compose**
+1. Ensure you have docker running and `docker-compose` installed
+2. Ensure you're in the same directory as [manage.py](manage.py).
+3. Run `cp .env.example .env`, and populate necessary values
+4. Run `docker-compose up`
+5. Open a new terminal and run `docker-compose run backend manage migrate`
+6. Access site at [http://localhost:8000/](http://localhost:8000/)
+
+## Changing Environments
+- This project uses [python decouple](https://pypi.org/project/python-decouple/) for reading values from environment.
+- The environment variable `RC_ENVIRONMENT` can be used to change different environments.
+  - The available values are `dev`, `production`, `tests`; defaulted to `dev`

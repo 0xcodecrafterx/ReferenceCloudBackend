@@ -53,7 +53,7 @@ SITE_ID = 2
 # Provider specific settings for dj rest auth/allauth
 SOCIALACCOUNT_PROVIDERS = {
     "auth0": {
-        "AUTH0_URL": "https://dev-b-fxjiw0.us.auth0.com/api/v2",
+        "AUTH0_URL": config("AUTH0_URL", default="http://localhost:8000/changeme"),
     }
 }
 
