@@ -19,6 +19,8 @@ services:
         mode: host
     stdin_open: true
     tty: true
+    volumes:
+      - .:/code
 #    depends_on:
 #      - db
     extra_hosts:

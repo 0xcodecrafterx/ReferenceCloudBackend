@@ -32,7 +32,13 @@ function _wait_database () {
 
 function _install_python_deps () {
   title "install-python-deps"
-  pip install -r $RC_ENVIRONMENT.txt
+  if [ $1 ]; then
+    title "Installing ${1}"
+    pip install $1
+  else
+    title "Installing all packages from requirements/${RC_ENVIRONMENT}.txt"
+    pip install -r requirements/$RC_ENVIRONMENT.txt
+  fi
 
 }
 
@@ -53,7 +59,7 @@ case $CMD in
   help)
     echo "
     Usage:
-      docker-compose run referencecloud <command>
+      docker-compose run backend <command>
 
       commands:
         help: This help text.
@@ -61,8 +67,8 @@ case $CMD in
         manage:
             Executes Django management command. You can add manage sub commands
             such as:
-            $ docker-compose run referencecloud manage migrate
-            $ docker-compose run referencecloud manage --help
+            $ docker-compose run backend manage migrate
+            $ docker-compose run backend manage --help
 
         pip-install:
             Install the application development dependencies. This is required
