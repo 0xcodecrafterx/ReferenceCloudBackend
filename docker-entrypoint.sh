@@ -14,21 +14,6 @@ function title () {
     echo -e "${C_RED}*** $* ***${C_RESET}"
 }
 
-function _wait_database () {
-  # Wait until the database is up and running.
-  # REF: https://docs.docker.com/compose/startup-order/
-
-  RETRIES=5
-  until psql postgres --command='\q'; do
-    >&2 echo "Waiting for postgres server: Remaining attempts: $((RETRIES--))"
-    if [ $RETRIES -eq 0 ]; then
-      echo "Waiting for postgres server: Can't access postgres server. Check database logs for errors."
-      exit 1
-    fi
-    sleep 6
-  done
-  >&2 echo "Waiting for postgres server: Server is up."
-}
 
 function _install_python_deps () {
   title "install-python-deps"
@@ -87,7 +72,6 @@ case $CMD in
   ;;
 
   manage)
-#    _wait_database
     ./manage.py "$@"
   ;;
 
