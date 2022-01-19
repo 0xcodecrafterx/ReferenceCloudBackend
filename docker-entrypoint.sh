@@ -71,13 +71,6 @@ case $CMD in
   ;;
 
   manage)
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-    _wait_database
->>>>>>> Try docker postgres
-=======
->>>>>>> docker postgres fix
     ./manage.py "$@"
   ;;
 
