@@ -72,14 +72,16 @@ case $CMD in
 
   manage)
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
     _wait_database
 >>>>>>> Try docker postgres
+=======
+>>>>>>> docker postgres fix
     ./manage.py "$@"
   ;;
 
   runserver)
-      _wait_database
     ./manage.py runserver 0.0.0.0:8000 "$@"
   ;;
 
