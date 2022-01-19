@@ -18,7 +18,8 @@ services:
     volumes:
       - .:/code
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     stdin_open: true
     tty: true
 
@@ -26,6 +27,11 @@ services:
     container_name: db
     image: postgres:14.1-bullseye
     restart: unless-stopped
+    healthcheck:
+      test: /usr/bin/pg_isready -U "${POSTGRES_USER}"
+      interval: 5s
+      timeout: 10s
+      retries: 120
     env_file:
       - .env
     environment:

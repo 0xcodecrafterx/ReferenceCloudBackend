@@ -48,7 +48,7 @@ INTERNAL_IPS = ["127.0.0.1"]
 
 WSGI_APPLICATION = "referencecloud.wsgi.application"
 
-SITE_ID = 2
+SITE_ID = 1
 
 # Provider specific settings for dj rest auth/allauth
 SOCIALACCOUNT_PROVIDERS = {
@@ -105,7 +105,7 @@ TEMPLATES = [
 DATABASES = {
     "default": dj_database_url.config(
         default=config(
-            "DATABASE_URL", default="postgres://referencecloud:referencecloud@localhost:5432/referencecloud"
+            "DATABASE_URL", default="postgres://referencecloud:referencecloud@db:5432/referencecloud"
         ),
         conn_max_age=600,
     )
