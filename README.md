@@ -26,3 +26,8 @@ Runs on **Python3.10**
 - This project uses [python decouple](https://pypi.org/project/python-decouple/) for reading values from environment.
 - The environment variable `RC_ENVIRONMENT` can be used to change different environments.
   - The available values are `dev`, `production`, `tests`; defaulted to `dev`
+
+
+## API Docs
+- We use [drf-yasg](https://pypi.org/project/drf-yasg/) to automagically generate documentation for our API endpoints
+- The swagger documentation is only available in the dev environment at [localhost:8000/docs/](http://localhost:8000/docs/)

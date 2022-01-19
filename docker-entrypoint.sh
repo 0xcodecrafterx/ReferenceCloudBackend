@@ -14,7 +14,6 @@ function title () {
     echo -e "${C_RED}*** $* ***${C_RESET}"
 }
 
-
 function _install_python_deps () {
   title "install-python-deps"
   if [ $1 ]; then
