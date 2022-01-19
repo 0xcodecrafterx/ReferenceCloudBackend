@@ -6,8 +6,6 @@ services:
       dockerfile: Dockerfile
       args:
         - RC_ENVIRONMENT=dev
-        - DATABASE_URL=postgres://referencecloud:referencecloud@localhost:5432/referencecloud
-        - DJANGO_SETTINGS_MODULE=referencecloud.settings.dev
     restart: unless-stopped
     container_name: referencecloud
     env_file:
@@ -17,29 +15,30 @@ services:
         published: 8000
         protocol: tcp
         mode: host
-    stdin_open: true
-    tty: true
     volumes:
       - .:/code
-#    depends_on:
-#      - db
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    depends_on:
+      - db
+    stdin_open: true
+    tty: true
 
-#  db:
-#    container_name: db
-#    image: postgres:14.1-bullseye
-#    restart: unless-stopped
-#    env_file:
-#      - .env
-#    environment:
-#      POSTGRES_DB: "${POSTGRES_DB}"
-#      POSTGRES_USER: "${_POSTGRES_USER}"
-#      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
-#    volumes:
-#      - postgres-data:/var/lib/postgresql/data
-#    ports:
-#      - "5432"
+  db:
+    container_name: db
+    image: postgres:14.1-bullseye
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB}"
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - target: 5432
+        published: 5432
+        protocol: tcp
+        mode: host
 
 volumes:
   postgres-data:

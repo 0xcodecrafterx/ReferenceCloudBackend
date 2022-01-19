@@ -19,7 +19,7 @@ function _wait_database () {
   # REF: https://docs.docker.com/compose/startup-order/
 
   RETRIES=5
-  until psql postgres --command='\q'; do
+  until psql -U ${POSTGRES_USER} --command='\q'; do
     >&2 echo "Waiting for postgres server: Remaining attempts: $((RETRIES--))"
     if [ $RETRIES -eq 0 ]; then
       echo "Waiting for postgres server: Can't access postgres server. Check database logs for errors."
@@ -87,11 +87,12 @@ case $CMD in
   ;;
 
   manage)
-#    _wait_database
+    _wait_database
     ./manage.py "$@"
   ;;
 
   runserver)
+      _wait_database
     ./manage.py runserver 0.0.0.0:8000 "$@"
   ;;
 
