@@ -8,8 +8,10 @@ Runs on **Python3.10**
 2. Ensure you're in the same directory as [manage.py](manage.py).
 3. Run `cp .env.example .env`, and populate necessary values
 4. Install requirements `pip install -r requirements/dev.txt`
-5. Run migrations `./manage.py migrate --settings="referencecloud.settings.dev`
-6. Access site at [http://localhost:8000/](http://localhost:8000/)
+5. Install postgresql, and ensure db is up and running at port 5432
+6. Update `.env` file according to DB host and port
+7. Run migrations `./manage.py migrate --settings="referencecloud.settings.dev`
+8. Access site at [http://localhost:8000/](http://localhost:8000/)
 
 
 **Dev Setup, running via docker-compose**
