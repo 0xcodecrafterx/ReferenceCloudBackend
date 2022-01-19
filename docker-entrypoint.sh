@@ -14,7 +14,6 @@ function title () {
     echo -e "${C_RED}*** $* ***${C_RESET}"
 }
 
-
 function _install_python_deps () {
   title "install-python-deps"
   if [ $1 ]; then
@@ -72,10 +71,15 @@ case $CMD in
   ;;
 
   manage)
+<<<<<<< HEAD
+=======
+    _wait_database
+>>>>>>> Try docker postgres
     ./manage.py "$@"
   ;;
 
   runserver)
+      _wait_database
     ./manage.py runserver 0.0.0.0:8000 "$@"
   ;;
 
