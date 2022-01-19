@@ -14,7 +14,9 @@ SECRET_KEY = config("SECRET_KEY", default="insecure@referencecloud.settings.loca
 
 DEBUG = config("DEBUG", default=True, cast=bool)
 
-ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="0.0.0.0,127.0.0.1,localhost", cast=Csv())
+ALLOWED_HOSTS = config(
+    "ALLOWED_HOSTS", default="0.0.0.0,127.0.0.1,localhost", cast=Csv()
+)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -27,15 +29,12 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework.authtoken",
     "dj_rest_auth",
-
     "django.contrib.sites",
     "allauth",
     "allauth.account",
     "dj_rest_auth.registration",
-
-    'allauth.socialaccount',
-    'allauth.socialaccount.providers.auth0',
-
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.auth0",
     "referencecloud.apps.accounts",
     "referencecloud.apps.core",
 ]
@@ -105,7 +104,8 @@ TEMPLATES = [
 DATABASES = {
     "default": dj_database_url.config(
         default=config(
-            "DATABASE_URL", default="postgres://referencecloud:referencecloud@db:5432/referencecloud"
+            "DATABASE_URL",
+            default="postgres://referencecloud:referencecloud@db:5432/referencecloud",
         ),
         conn_max_age=600,
     )
@@ -117,11 +117,9 @@ DATABASES = {
 # ==============================================================================
 AUTHENTICATION_BACKENDS = [
     # `allauth` specific authentication methods, such as login by e-mail
-    'allauth.account.auth_backends.AuthenticationBackend',
-
+    "allauth.account.auth_backends.AuthenticationBackend",
     # Needed to login by username in Django admin, regardless of `allauth`
-    'django.contrib.auth.backends.ModelBackend',
-
+    "django.contrib.auth.backends.ModelBackend",
 ]
 
 AUTH_PASSWORD_VALIDATORS = [
