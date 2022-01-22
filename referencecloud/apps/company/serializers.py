@@ -1,9 +1,9 @@
-from rest_framework.serializers import ModelSerializer
-
 from .models import Company
+from referencecloud.apps.core.serializers import BaseModelSerializer
 
 
-class CompanySerializer(ModelSerializer):
+class CompanySerializer(BaseModelSerializer):
     class Meta:
         model = Company
-        fields = ("name", "size", "industry")
+        fields = ("id", "name", "size", "industry")
+        read_only_fields = ("id",)
