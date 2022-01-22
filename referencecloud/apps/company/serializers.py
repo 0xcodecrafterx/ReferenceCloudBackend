@@ -1,12 +1,8 @@
-from rest_framework import serializers
-from rest_framework.serializers import ModelSerializer
-
 from .models import Company
+from referencecloud.apps.core.serializers import BaseModelSerializer
 
 
-class CompanySerializer(ModelSerializer):
-    id = serializers.UUIDField(source="external_id")
-
+class CompanySerializer(BaseModelSerializer):
     class Meta:
         model = Company
         fields = ("id", "name", "size", "industry")
