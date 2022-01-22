@@ -6,4 +6,4 @@ from .models import Company
 class CompanySerializer(ModelSerializer):
     class Meta:
         model = Company
-        fields = ("external_id", "name", "size", "industry")
+        fields = ("name", "size", "industry")

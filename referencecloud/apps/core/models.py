@@ -1,7 +1,7 @@
 import uuid
-from datetime import datetime
 
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 
@@ -57,11 +57,11 @@ class BaseModel(models.Model):
             kwargs.pop("no_validate")
 
         # the object is being created at this point
-        # datetime.now because we have USE_TZ True and it'll always generate timezone
+        # datetime.now because we have USE_TZ True, and it'll always generate timezone
         # aware utc times
         if not self.pk:
-            self.created_at = datetime.now()
+            self.created_at = timezone.now()
 
-        self.updated_at = datetime.now()
+        self.updated_at = timezone.now()
 
         super(BaseModel, self).save(*args, **kwargs)
