@@ -22,10 +22,12 @@ from drf_yasg.views import get_schema_view
 from rest_framework import permissions
 
 from referencecloud.apps.accounts import urls as account_urls
+from referencecloud.apps.company import urls as company_urls
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include(account_urls)),
+    path("company/", include(company_urls)),
 ]
 
 schema_view = get_schema_view(

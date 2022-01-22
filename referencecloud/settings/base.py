@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount.providers.auth0",
     "referencecloud.apps.accounts",
     "referencecloud.apps.core",
+    "referencecloud.apps.company",
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

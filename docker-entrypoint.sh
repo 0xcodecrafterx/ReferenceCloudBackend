@@ -16,14 +16,14 @@ function title () {
 
 function _install_python_deps () {
   title "install-python-deps"
-  if [ $1 ]; then
-    title "Installing ${1}"
-    pip install $1
-  else
+  # if no arguments supplied, install all requirements
+  if [ "$#" -eq  "0" ]; then
     title "Installing all packages from requirements/${RC_ENVIRONMENT}.txt"
     pip install -r requirements/$RC_ENVIRONMENT.txt
+  else
+    title "Installing ${@}"
+    pip install $@
   fi
-
 }
 
 function _collect_static () {
@@ -67,7 +67,7 @@ case $CMD in
   ;;
 
   pip-install)
-    _install_python_deps
+    _install_python_deps "$@"
   ;;
 
   manage)
