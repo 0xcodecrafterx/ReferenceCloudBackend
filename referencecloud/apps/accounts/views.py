@@ -17,4 +17,4 @@ class UserListView(generics.ListAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [UserGroupPermission]
-    required_permissions = ('view_user')
+    required_permissions = ('view_user',)

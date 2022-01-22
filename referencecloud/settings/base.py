@@ -1,10 +1,10 @@
 from pathlib import Path
-
+import sys, os
 import dj_database_url
 from decouple import Csv, config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
+sys.path.insert(0, os.path.join(BASE_DIR, 'apps'))
 
 # ==============================================================================
 # CORE SETTINGS
@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount.providers.auth0",
     "referencecloud.apps.accounts",
     "referencecloud.apps.core",
+    "referencecloud.apps.common",
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -156,6 +157,7 @@ USE_L10N = True
 USE_TZ = True
 
 LOCALE_PATHS = [BASE_DIR / "locale"]
+ACCOUNT_ADAPTER = 'accounts.account_adapter.NoNewUsersAccountAdapter'
 
 
 # ==============================================================================
