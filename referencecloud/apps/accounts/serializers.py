@@ -15,6 +15,8 @@ class UserImageuploadSerializer(serializers.ModelSerializer):
         fields = ('profile_picture',)
 
     def validate_profile_picture(self, val):
+        if not val:
+            raise serializers.ValidationError("Please provide valid file")
         valid_image_size = CommonUtil.has_valid_image_size(val)
         if not valid_image_size:
             raise serializers.ValidationError("File Size is too big")
