@@ -23,10 +23,12 @@ from rest_framework import permissions
 from django.conf.urls.static import static
 
 from referencecloud.apps.accounts import urls as account_urls
+from referencecloud.apps.company import urls as company_urls
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include(account_urls)),
+    path("company/", include(company_urls)),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
