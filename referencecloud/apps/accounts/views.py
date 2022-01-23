@@ -5,7 +5,7 @@ from .models import User
 from .serializers import UserSerializer, UserImageuploadSerializer
 from common.permissions import UserGroupPermission
 from django.shortcuts import get_object_or_404
-
+from rest_framework.permissions import IsAuthenticated
 
 class Auth0Login(SocialLoginView):
     adapter_class = Auth0OAuth2Adapter
@@ -27,5 +27,4 @@ class UserImageUploadView(generics.CreateAPIView):
     """
     queryset = User.objects.all()
     serializer_class = UserImageuploadSerializer
-    def get_object(self):
-        return get_object_or_404(self.queryset, **{'id': self.request.user.id})
+    permission_classes = (IsAuthenticated,)

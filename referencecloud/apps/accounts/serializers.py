@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from .models import User
 from common.utils import CommonUtil
-
+from referencecloud.apps.accounts.models import User
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -19,3 +19,11 @@ class UserImageuploadSerializer(serializers.ModelSerializer):
         if not valid_image_size:
             raise serializers.ValidationError("File Size is too big")
         return val
+
+    def create(self, validated_data):
+        user_id = self.context['request'].user.id
+        user = User.objects.get(id=user_id)
+        image = validated_data['profile_picture']
+        user.profile_picture = image
+        user.save()
+        return user
