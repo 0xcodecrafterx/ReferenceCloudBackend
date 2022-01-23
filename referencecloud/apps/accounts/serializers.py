@@ -23,7 +23,8 @@ class UserImageuploadSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         user_id = self.context['request'].user.id
         user = User.objects.get(id=user_id)
-        image = validated_data['profile_picture']
-        user.profile_picture = image
-        user.save()
+        image = validated_data.get('profile_picture')
+        if image:
+            user.profile_picture = image
+            user.save()
         return user
