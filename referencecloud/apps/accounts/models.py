@@ -25,7 +25,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         ),
     )
     date_joined = models.DateTimeField(_('date joined'), default=timezone.now)
-
+    profile_picture = models.ImageField(upload_to="images/", null=True)
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
 
