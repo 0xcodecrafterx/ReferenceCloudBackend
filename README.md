@@ -2,6 +2,8 @@
 
 ## Requirements:
 Runs on **Python3.10**
+**Docker version 20.10.12, build e91ed57**
+**docker-compose version 1.29.2, build 5becea4c**
 
 **Dev Setup, running via terminal**
 1. Create virtualenvironment
