@@ -12,12 +12,14 @@ def default_auth0_social_account(apps, schema_editor):
     :return:
     """
     SocialApp = apps.get_model("socialaccount", "SocialApp")
-    SocialApp.objects.create(
+    Site = apps.get_model("sites", "Site")
+    social_app = SocialApp.objects.create(
         name="Auth0 Backend Application",
         provider="auth0",
         client_id=config("AUTH0_CLIENT_ID", default="change this"),
         secret=config("AUTH0_CLIENT_SECRET", default="change this"),
     )
+    social_app.sites.add(Site.objects.first())
 
 
 def default_referencecloud_site(apps, schema_editor):

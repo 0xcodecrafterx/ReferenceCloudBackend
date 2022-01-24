@@ -1,5 +1,6 @@
-from .models import Company
 from referencecloud.apps.core.serializers import BaseModelSerializer
+
+from .models import Company
 
 
 class CompanySerializer(BaseModelSerializer):

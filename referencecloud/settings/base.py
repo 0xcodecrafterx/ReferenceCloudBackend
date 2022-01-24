@@ -54,6 +54,8 @@ SITE_ID = 1
 SOCIALACCOUNT_PROVIDERS = {
     "auth0": {
         "AUTH0_URL": config("AUTH0_URL", default="http://localhost:8000/changeme"),
+        # we only ask for the below information from Auth0
+        "SCOPE": ["openid", "email", "name"],
     }
 }
 

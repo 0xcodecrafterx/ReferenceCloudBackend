@@ -11,9 +11,10 @@ Runs on **Python3.10**
 3. Run `cp .env.example .env`, and populate necessary values
 4. Install requirements `pip install -r requirements/dev.txt`
 5. Install postgresql, and ensure db is up and running at port 5432
-6. Update `.env` file according to DB host and port
+6. Update `.env` file according to DB host and port; if you don't want to use postgres, use sqlite.
 7. Run migrations `./manage.py migrate --settings="referencecloud.settings.dev`
 8. Access site at [http://localhost:8000/](http://localhost:8000/)
+9. In order to create superuser use `./manage.py createsuperuser --settings="referencecloud.settings.dev`
 
 
 **Dev Setup, running via docker-compose**
@@ -23,6 +24,8 @@ Runs on **Python3.10**
 4. Run `docker-compose up`
 5. Open a new terminal and run `docker-compose run backend manage migrate`
 6. Access site at [http://localhost:8000/](http://localhost:8000/)
+7. In order to create superuser use `docker-compose run backend manage createsuperuser`
+
 
 ## Changing Environments
 - This project uses [python decouple](https://pypi.org/project/python-decouple/) for reading values from environment.
