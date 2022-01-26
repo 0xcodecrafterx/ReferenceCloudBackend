@@ -26,7 +26,10 @@ Runs on **Python3.10**
 6. Access site at [http://localhost:8000/](http://localhost:8000/)
 7. In order to create superuser use `docker-compose run backend manage createsuperuser`
 
-In case you'd like to pull the docker image from docker hub use `docker pull referencecloud/rc-server:latest`
+
+**Docker hub Instructions**
+1. `docker login`
+2. In case you'd like to pull the docker image from docker hub use `docker pull referencecloud/rc-server:latest`
 
 
 ## Changing Environments
