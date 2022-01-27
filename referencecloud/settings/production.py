@@ -34,3 +34,11 @@ sentry_sdk.init(
     release="referencecloud@%s" % referencecloud.__version__,
     integrations=[DjangoIntegration()],
 )
+
+
+# ==============================================================================
+# THIRD-PARTY APPS SETTINGS
+# ==============================================================================
+STATICFILES_STORAGE = 'storages.backends.s3boto3.S3StaticStorage'
+
+DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
