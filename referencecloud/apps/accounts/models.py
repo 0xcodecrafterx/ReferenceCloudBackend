@@ -12,6 +12,11 @@ from .utils import user_image_path
 
 class User(AbstractBaseUser, PermissionsMixin):
 
+    class UserGroups(models.TextChoices):
+        ADMIN = "A", _("Admin")
+        MANAGER = "M", _("Manager")
+        USER = "U", _("User")
+
     username_validator = UnicodeUsernameValidator()
 
     username = models.CharField(
