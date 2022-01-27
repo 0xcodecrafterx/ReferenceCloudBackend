@@ -1,3 +1,97 @@
-from django.db import models
+import uuid
 
-# Create your models here.
+from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
+from django.contrib.auth.validators import UnicodeUsernameValidator
+from django.db import models
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from .managers import CustomUserManager
+from .utils import user_image_path
+
+
+class User(AbstractBaseUser, PermissionsMixin):
+
+    username_validator = UnicodeUsernameValidator()
+
+    username = models.CharField(
+        _("username"),
+        max_length=150,
+        help_text=_(
+            "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only."
+        ),
+        validators=[username_validator],
+        error_messages={
+            "unique": _("A user with that username already exists."),
+        },
+        null=True,
+        blank=True,
+    )
+    external_id = models.UUIDField(
+        unique=True,
+        default=uuid.uuid4,
+        editable=False,
+        help_text=_("Can use this field for external communication."),
+    )
+    first_name = models.CharField(_("first name"), max_length=150, blank=True)
+    last_name = models.CharField(_("last name"), max_length=150, blank=True)
+    email = models.EmailField(_("email address"), unique=True)
+    is_staff = models.BooleanField(
+        _("staff status"),
+        default=False,
+        help_text=_("Designates whether the user can log into this admin site."),
+    )
+    is_active = models.BooleanField(
+        _("active"),
+        default=True,
+        help_text=_(
+            "Designates whether this user should be treated as active. "
+            "Unselect this instead of deleting accounts."
+        ),
+    )
+    date_joined = models.DateTimeField(_("date joined"), default=timezone.now)
+    updated_at = models.DateTimeField(
+        null=True, blank=True, help_text=_("The time this user instance was updated.")
+    )
+    profile_picture = models.ImageField(
+        upload_to=user_image_path, blank=True, null=True
+    )
+    # note this can be null in case it's a django admin/staff user
+    company = models.ForeignKey(
+        "company.Company",
+        null=True,
+        blank=True,
+        help_text=_("Company this user is associated with."),
+        on_delete=models.CASCADE,
+        # we'd want to delete the related users when a company is deleted
+    )
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = []
+
+    objects = CustomUserManager()
+
+    def __str__(self):
+        return self.email
+
+    def clean(self, *args, **kwargs):
+        """Override clean method for custom validation/cleaning of fields."""
+        super().clean(*args, **kwargs)
+
+    def save(self, *args, **kwargs):
+        """Override save method for custom validation/cleaning of fields."""
+        # if deleting an object (we soft delete, so its essentially a save)
+        # do not validate them, just save
+        if not kwargs.get("no_validate", False):
+            self.full_clean()
+        else:
+            kwargs.pop("no_validate")
+
+        # the object is being created at this point
+        # datetime.now because we have USE_TZ True, and it'll always generate timezone
+        # aware utc times
+        if not self.pk:
+            self.created_at = timezone.now()
+
+        self.updated_at = timezone.now()
+
+        super().save(*args, **kwargs)

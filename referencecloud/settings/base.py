@@ -140,7 +140,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
+AUTH_USER_MODEL = "accounts.User"
 # ==============================================================================
 # I18N AND L10N SETTINGS
 # ==============================================================================
@@ -182,7 +182,9 @@ MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR.parent.parent / "media"
 
-
+# image paths
+USER_PROFILE_BASE_PATH = "user_profile"
+COMPANY_ASSETS_BASE_PATH = "company"
 # ==============================================================================
 # THIRD-PARTY SETTINGS
 # ==============================================================================
