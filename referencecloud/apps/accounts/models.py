@@ -11,7 +11,6 @@ from .utils import user_image_path
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-
     class UserGroups(models.TextChoices):
         ADMIN = "A", _("Admin")
         MANAGER = "M", _("Manager")
