@@ -12,6 +12,11 @@ from .utils import user_image_path
 
 class User(AbstractBaseUser, PermissionsMixin):
 
+    class UserGroups(models.TextChoices):
+        ADMIN = "A", _("Admin")
+        MANAGER = "M", _("Manager")
+        USER = "U", _("User")
+
     username_validator = UnicodeUsernameValidator()
 
     username = models.CharField(
@@ -90,7 +95,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         # datetime.now because we have USE_TZ True, and it'll always generate timezone
         # aware utc times
         if not self.pk:
-            self.created_at = timezone.now()
+            self.date_joined = timezone.now()
 
         self.updated_at = timezone.now()
 
