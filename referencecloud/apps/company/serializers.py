@@ -48,10 +48,7 @@ class CompanySerializer(BaseModelSerializer):
         password2 = self.initial_data.get('password2')
 
         if password1 and password2 and password1 != password2:
-            raise serializers.ValidationError(
-                self.error_messages['password_mismatch'],
-                code='password_mismatch',
-            )
+            raise serializers.ValidationError('password_mismatch')
 
     def validate_email(self, val):
         user = User.objects.filter(email=val).first()
