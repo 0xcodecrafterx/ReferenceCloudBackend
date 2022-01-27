@@ -33,13 +33,13 @@ class CompanySerializer(BaseModelSerializer):
         self.create_user(first_name=first_name, last_name=last_name, email=email, company=instance, password=password1)
         return instance
 
-    def create_user(self, **user_data):
-        first_name = user_data.get('first_name')
-        last_name = user_data.get('last_name')
-        email = user_data.get('email')
-        company = user_data.get('company')
-        password = user_data.get("password")
-        user = User.objects.create(first_name=first_name, last_name=last_name, email=email, company=company, password=password)
+    def create_user(self, first_name, last_name, email, company, password):
+        user = User.objects.create(
+            first_name=first_name, last_name=last_name,
+            email=email, company=company, password=password
+        )
+        user.set_password(password)
+        user.save()
         admin_group = Group.objects.get(name='Admin')
         admin_group.user_set.add(user)
 
