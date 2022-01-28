@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .models import Company
-from .serializers import CompanyCreateSerializer, CompanyRertieveUpdateSerializer
+from .serializers import CompanyCreateSerializer, CompanyRetrieveUpdateSerializer
 
 
 class CompanyCreateView(CreateAPIView):

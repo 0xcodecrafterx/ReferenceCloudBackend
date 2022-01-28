@@ -63,8 +63,8 @@ class CompanyCreateSerializer(BaseModelSerializer):
 
         return val
 
-class CompanyRertieveUpdateSerializer(BaseModelSerializer):
+
+class CompanyRetrieveUpdateSerializer(BaseModelSerializer):
     class Meta:
         model = Company
         fields = ("id", "name", "size", "industry")
-        read_only_fields = ("id",)
