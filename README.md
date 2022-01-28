@@ -32,6 +32,13 @@ Runs on **Python3.10**
 2. In case you'd like to pull the docker image from docker hub use `docker pull referencecloud/rc-server:latest`
 
 
+**Authorization**
+1. Once the frontend has the `key` from the `login/auth0` API then each request needs to send the following header:
+```
+Authorization: Token <the value of key>
+```
+
+
 ## Changing Environments
 - This project uses [python decouple](https://pypi.org/project/python-decouple/) for reading values from environment.
 - The environment variable `RC_ENVIRONMENT` can be used to change different environments.

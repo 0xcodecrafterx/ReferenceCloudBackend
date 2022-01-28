@@ -3,6 +3,8 @@ from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
 
+from referencecloud.apps.core.permissions import IsAuthenticated
+
 from .models import Company
 from .serializers import CompanySerializer
 
@@ -24,6 +26,7 @@ class CompanyRetrieveUpdateView(RetrieveUpdateAPIView):
     lookup_field = "external_id"
     queryset = Company.objects.active()
     serializer_class = CompanySerializer
+    permission_classes = (IsAuthenticated,)
 
 
 class CompanyIndustryListView(APIView):
