@@ -5,7 +5,7 @@ from django.contrib.auth.models import Group
 from referencecloud.apps.accounts.models import User
 
 
-class CompanySerializer(BaseModelSerializer):
+class CompanyCreateSerializer(BaseModelSerializer):
     first_name = serializers.CharField(write_only=True)
     last_name = serializers.CharField(write_only=True)
     email = serializers.EmailField(write_only=True)
@@ -57,3 +57,9 @@ class CompanySerializer(BaseModelSerializer):
             raise serializers.ValidationError("Email Already exist")
 
         return val
+
+class CompanyRertieveUpdateSerializer(BaseModelSerializer):
+    class Meta:
+        model = Company
+        fields = ("id", "name", "size", "industry")
+        read_only_fields = ("id",)

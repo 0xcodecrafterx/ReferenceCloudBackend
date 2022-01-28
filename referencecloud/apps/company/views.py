@@ -4,14 +4,14 @@ from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
 
 from .models import Company
-from .serializers import CompanySerializer
+from .serializers import CompanyCreateSerializer, CompanyRertieveUpdateSerializer
 
 
 class CompanyCreateView(CreateAPIView):
     """Company create view for signup."""
 
     queryset = Company.objects.active()
-    serializer_class = CompanySerializer
+    serializer_class = CompanyCreateSerializer
 
 
 class CompanyRetrieveUpdateView(RetrieveUpdateAPIView):
@@ -23,7 +23,7 @@ class CompanyRetrieveUpdateView(RetrieveUpdateAPIView):
     lookup_url_kwarg = "id"
     lookup_field = "external_id"
     queryset = Company.objects.active()
-    serializer_class = CompanySerializer
+    serializer_class = CompanyRertieveUpdateSerializer
 
 
 class CompanyIndustryListView(APIView):
