@@ -75,6 +75,7 @@ case $CMD in
   ;;
 
   runserver)
+    _install_python_deps
     ./manage.py runserver 0.0.0.0:8000 "$@"
   ;;
 
