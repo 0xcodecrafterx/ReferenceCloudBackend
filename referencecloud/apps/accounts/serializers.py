@@ -30,14 +30,12 @@ class UserCreateSerializer(BaseModelSerializer):
             password1 = self.initial_data['password1']
             password2 = self.initial_data['password2']
 
-        print(password1, password2)
         if password1 and password2 and password1 != password2:
             raise serializers.ValidationError("password_mismatch")
         return val
 
     def validate_email(self, val):
         user = User.objects.filter(email=val).first()
-        print(user)
         if user:
             raise serializers.ValidationError("Email Already exist")
 
