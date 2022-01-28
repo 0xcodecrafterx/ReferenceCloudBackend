@@ -29,7 +29,7 @@ class CompanyCreateSerializer(BaseModelSerializer):
         email = validated_data.pop('email')
         password1 = validated_data.pop("password1")
         password2 = validated_data.pop("password2")
-        instance = super(CompanySerializer, self).create(validated_data)
+        instance = super(CompanyCreateSerializer, self).create(validated_data)
         self.create_user(first_name=first_name, last_name=last_name, email=email, company=instance, password=password1)
         return instance
 
