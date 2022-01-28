@@ -22,7 +22,6 @@ class CompanyCreateSerializer(BaseModelSerializer):
         style={'input_type': 'password'},
         write_only=True
     )
-    id = serializers.CharField(allow_null=True, source="external_id", read_only=True)
 
     class Meta:
         model = Company
