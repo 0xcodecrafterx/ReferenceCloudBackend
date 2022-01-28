@@ -25,7 +25,10 @@ class MyUserAdmin(UserAdmin):
             },
         ),
         (_("Important dates"), {"fields": ("last_login", "date_joined", "updated_at")}),
-        (_("Profile information"), {"fields": ("company", "profile_picture", "external_id")}),
+        (
+            _("Profile information"),
+            {"fields": ("company", "profile_picture", "external_id")},
+        ),
     )
     add_fieldsets = (
         (

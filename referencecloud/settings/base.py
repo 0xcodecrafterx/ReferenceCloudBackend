@@ -25,16 +25,20 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "drf_yasg",
+    "django.contrib.sites",
+
     "rest_framework",
     "rest_framework.authtoken",
     "dj_rest_auth",
-    "django.contrib.sites",
     "allauth",
     "allauth.account",
     "dj_rest_auth.registration",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.auth0",
+    "drf_yasg",
+    "corsheaders",
+    "phonenumber_field",
+
     "referencecloud.apps.accounts",
     "referencecloud.apps.core",
     "referencecloud.apps.company",
@@ -69,6 +73,7 @@ ACCOUNT_AUTHENTICATION_METHOD = "email"
 # ==============================================================================
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -188,8 +193,19 @@ COMPANY_ASSETS_BASE_PATH = "company"
 # ==============================================================================
 # THIRD-PARTY SETTINGS
 # ==============================================================================
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.TokenAuthentication",
+    ),
+}
+# For demo purposes only. Use a white list in the real world in production.py
+CORS_ORIGIN_ALLOW_ALL = True
 
 
+REST_AUTH_SERIALIZERS = {
+    "USER_DETAILS_SERIALIZER": "referencecloud.apps.accounts.serializers.UserDetailSerializer",
+}
 # ==============================================================================
 # FIRST-PARTY SETTINGS
 # ==============================================================================

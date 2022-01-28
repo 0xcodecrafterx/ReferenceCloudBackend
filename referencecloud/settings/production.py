@@ -39,6 +39,11 @@ sentry_sdk.init(
 # ==============================================================================
 # THIRD-PARTY APPS SETTINGS
 # ==============================================================================
-STATICFILES_STORAGE = 'storages.backends.s3boto3.S3StaticStorage'
+STATICFILES_STORAGE = "storages.backends.s3boto3.S3StaticStorage"
 
-DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
+
+# add more as needed
+CORS_ALLOWED_ORIGINS = [
+    "https://referencecloud.com",
+]
