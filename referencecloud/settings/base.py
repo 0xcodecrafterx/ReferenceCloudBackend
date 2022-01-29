@@ -178,6 +178,10 @@ STATICFILES_FINDERS = (
     "django.contrib.staticfiles.finders.AppDirectoriesFinder",
 )
 
+ACCOUNT_ADAPTER = "referencecloud.apps.accounts.adapter.CustomAccountAdapter"
+
+DOMAIN_PROTOCOL = "http"
+DOMAIN_NAME = "referencecloud.com"
 
 # ==============================================================================
 # MEDIA FILES SETTINGS
