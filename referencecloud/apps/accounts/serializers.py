@@ -24,8 +24,8 @@ class UserCreateSerializer(BaseModelSerializer):
     def validate_password2(self, val):
         if self.parent:
             data = self.parent.initial_data
-            password1 = self.parent.initial_data["user.password1"]
-            password2 = self.parent.initial_data["user.password2"]
+            password1 = self.parent.initial_data["user"]["password1"]
+            password2 = self.parent.initial_data["user"]["password2"]
         else:
             password1 = self.initial_data['password1']
             password2 = self.initial_data['password2']
