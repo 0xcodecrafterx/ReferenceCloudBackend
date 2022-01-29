@@ -26,6 +26,7 @@ class CompanyCreateSerializer(BaseModelSerializer):
     def create(self, validated_data):
         user_data = validated_data.pop("user")
         instance = super(CompanyCreateSerializer, self).create(validated_data)
+        user_data.update({"company": instance})
         self.create_user(user_data)
         return instance
 

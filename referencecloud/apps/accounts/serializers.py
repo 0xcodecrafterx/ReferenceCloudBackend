@@ -19,11 +19,10 @@ class UserCreateSerializer(BaseModelSerializer):
 
     class Meta:
         model = User
-        fields = ("id", "first_name", "last_name", "email", "password1", "password2")
+        fields = ("id", "first_name", "last_name", "email", "password1", "password2", "company")
 
     def validate_password2(self, val):
         if self.parent:
-            data = self.parent.initial_data
             password1 = self.parent.initial_data.get("user", {}).get("password1")
             password2 = self.parent.initial_data.get("user", {}).get("password2")
         else:
@@ -33,11 +32,4 @@ class UserCreateSerializer(BaseModelSerializer):
             raise serializers.ValidationError("Please provide password")
         if password1 != password2:
             raise serializers.ValidationError("password_mismatch")
-        return val
-
-    def validate_email(self, val):
-        user = User.objects.filter(email=val).first()
-        if user:
-            raise serializers.ValidationError("Email Already exist")
-
         return val
