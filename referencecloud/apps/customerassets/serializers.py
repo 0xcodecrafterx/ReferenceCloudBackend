@@ -26,3 +26,27 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             "uploaded_by",
             "asset_file"
         )
+
+
+class CustomerAssetHistorySerializer(BaseModelSerializer):
+    created_date = serializers.SerializerMethodField()
+    created_time = serializers.SerializerMethodField()
+    customer = serializers.CharField(source="customer.name")
+    uploaded_by = serializers.CharField(source="uploaded_by.get_full_name")
+    asset_type = serializers.CharField(source="get_asset_type_display")
+
+    class Meta:
+        model = CustomerAsset
+        fields = (
+            "customer",
+            "asset_type",
+            "uploaded_by",
+            "created_date",
+            "created_time"
+        )
+
+    def get_created_date(self, obj):
+        return obj.created_at.strftime("%m/%d/%Y")
+
+    def get_created_time(self, obj):
+        return obj.created_at.strftime("%H:%M %Z")

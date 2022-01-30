@@ -1,7 +1,8 @@
 from django.urls import path
-from .views import CustomerAssetListCreateView, AssetTypeListApiView
+from .views import CustomerAssetCreateView, AssetTypeListApiView, CustomerAssetHistoryView
 
 urlpatterns = [
-    path("", CustomerAssetListCreateView.as_view()),
+    path("", CustomerAssetCreateView.as_view()),
+    path("history", CustomerAssetHistoryView.as_view()),
     path("asset-type", AssetTypeListApiView.as_view()),
 ]

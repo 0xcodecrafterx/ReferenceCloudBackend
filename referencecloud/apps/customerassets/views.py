@@ -1,4 +1,4 @@
-from rest_framework.generics import ListCreateAPIView
+from rest_framework.generics import ListCreateAPIView, ListAPIView
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
@@ -8,14 +8,20 @@ from referencecloud.apps.core.permissions import IsAuthenticated
 
 
 from .models import CustomerAsset
-from .serializers import CustomerAssetCreateSerializer
+from .serializers import CustomerAssetCreateSerializer,CustomerAssetHistorySerializer
 
 
-class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
+class CustomerAssetCreateView(CompanyMixin, ListCreateAPIView):
     """Customer Asset create view for signup."""
 
     queryset = CustomerAsset.objects.active()
     serializer_class = CustomerAssetCreateSerializer
+    permission_classes = (IsAuthenticated,)
+
+
+class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
+    queryset = CustomerAsset.objects.active()
+    serializer_class = CustomerAssetHistorySerializer
     permission_classes = (IsAuthenticated,)
 
 
