@@ -16,6 +16,7 @@ class UserCreateSerializer(BaseModelSerializer):
     password2 = serializers.CharField(style={"input_type": "password"}, write_only=True)
     first_name = serializers.CharField(allow_null=False)
     last_name = serializers.CharField(allow_null=False)
+    company = serializers.CharField(allow_null=True, required=False)
 
     class Meta:
         model = User
