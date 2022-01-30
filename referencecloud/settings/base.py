@@ -66,6 +66,7 @@ SOCIALACCOUNT_PROVIDERS = {
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION  = "mandatory"
+SOCIALACCOUNT_AUTO_SIGNUP = True
 # do not need username during signup as we have email
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_AUTHENTICATION_METHOD = "email"
@@ -119,6 +120,7 @@ DATABASES = {
         conn_max_age=600,
     )
 }
+DATABASES['default']['ATOMIC_REQUESTS'] = True
 
 
 # ==============================================================================
@@ -180,7 +182,7 @@ STATICFILES_FINDERS = (
 )
 
 ACCOUNT_ADAPTER = "referencecloud.apps.accounts.adapter.CustomAccountAdapter"
-
+SOCIALACCOUNT_ADAPTER = "referencecloud.apps.accounts.adapter.CustomSocialAccountAdapter"
 DOMAIN_PROTOCOL = "http"
 DOMAIN_NAME = "referencecloud.com"
 
