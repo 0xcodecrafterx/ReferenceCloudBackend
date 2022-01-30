@@ -1,11 +1,10 @@
 from django.contrib.auth.models import Group
 
 from referencecloud.apps.accounts.models import User
-from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.accounts.serializers import UserCreateSerializer
+from referencecloud.apps.core.serializers import BaseModelSerializer
+
 from .models import Company
-from django.contrib.auth.models import Group
-from referencecloud.apps.accounts.models import User
 
 
 class CompanyCreateSerializer(BaseModelSerializer):
@@ -13,13 +12,7 @@ class CompanyCreateSerializer(BaseModelSerializer):
 
     class Meta:
         model = Company
-        fields = (
-            "id",
-            "name",
-            "size",
-            "industry",
-            "user"
-        )
+        fields = ("id", "name", "size", "industry", "user")
 
     def create(self, validated_data):
         user_data = validated_data.pop("user")
@@ -38,7 +31,7 @@ class CompanyCreateSerializer(BaseModelSerializer):
         password = user_data.get("password2")
         user.set_password(password)
         user.save()
-        admin_group = Group.objects.get(name='Admin')
+        admin_group = Group.objects.get(name="Admin")
         admin_group.user_set.add(user)
 
 

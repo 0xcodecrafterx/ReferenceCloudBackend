@@ -26,7 +26,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.sites",
-
     "rest_framework",
     "rest_framework.authtoken",
     "dj_rest_auth",
@@ -38,10 +37,11 @@ INSTALLED_APPS = [
     "drf_yasg",
     "corsheaders",
     "phonenumber_field",
-
+    "django_admin_lightweight_date_hierarchy",
     "referencecloud.apps.accounts",
     "referencecloud.apps.core",
     "referencecloud.apps.company",
+    "referencecloud.apps.customers",
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

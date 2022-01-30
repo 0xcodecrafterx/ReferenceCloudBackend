@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
 
+from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .models import Company
@@ -16,7 +17,7 @@ class CompanyCreateView(CreateAPIView):
     serializer_class = CompanyCreateSerializer
 
 
-class CompanyRetrieveUpdateView(RetrieveUpdateAPIView):
+class CompanyRetrieveUpdateView(CompanyMixin, RetrieveUpdateAPIView):
     """
     Company GET/Update view.
     TODO: Needs a permission class when we have one!
