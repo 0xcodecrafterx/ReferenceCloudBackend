@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.core.serializers import BaseModelSerializer
+from dj_rest_auth.registration.serializers import RegisterSerializer
 
 
 class UserDetailSerializer(BaseModelSerializer):
@@ -11,26 +12,10 @@ class UserDetailSerializer(BaseModelSerializer):
         read_only_fields = ("id",)
 
 
-class UserCreateSerializer(BaseModelSerializer):
-    password1 = serializers.CharField(style={"input_type": "password"}, write_only=True)
-    password2 = serializers.CharField(style={"input_type": "password"}, write_only=True)
+class UserCreateSerializer(RegisterSerializer):
     first_name = serializers.CharField(allow_null=False)
     last_name = serializers.CharField(allow_null=False)
-    company = serializers.CharField(allow_null=True, required=False)
 
     class Meta:
         model = User
-        fields = ("id", "first_name", "last_name", "email", "password1", "password2", "company")
-
-    def validate_password2(self, val):
-        if self.parent:
-            password1 = self.parent.initial_data.get("user", {}).get("password1")
-            password2 = self.parent.initial_data.get("user", {}).get("password2")
-        else:
-            password1 = self.initial_data['password1']
-            password2 = self.initial_data['password2']
-        if None in [password1, password2]:
-            raise serializers.ValidationError("Please provide password")
-        if password1 != password2:
-            raise serializers.ValidationError("password_mismatch")
-        return val
+        fields = ("id", "first_name", "last_name", "email", "password1", "password2")
