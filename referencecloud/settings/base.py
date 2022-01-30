@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "referencecloud.apps.core",
     "referencecloud.apps.company",
     "referencecloud.apps.customers",
+    "referencecloud.apps.customerassets"
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
