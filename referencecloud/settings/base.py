@@ -26,7 +26,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.sites",
-
     "rest_framework",
     "rest_framework.authtoken",
     "dj_rest_auth",
@@ -38,7 +37,6 @@ INSTALLED_APPS = [
     "drf_yasg",
     "corsheaders",
     "phonenumber_field",
-
     "referencecloud.apps.accounts",
     "referencecloud.apps.core",
     "referencecloud.apps.company",
@@ -65,7 +63,7 @@ SOCIALACCOUNT_PROVIDERS = {
 
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_EMAIL_VERIFICATION  = "mandatory"
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 SOCIALACCOUNT_EMAIL_VERIFICATION = "none"
 SOCIALACCOUNT_AUTO_SIGNUP = True
 # do not need username during signup as we have email
@@ -121,7 +119,7 @@ DATABASES = {
         conn_max_age=600,
     )
 }
-DATABASES['default']['ATOMIC_REQUESTS'] = True
+DATABASES["default"]["ATOMIC_REQUESTS"] = True
 
 
 # ==============================================================================
@@ -183,7 +181,9 @@ STATICFILES_FINDERS = (
 )
 
 ACCOUNT_ADAPTER = "referencecloud.apps.accounts.adapter.CustomAccountAdapter"
-SOCIALACCOUNT_ADAPTER = "referencecloud.apps.accounts.adapter.CustomSocialAccountAdapter"
+SOCIALACCOUNT_ADAPTER = (
+    "referencecloud.apps.accounts.adapter.CustomSocialAccountAdapter"
+)
 DOMAIN_PROTOCOL = "http"
 DOMAIN_NAME = "referencecloud.com"
 

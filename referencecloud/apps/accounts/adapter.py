@@ -1,12 +1,13 @@
-from allauth.account.adapter import DefaultAccountAdapter
-from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from django.conf import settings
+
+from allauth.account.adapter import DefaultAccountAdapter
 from allauth.account.utils import perform_login
+from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+
 from referencecloud.apps.accounts.models import User
 
 
 class CustomAccountAdapter(DefaultAccountAdapter):
-
     def get_email_confirmation_url(self, request, emailconfirmation):
         """Constructs the email confirmation (activation) url.
         Note that if you have architected your system such that email
@@ -22,9 +23,11 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
         if user.id:
             return
         try:
-            customer = User.objects.get(email=user.email)  # if user exists, connect the account to the existing account and login
-            sociallogin.state['process'] = 'connect'
-            perform_login(request, customer, 'none')
+            customer = User.objects.get(
+                email=user.email
+            )  # if user exists, connect the account to the existing account and login
+            sociallogin.state["process"] = "connect"
+            perform_login(request, customer, EmailVerificationMethod.NONE)
         except User.DoesNotExist:
             pass
 
