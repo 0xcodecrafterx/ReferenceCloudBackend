@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "phonenumber_field",
     "django_admin_lightweight_date_hierarchy",
+    "django_filters",
     "referencecloud.apps.accounts",
     "referencecloud.apps.core",
     "referencecloud.apps.company",
@@ -198,6 +199,7 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.TokenAuthentication",
     ),
+    "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
 }
 # For demo purposes only. Use a white list in the real world in production.py
 CORS_ORIGIN_ALLOW_ALL = True
