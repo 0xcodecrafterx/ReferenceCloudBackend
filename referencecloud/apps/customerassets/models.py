@@ -4,7 +4,7 @@ from django.utils.translation import gettext as _
 from referencecloud.apps.core.models import BaseModel
 
 from .managers import CustomerAssetManager
-from .utils import asset_file_path, validate_asset_type_file
+from .utils import asset_file_path
 
 # Create your models here.
 
@@ -12,19 +12,19 @@ from .utils import asset_file_path, validate_asset_type_file
 class CustomerAsset(BaseModel):
 
     class AssetType(models.IntegerChoices):
-        CASE_STUDY_ASSET = 1 , _("Case Study")
-        LOGOS_ASSET = 2 , _("Logo")
-        TESTIMONIAL_ASSET = 3 , _("Testimonial")
-        CUSTOMER_VIDEO_ASSET = 4 , _("User Review")
-        USER_REVIEW_ASSET = 5, _("Customer Video")
+        CASE_STUDY = 1 , _("Case Study")
+        LOGOS = 2 , _("Logo")
+        TESTIMONIAL = 3 , _("Testimonial")
+        CUSTOMER_VIDEO = 4 , _( "Customer Video")
+        USER_REVIEW = 5, _("User Review")
 
     company = models.ForeignKey(
         "company.Company",
         null=True,
         blank=True,
-        help_text=_("Company this customer is associated with."),
+        help_text=_("Company to which this asset belongs"),
         on_delete=models.PROTECT,
-        related_name=_("customer_asset"),
+        related_name=_("company_assets"),
         # when company delete we do not want to delete all its assets
     )
     asset_type = models.PositiveSmallIntegerField(
@@ -43,8 +43,8 @@ class CustomerAsset(BaseModel):
     customer = models.ForeignKey(
         'customers.Customer',
         on_delete=models.PROTECT,
-        related_name="customer_asset",
-        help_text=_("Customer for whic this asset belongs to"),
+        related_name="customer_assets",
+        help_text=_("Customer to which this asset belongs"),
     )
 
     uploaded_by = models.ForeignKey(
@@ -55,8 +55,7 @@ class CustomerAsset(BaseModel):
     )
 
     asset_file = models.FileField(
-        upload_to=asset_file_path,
-        validators=[validate_asset_type_file],
+        upload_to=asset_file_path
     )
 
     objects = CustomerAssetManager()

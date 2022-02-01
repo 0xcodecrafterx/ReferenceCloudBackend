@@ -29,7 +29,7 @@ class Migration(migrations.Migration):
                 ('asset_type', models.PositiveSmallIntegerField(choices=[(1, 'Case Study'), (2, 'Logo'), (3, 'Testimonial'), (5, 'User Review'), (4, 'Customer Video')], help_text='Asset type for this asset i.e Logo or User Review etc.')),
                 ('company_size', models.CharField(help_text='Company size for this asset', max_length=20)),
                 ('company_industry', models.CharField(help_text='Company Industry tag for this asset, comma separated value', max_length=1000)),
-                ('asset_file', models.FileField(upload_to=referencecloud.apps.customerassets.utils.asset_file_path, validators=[referencecloud.apps.customerassets.utils.validate_asset_type_file])),
+                ('asset_file', models.FileField(upload_to=referencecloud.apps.customerassets.utils.asset_file_path)),
                 ('company', models.ForeignKey(blank=True, help_text='Company this customer is associated with.', null=True, on_delete=django.db.models.deletion.PROTECT, related_name='customer_asset', to='company.company')),
                 ('customer', models.ForeignKey(help_text='Customer for whic this asset belongs to', on_delete=django.db.models.deletion.PROTECT, related_name='customer_asset', to='customers.customer')),
                 ('uploaded_by', models.ForeignKey(help_text='User who uploaded this asset', on_delete=django.db.models.deletion.CASCADE, related_name='asset_uploaded', to=settings.AUTH_USER_MODEL)),
