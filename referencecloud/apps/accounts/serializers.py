@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.core.serializers import BaseModelSerializer
+from dj_rest_auth.registration.serializers import RegisterSerializer
 
 
 class UserDetailSerializer(BaseModelSerializer):

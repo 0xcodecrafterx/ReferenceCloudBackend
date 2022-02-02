@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "referencecloud.apps.core",
     "referencecloud.apps.company",
     "referencecloud.apps.customers",
+    "referencecloud.apps.customerassets"
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -122,6 +123,7 @@ DATABASES = {
         conn_max_age=600,
     )
 }
+
 DATABASES["default"]["ATOMIC_REQUESTS"] = True
 
 
@@ -167,6 +169,9 @@ USE_TZ = True
 
 LOCALE_PATHS = [BASE_DIR / "locale"]
 
+CUSTOM_DATE_FORMAT = "%m/%d/%Y"
+
+CUSTOM_TIME_FORMAT = "%H:%M %Z"
 
 # ==============================================================================
 # STATIC FILES SETTINGS
@@ -184,9 +189,8 @@ STATICFILES_FINDERS = (
 )
 
 ACCOUNT_ADAPTER = "referencecloud.apps.accounts.adapter.CustomAccountAdapter"
-SOCIALACCOUNT_ADAPTER = (
-    "referencecloud.apps.accounts.adapter.CustomSocialAccountAdapter"
-)
+SOCIALACCOUNT_ADAPTER = "referencecloud.apps.accounts.adapter.CustomSocialAccountAdapter"
+
 DOMAIN_PROTOCOL = "http"
 DOMAIN_NAME = "referencecloud.com"
 

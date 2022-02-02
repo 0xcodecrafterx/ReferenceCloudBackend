@@ -25,12 +25,14 @@ from rest_framework import permissions
 from referencecloud.apps.accounts import urls as account_urls
 from referencecloud.apps.company import urls as company_urls
 from referencecloud.apps.customers import urls as customer_urls
+from referencecloud.apps.customerassets import urls as customer_assets_urls
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include(account_urls)),
     path("company/", include(company_urls)),
     path("customers/", include(customer_urls)),
+    path("customersassets/", include(customer_assets_urls)),
 ]
 
 schema_view = get_schema_view(
