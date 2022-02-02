@@ -5,4 +5,3 @@ from dj_rest_auth.registration.views import SocialLoginView
 
 class Auth0Login(SocialLoginView):
     adapter_class = Auth0OAuth2Adapter
-    client_class = OAuth2Client
