@@ -5,7 +5,7 @@ Runs on **Python3.10**
 **Docker version 20.10.12, build e91ed57**
 **docker-compose version 1.29.2, build 5becea4c**
 
-**Dev Setup, running via terminal**
+**Dev Setup, running via  terminal**
 1. Create virtualenvironment
 2. Ensure you're in the same directory as [manage.py](manage.py).
 3. Run `cp .env.example .env`, and populate necessary values
