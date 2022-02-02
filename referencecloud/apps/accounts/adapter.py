@@ -6,6 +6,9 @@ from allauth.account.models import EmailAddress
 from allauth.account.utils import perform_login
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
+from allauth.exceptions import ImmediateHttpResponse
+from django.http import HttpResponse, HttpResponseBadRequest
+
 
 class CustomAccountAdapter(DefaultAccountAdapter):
     def get_email_confirmation_url(self, request, emailconfirmation):
@@ -36,20 +39,25 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
 
         # no verified emails found, nothing more to do
         if not verified_email:
-            return
+            raise ImmediateHttpResponse(
+                HttpResponseBadRequest("Social email not verified")
+            )
 
-        # check if given email address already exists as a verified email on
-        # an existing user's account
+        # checking if email address exist in our system and it is associated with a company.
         try:
             existing_email = EmailAddress.objects.get(
-                email__iexact=email.email, verified=True
+                email__iexact=email.email
             )
         except EmailAddress.DoesNotExist:
-            return
+            raise ImmediateHttpResponse(
+                HttpResponseBadRequest("User Does Not Exists")
+            )
 
         # if the user is not connected to a company, don't let them login
         if not existing_email.user.company:
-            return
+            raise ImmediateHttpResponse(
+                HttpResponseBadRequest("User not associated with a company")
+            )
 
         # TODO: this needs to be checked for as to why the GH user has this
         # maybe for django request/response and not DRF?
@@ -64,7 +72,7 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
         perform_login(
             request,
             existing_email.user,
-            app_settings.AppSettings.EmailVerificationMethod.NONE,
+            app_settings.EmailVerificationMethod.NONE,
         )
 
     def get_connect_redirect_url(self, request, socialaccount):
