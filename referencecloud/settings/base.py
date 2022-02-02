@@ -168,6 +168,9 @@ USE_TZ = True
 
 LOCALE_PATHS = [BASE_DIR / "locale"]
 
+CUSTOM_DATE_FORMAT = "%m/%d/%Y"
+
+CUSTOM_TIME_FORMAT = "%H:%M %Z"
 
 # ==============================================================================
 # STATIC FILES SETTINGS

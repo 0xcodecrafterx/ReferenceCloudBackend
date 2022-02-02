@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.translation import gettext as _
+from django.conf import settings
 
 from referencecloud.apps.core.models import BaseModel
 
@@ -64,3 +65,11 @@ class CustomerAsset(BaseModel):
         verbose_name = _("company")
         verbose_name_plural = _("companies")
         db_table = "customer_asset"
+
+    @property
+    def created_date(self):
+        return self.created_at.strftime(settings.CUSTOM_DATE_FORMAT)
+
+    @property
+    def created_time(self):
+        return self.created_at.strftime(settings.CUSTOM_TIME_FORMAT)
