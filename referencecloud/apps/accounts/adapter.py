@@ -1,0 +1,71 @@
+from django.conf import settings
+
+from allauth.account import app_settings
+from allauth.account.adapter import DefaultAccountAdapter
+from allauth.account.models import EmailAddress
+from allauth.account.utils import perform_login
+from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+
+
+class CustomAccountAdapter(DefaultAccountAdapter):
+    def get_email_confirmation_url(self, request, emailconfirmation):
+        """Constructs the email confirmation (activation) url.
+        Note that if you have architected your system such that email
+        confirmations are sent outside of the request context `request`
+        can be `None` here.
+        """
+        return f"{settings.DOMAIN_PROTOCOL}://{settings.DOMAIN_NAME}/{emailconfirmation.key}"
+
+
+class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
+    def pre_social_login(self, request, sociallogin):
+        # social account already exists, so this is just a login
+        if sociallogin.is_existing:
+            return
+
+        # some social logins don't have an email address
+        if not sociallogin.email_addresses:
+            return
+
+        # find the first verified email that we get from this sociallogin
+        verified_email = None
+        for email in sociallogin.email_addresses:
+            if email.verified:
+                verified_email = email
+                break
+
+        # no verified emails found, nothing more to do
+        if not verified_email:
+            return
+
+        # check if given email address already exists as a verified email on
+        # an existing user's account
+        try:
+            existing_email = EmailAddress.objects.get(
+                email__iexact=email.email, verified=True
+            )
+        except EmailAddress.DoesNotExist:
+            return
+
+        # if the user is not connected to a company, don't let them login
+        if not existing_email.user.company:
+            return
+
+        # TODO: this needs to be checked for as to why the GH user has this
+        # maybe for django request/response and not DRF?
+        # if it does, connect this new social login to the existing user
+        # sociallogin.connect(request, existing_email.user)
+
+        # TODO: why do we have this here?
+        sociallogin.state["process"] = "connect"
+        # we don't need to verify user since its through a social login
+        # the login providers that we allow must have already verified the email
+        # and that's why app_settings.AppSettings.EmailVerificationMethod.NONE
+        perform_login(
+            request,
+            existing_email.user,
+            app_settings.AppSettings.EmailVerificationMethod.NONE,
+        )
+
+    def get_connect_redirect_url(self, request, socialaccount):
+        return ""

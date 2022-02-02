@@ -1,5 +1,8 @@
 from django.contrib.auth.models import Group
 
+from allauth.account import app_settings as allauth_settings
+from allauth.account.utils import complete_signup
+
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.accounts.serializers import UserCreateSerializer
 from referencecloud.apps.core.serializers import BaseModelSerializer
@@ -17,6 +20,7 @@ class CompanyCreateSerializer(BaseModelSerializer):
     def create(self, validated_data):
         user_data = validated_data.pop("user")
         instance = super(CompanyCreateSerializer, self).create(validated_data)
+        user_data.update({"company": instance})
         self.create_user(user_data)
         return instance
 
@@ -28,11 +32,17 @@ class CompanyCreateSerializer(BaseModelSerializer):
         password2 = user_data.pop("password2")
         user_data.update({"password": password2})
         user = User.objects.create(**user_data)
-        password = user_data.get("password2")
-        user.set_password(password)
+        user.set_password(password2)
         user.save()
         admin_group = Group.objects.get(name="Admin")
         admin_group.user_set.add(user)
+        reques = self.context["request"]
+        complete_signup(
+            reques,
+            user,
+            allauth_settings.EMAIL_VERIFICATION,
+            None,
+        )
 
 
 class CompanyRetrieveUpdateSerializer(BaseModelSerializer):
