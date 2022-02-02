@@ -1,5 +1,8 @@
 from django.contrib.auth.models import Group
 
+from allauth.account import app_settings as allauth_settings
+from allauth.account.utils import complete_signup
+
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.accounts.serializers import UserCreateSerializer
 from referencecloud.apps.core.serializers import BaseModelSerializer
@@ -44,9 +47,10 @@ class CompanyCreateSerializer(BaseModelSerializer):
         user.save()
         admin_group = Group.objects.get(name='Admin')
         admin_group.user_set.add(user)
-        reques = self.context['request']
+        reques = self.context["request"]
         complete_signup(
-            reques, user,
+            reques,
+            user,
             allauth_settings.EMAIL_VERIFICATION,
             None,
         )
