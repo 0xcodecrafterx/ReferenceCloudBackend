@@ -1,5 +1,10 @@
 from django.urls import path
-from .views import CustomerAssetCreateView, AssetTypeListApiView, CustomerAssetHistoryView
+
+from .views import (
+    AssetTypeListApiView,
+    CustomerAssetCreateView,
+    CustomerAssetHistoryView,
+)
 
 urlpatterns = [
     path("", CustomerAssetCreateView.as_view()),

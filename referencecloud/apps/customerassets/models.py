@@ -1,6 +1,6 @@
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext as _
-from django.conf import settings
 
 from referencecloud.apps.core.models import BaseModel
 
@@ -11,12 +11,11 @@ from .utils import asset_file_path
 
 
 class CustomerAsset(BaseModel):
-
     class AssetType(models.IntegerChoices):
-        CASE_STUDY = 1 , _("Case Study")
-        LOGOS = 2 , _("Logo")
-        TESTIMONIAL = 3 , _("Testimonial")
-        CUSTOMER_VIDEO = 4 , _( "Customer Video")
+        CASE_STUDY = 1, _("Case Study")
+        LOGOS = 2, _("Logo")
+        TESTIMONIAL = 3, _("Testimonial")
+        CUSTOMER_VIDEO = 4, _("Customer Video")
         USER_REVIEW = 5, _("User Review")
 
     company = models.ForeignKey(
@@ -42,7 +41,7 @@ class CustomerAsset(BaseModel):
     )
 
     customer = models.ForeignKey(
-        'customers.Customer',
+        "customers.Customer",
         on_delete=models.PROTECT,
         related_name="customer_assets",
         help_text=_("Customer to which this asset belongs"),
@@ -55,9 +54,7 @@ class CustomerAsset(BaseModel):
         help_text=_("User who uploaded this asset"),
     )
 
-    asset_file = models.FileField(
-        upload_to=asset_file_path
-    )
+    asset_file = models.FileField(upload_to=asset_file_path)
 
     objects = CustomerAssetManager()
 

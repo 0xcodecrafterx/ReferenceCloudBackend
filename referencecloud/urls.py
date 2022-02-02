@@ -24,8 +24,8 @@ from rest_framework import permissions
 
 from referencecloud.apps.accounts import urls as account_urls
 from referencecloud.apps.company import urls as company_urls
-from referencecloud.apps.customers import urls as customer_urls
 from referencecloud.apps.customerassets import urls as customer_assets_urls
+from referencecloud.apps.customers import urls as customer_urls
 
 urlpatterns = [
     path("admin/", admin.site.urls),

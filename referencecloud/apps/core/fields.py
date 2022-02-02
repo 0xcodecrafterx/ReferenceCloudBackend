@@ -12,12 +12,16 @@ class CurrentCompanyDefault(serializers.CurrentUserDefault):
 
 
 class CustomMutlipleChoiceField(serializers.MultipleChoiceField):
-    """ Custom Mutliple choice field to store data as comma seperated"""
+    """Custom Mutliple choice field to store data as comma seperated"""
+
     def to_representation(self, value):
         if isinstance(value, str):
-            return "," .join({
-                str(self.choice_strings_to_values.get(str(item), item)) for item in [val.strip() for val in value.split(",")]
-            })
+            return ",".join(
+                {
+                    str(self.choice_strings_to_values.get(str(item), item))
+                    for item in [val.strip() for val in value.split(",")]
+                }
+            )
         else:
             return {
                 self.choice_strings_to_values.get(str(item), item) for item in value

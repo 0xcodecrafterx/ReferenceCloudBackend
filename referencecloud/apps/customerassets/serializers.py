@@ -1,9 +1,12 @@
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
-from referencecloud.apps.core.fields import CurrentCompanyDefault, CustomMutlipleChoiceField
-from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.company.models import Company
+from referencecloud.apps.core.fields import (
+    CurrentCompanyDefault,
+    CustomMutlipleChoiceField,
+)
+from referencecloud.apps.core.serializers import BaseModelSerializer
 
 from .models import CustomerAsset
 from .utils import AssetTypeValidator
@@ -19,9 +22,12 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     def __init__(self, *args, **kwargs):
         instance = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
         # initializer Assettype validator as per asset_type
-        if hasattr(self, 'initial_data',):
-            asset_type = int(self.initial_data['asset_type'])
-            self.fields['asset_file'].validators = [AssetTypeValidator(asset_type)]
+        if hasattr(
+            self,
+            "initial_data",
+        ):
+            asset_type = int(self.initial_data["asset_type"])
+            self.fields["asset_file"].validators = [AssetTypeValidator(asset_type)]
         return instance
 
     class Meta:
@@ -34,7 +40,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             "company_size",
             "company_industry",
             "uploaded_by",
-            "asset_file"
+            "asset_file",
         )
 
 
@@ -47,10 +53,4 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
 
     class Meta:
         model = CustomerAsset
-        fields = (
-            "customer",
-            "asset_type",
-            "uploaded_by",
-            "upload_date",
-            "upload_time"
-        )
+        fields = ("customer", "asset_type", "uploaded_by", "upload_date", "upload_time")

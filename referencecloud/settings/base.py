@@ -43,7 +43,7 @@ INSTALLED_APPS = [
     "referencecloud.apps.core",
     "referencecloud.apps.company",
     "referencecloud.apps.customers",
-    "referencecloud.apps.customerassets"
+    "referencecloud.apps.customerassets",
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -189,7 +189,9 @@ STATICFILES_FINDERS = (
 )
 
 ACCOUNT_ADAPTER = "referencecloud.apps.accounts.adapter.CustomAccountAdapter"
-SOCIALACCOUNT_ADAPTER = "referencecloud.apps.accounts.adapter.CustomSocialAccountAdapter"
+SOCIALACCOUNT_ADAPTER = (
+    "referencecloud.apps.accounts.adapter.CustomSocialAccountAdapter"
+)
 
 DOMAIN_PROTOCOL = "http"
 DOMAIN_NAME = "referencecloud.com"

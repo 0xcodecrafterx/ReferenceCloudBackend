@@ -1,13 +1,12 @@
 from django.conf import settings
+from django.http import HttpResponse, HttpResponseBadRequest
 
 from allauth.account import app_settings
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.account.models import EmailAddress
 from allauth.account.utils import perform_login
-from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
-
 from allauth.exceptions import ImmediateHttpResponse
-from django.http import HttpResponse, HttpResponseBadRequest
+from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
 
 class CustomAccountAdapter(DefaultAccountAdapter):
@@ -45,13 +44,9 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
 
         # checking if email address exist in our system and it is associated with a company.
         try:
-            existing_email = EmailAddress.objects.get(
-                email__iexact=email.email
-            )
+            existing_email = EmailAddress.objects.get(email__iexact=email.email)
         except EmailAddress.DoesNotExist:
-            raise ImmediateHttpResponse(
-                HttpResponseBadRequest("User Does Not Exists")
-            )
+            raise ImmediateHttpResponse(HttpResponseBadRequest("User Does Not Exists"))
 
         # if the user is not connected to a company, don't let them login
         if not existing_email.user.company:
