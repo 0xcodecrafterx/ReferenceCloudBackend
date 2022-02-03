@@ -3,7 +3,7 @@
 # Add runtime dependencies here.
 FROM python:3.10.1-bullseye as base
 
-LABEL authors="Dhruv Singh <dhruvsingh.er@gmail.com>"
+LABEL authors="David Zhen <david90192@outlook.com>"
 
 ARG RC_ENVIRONMENT
 ENV RC_ENVIRONMENT=${RC_ENVIRONMENT}
