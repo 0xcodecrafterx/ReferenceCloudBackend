@@ -20,7 +20,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     asset_file = serializers.FileField()
 
     def __init__(self, *args, **kwargs):
-        instance = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
+        _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
         # initializer Assettype validator as per asset_type
         if hasattr(
             self,
@@ -28,7 +28,6 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
         ):
             asset_type = int(self.initial_data["asset_type"])
             self.fields["asset_file"].validators = [AssetTypeValidator(asset_type)]
-        return instance
 
     class Meta:
         model = CustomerAsset
@@ -54,3 +53,4 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
     class Meta:
         model = CustomerAsset
         fields = ("customer", "asset_type", "uploaded_by", "upload_date", "upload_time")
+        read_only_fields = fields

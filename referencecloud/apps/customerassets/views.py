@@ -24,7 +24,7 @@ class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
     permission_classes = (IsAuthenticated,)
 
 
-class AssetTypeListApiView(APIView):
+class AssetTypeListView(APIView):
     """Asset Type list view."""
 
     http_method_names = ("get",)
