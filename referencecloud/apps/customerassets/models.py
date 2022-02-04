@@ -5,7 +5,7 @@ from django.utils.translation import gettext as _
 from referencecloud.apps.core.models import BaseModel
 
 from .managers import CustomerAssetManager
-from .utils import asset_file_path
+from .utils import asset_file_path, thumbnail_file_path
 
 # Create your models here.
 
@@ -31,6 +31,11 @@ class CustomerAsset(BaseModel):
         choices=AssetType.choices,
         help_text=_("Asset type for this asset i.e Logo or User Review etc."),
     )
+
+    title = models.CharField(
+        max_length=300,
+        help_text=_("Title for this asset")
+    )
     company_size = models.CharField(
         max_length=20,
         help_text=_("Company size for this asset"),
@@ -54,7 +59,12 @@ class CustomerAsset(BaseModel):
         help_text=_("User who uploaded this asset"),
     )
 
-    asset_file = models.FileField(upload_to=asset_file_path)
+    asset_file = models.FileField(
+        upload_to=asset_file_path
+    )
+    thumbnail = models.FileField(
+        upload_to=thumbnail_file_path
+    )
 
     objects = CustomerAssetManager()
 

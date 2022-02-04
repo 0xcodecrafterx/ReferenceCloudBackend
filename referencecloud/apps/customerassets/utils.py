@@ -13,6 +13,12 @@ def asset_file_path(instance, filename):
     return f"{file_path}/{instance.asset_type}/{instance.external_id}/{uuid.uuid4().hex}{file_extension}"
 
 
+def thumbnail_file_path(instance, filename):
+    _, file_extension = os.path.splitext(filename)
+    file_path = settings.COMPANY_ASSETS_THUMBNAIL_BASE_PATH
+    return f"{file_path}/{instance.asset_type}/{instance.external_id}/{uuid.uuid4().hex}{file_extension}"
+
+
 class AssetTypeValidator:
     def __init__(self, asset_type):
         self.ALLOWED_EXTENSIONS = get_asset_type_allowed_extension(asset_type)
