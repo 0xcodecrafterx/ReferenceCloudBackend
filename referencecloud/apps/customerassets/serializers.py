@@ -15,6 +15,8 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     company_size = serializers.ChoiceField(choices=Company.Size.choices)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
     asset_file = serializers.FileField()
+    title = serializers.CharField()
+    thumbnail =  serializers.FileField()
 
     def __init__(self, *args, **kwargs):
         instance = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
@@ -34,7 +36,9 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             "company_size",
             "company_industry",
             "uploaded_by",
-            "asset_file"
+            "asset_file",
+            "title",
+            "thumbnail"
         )
 
 
