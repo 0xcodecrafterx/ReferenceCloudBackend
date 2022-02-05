@@ -12,7 +12,11 @@ from .serializers import CustomerAssetCreateSerializer,CustomerAssetHistorySeria
 
 
 class CustomerAssetCreateView(CompanyMixin, ListCreateAPIView):
-    """Customer Asset create view for signup."""
+    """Customer Asset create view for custom asset creation
+        for explicitly passing thumbnails, please provie fields as
+        thumbnail_0 - file
+        thumbnail_1 - file
+    """
 
     queryset = CustomerAsset.objects.active()
     serializer_class = CustomerAssetCreateSerializer

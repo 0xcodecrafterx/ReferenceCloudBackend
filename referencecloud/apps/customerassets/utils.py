@@ -16,7 +16,7 @@ def asset_file_path(instance, filename):
 def thumbnail_file_path(instance, filename):
     _, file_extension = os.path.splitext(filename)
     file_path = settings.COMPANY_ASSETS_THUMBNAIL_BASE_PATH
-    return f"{file_path}/{instance.asset_type}/{instance.external_id}/{uuid.uuid4().hex}{file_extension}"
+    return f"{file_path}/{instance.external_id}/{uuid.uuid4().hex}{file_extension}"
 
 
 class AssetTypeValidator:
