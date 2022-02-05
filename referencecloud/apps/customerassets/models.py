@@ -3,7 +3,6 @@ from django.db import models
 from django.utils.translation import gettext as _
 
 from referencecloud.apps.core.models import BaseModel
-
 from .managers import CustomerAssetManager
 from .utils import asset_file_path, thumbnail_file_path
 
@@ -34,7 +33,8 @@ class CustomerAsset(BaseModel):
 
     title = models.CharField(
         max_length=300,
-        help_text=_("Title for this asset")
+        help_text=_("Title for this asset"),
+        default=''
     )
     company_size = models.CharField(
         max_length=20,
@@ -62,9 +62,6 @@ class CustomerAsset(BaseModel):
     asset_file = models.FileField(
         upload_to=asset_file_path
     )
-    thumbnail = models.FileField(
-        upload_to=thumbnail_file_path
-    )
 
     objects = CustomerAssetManager()
 
@@ -80,3 +77,37 @@ class CustomerAsset(BaseModel):
     @property
     def created_time(self):
         return self.created_at.strftime(settings.CUSTOM_TIME_FORMAT)
+
+    def __repr__(self):
+        """repr() for class object."""
+        return f"<Customer Asset: {self.customer} - {self.company}>"
+
+    __str__ = __repr__
+
+
+class AssetThumbnails(BaseModel):
+
+    customerasset = models.ForeignKey(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this thumbnail belong to"),
+        related_name="thumbnails"
+    )
+
+    file = models.FileField(
+        upload_to=thumbnail_file_path,
+        null=True
+    )
+
+    class Meta:
+        verbose_name = _("Asset Thumbail")
+        verbose_name_plural = _("Asset Thumbails")
+        db_table = "asset_thumbnail"
+
+
+    def __repr__(self):
+        """repr() for class object."""
+        return f"<Customer Asset thumbnail: {self.customerasset}>"
+
+    __str__ = __repr__
+
