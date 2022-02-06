@@ -20,7 +20,7 @@ class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
         thumbnail_1 - file
     """
 
-    queryset = CustomerAsset.objects.active().select_related("customer", "company")
+    queryset = CustomerAsset.objects.active().select_related("customer", "company").prefetch_related("thumbnails")
     serializer_class = CustomerAssetCreateSerializer
     permission_classes = (IsAuthenticated,)
     filter_class = CustomerAssetFilter
