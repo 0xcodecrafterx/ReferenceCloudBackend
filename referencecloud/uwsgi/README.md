@@ -1,0 +1,2 @@
+- The files will remain in the repository itself with no need to copy anywhere
+- The `ini` files are referenced in respective [supervisor](../supervisor) config files per environment
