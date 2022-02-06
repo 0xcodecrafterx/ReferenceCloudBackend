@@ -21,7 +21,7 @@ class AssetThumbnailSerializer(BaseModelSerializer):
 
 class CustomerAssetCreateSerializer(BaseModelSerializer):
     company = serializers.HiddenField(default=CurrentCompanyDefault())
-    company_industry = CustomMutlipleChoiceField(choices=Company.Industry.choices)
+    company_industry = CustomMutlipleChoiceField(choices=[(val, val) for val in dict(Company.Industry.choices).values()])
     company_size = serializers.ChoiceField(choices=Company.Size.choices)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
     asset_file = serializers.FileField()
