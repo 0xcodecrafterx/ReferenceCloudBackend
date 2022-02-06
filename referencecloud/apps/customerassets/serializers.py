@@ -75,6 +75,12 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
         )
 
 
+class CompanyRetrieveUpdateDestroySerializer(BaseModelSerializer):
+    class Meta:
+        model = CustomerAsset
+        fields = ("id", "company", "customer", "company_industry", "title", "asset_type")
+
+
 class CustomerAssetHistorySerializer(BaseModelSerializer):
     upload_date = serializers.CharField(source="created_date")
     upload_time = serializers.CharField(source="created_time")
@@ -91,3 +97,4 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
             "upload_date",
             "upload_time"
         )
+
