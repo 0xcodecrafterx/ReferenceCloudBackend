@@ -5,7 +5,8 @@ Runs on **Python3.10**
 **Docker version 20.10.12, build e91ed57**
 **docker-compose version 1.29.2, build 5becea4c**
 
-**Dev Setup, running via  terminal**
+## Dev setup:
+**Running via  terminal**
 1. Create virtualenvironment
 2. Ensure you're in the same directory as [manage.py](manage.py).
 3. Run `cp .env.example .env`, and populate necessary values
@@ -42,9 +43,14 @@ Authorization: Token <the value of key>
 ## Changing Environments
 - This project uses [python decouple](https://pypi.org/project/python-decouple/) for reading values from environment.
 - The environment variable `RC_ENVIRONMENT` can be used to change different environments.
-  - The available values are `dev`, `production`, `tests`; defaulted to `dev`
+  - The available values are `dev`, `staging`, `production`, `tests`; defaulted to `dev`
 
 
 ## API Docs
 - We use [drf-yasg](https://pypi.org/project/drf-yasg/) to automagically generate documentation for our API endpoints
 - The swagger documentation is only available in the dev environment at [localhost:8000/docs/](http://localhost:8000/docs/)
+
+## Deployment
+- We deploy `uwsgi` as the application server running behind `nginx`
+- `uwsgi` is handled using `supervisor`
+- The respective configuration files are in [uwsgi](referencecloud/uwsgi), [supervisor](referencecloud/supervisor) and [nginx](referencecloud/nginx) directories.
