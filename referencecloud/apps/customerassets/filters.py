@@ -26,7 +26,8 @@ class CustomerAssetSearchFilter(filters.SearchFilter):
 class CustomerAssetFilter(django_filters.FilterSet):
     customer = InListFilter(field_name="customer__id")
     size = django_filters.CharFilter(field_name="company_size")
+    type = django_filters.NumberFilter(field_name="asset_type")
 
     class Meta:
         model = CustomerAsset
-        fields = ('customer', 'size')
+        fields = ('customer', 'size', 'type')
