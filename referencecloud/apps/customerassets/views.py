@@ -1,4 +1,8 @@
-from rest_framework.generics import ListAPIView, ListCreateAPIView
+from rest_framework.generics import (
+    ListAPIView,
+    ListCreateAPIView,
+    RetrieveDestroyAPIView,
+)
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
@@ -7,7 +11,26 @@ from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .models import CustomerAsset
-from .serializers import CustomerAssetCreateSerializer, CustomerAssetHistorySerializer
+from .serializers import (
+    CustomerAssetCreateSerializer,
+    CustomerAssetDetailSerializer,
+    CustomerAssetHistorySerializer,
+)
+
+
+class AssetTypeListView(APIView):
+    """Asset Type list view."""
+
+    http_method_names = ("get",)
+
+    def get(self, request, *args, **kwargs):
+        return Response(
+            data=[
+                {"name": name, "value": value}
+                for value, name in CustomerAsset.AssetType.choices
+            ],
+            status=HTTP_200_OK,
+        )
 
 
 class CustomerAssetCreateView(CompanyMixin, ListCreateAPIView):
@@ -24,16 +47,16 @@ class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
     permission_classes = (IsAuthenticated,)
 
 
-class AssetTypeListView(APIView):
-    """Asset Type list view."""
+class CustomerAssetRetrieveDestroyAPIView(CompanyMixin, RetrieveDestroyAPIView):
+    """
+    Allows to view to delete a customer asset instance using uuid.
+    """
 
-    http_method_names = ("get",)
+    lookup_url_kwarg = "id"
+    lookup_field = "external_id"
+    queryset = CustomerAsset.objects.active()
+    serializer_class = CustomerAssetDetailSerializer
+    permission_classes = (IsAuthenticated,)
 
-    def get(self, request, *args, **kwargs):
-        return Response(
-            data=[
-                {"name": name, "value": value}
-                for value, name in CustomerAsset.AssetType.choices
-            ],
-            status=HTTP_200_OK,
-        )
+    def perform_destroy(self, instance):
+        instance.delete(user=self.request.user)

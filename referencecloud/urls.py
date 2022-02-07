@@ -32,7 +32,7 @@ urlpatterns = [
     path("accounts/", include(account_urls)),
     path("company/", include(company_urls)),
     path("customers/", include(customer_urls)),
-    path("customersassets/", include(customer_assets_urls)),
+    path("customerassets/", include(customer_assets_urls)),
 ]
 
 schema_view = get_schema_view(

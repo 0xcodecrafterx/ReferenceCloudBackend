@@ -54,3 +54,20 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
         model = CustomerAsset
         fields = ("customer", "asset_type", "uploaded_by", "upload_date", "upload_time")
         read_only_fields = fields
+
+
+class CustomerAssetDetailSerializer(BaseModelSerializer):
+    customer = serializers.UUIDField(source="customer.external_id")
+    asset_type = serializers.CharField(source="get_asset_type_display")
+
+    class Meta:
+        model = CustomerAsset
+        fields = (
+            "id",
+            "customer",
+            "company_industry",
+            "company_size",
+            "asset_type",
+            "asset_file",  # TODO: move this to related model with a type
+        )
+        read_only_fields = fields
