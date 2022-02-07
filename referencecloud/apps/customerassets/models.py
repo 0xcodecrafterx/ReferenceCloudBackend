@@ -59,8 +59,8 @@ class CustomerAsset(BaseModel):
     objects = CustomerAssetManager()
 
     class Meta:
-        verbose_name = _("company")
-        verbose_name_plural = _("companies")
+        verbose_name = _("customer asset")
+        verbose_name_plural = _("customer assets")
         db_table = "customer_asset"
 
     @property
