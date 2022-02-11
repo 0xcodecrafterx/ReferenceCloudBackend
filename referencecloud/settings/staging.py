@@ -7,6 +7,8 @@ import referencecloud
 
 from .base import *
 
+INSTALLED_APPS += ["anymail"]
+
 # ==============================================================================
 # SECURITY SETTINGS
 # ==============================================================================
@@ -43,10 +45,22 @@ STATICFILES_STORAGE = "storages.backends.s3boto3.S3StaticStorage"
 
 DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
 
+DOMAIN_PROTOCOL = "https"
+DOMAIN_NAME = "dev1.referencecloud.com"
+
 # add more as needed
 CORS_ALLOWED_ORIGINS = [
-    "https://dev1.referencecloud.com",
+    f"{DOMAIN_NAME}",
 ]
 ALLOWED_HOSTS = [
-    "https://dev1.referencecloud.com",
+    f"{DOMAIN_PROTOCOL}://{DOMAIN_NAME}",
 ]
+# ==============================================================================
+# EMAIL SETTINGS
+# ==============================================================================
+EMAIL_BACKEND = "anymail.backends.sendgrid.EmailBackend"
+DEFAULT_FROM_EMAIL = f"contact@{DOMAIN_NAME}"
+SERVER_EMAIL = f"admin@{DOMAIN_NAME}"
+ANYMAIL = {
+    "SENDGRID_API_KEY": config("SENDGRID_API_KEY", default="SENDGRID_API_KEY"),
+}

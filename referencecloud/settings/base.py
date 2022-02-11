@@ -194,8 +194,7 @@ SOCIALACCOUNT_ADAPTER = (
 )
 
 DOMAIN_PROTOCOL = "http"
-DOMAIN_NAME = "referencecloud.com"
-
+DOMAIN_NAME = "localhost:8000"
 # ==============================================================================
 # MEDIA FILES SETTINGS
 # ==============================================================================
