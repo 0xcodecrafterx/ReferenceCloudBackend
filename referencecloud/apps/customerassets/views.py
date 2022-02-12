@@ -3,14 +3,17 @@ from rest_framework.generics import (
     ListCreateAPIView,
     RetrieveDestroyAPIView,
 )
+
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
+from django_filters.rest_framework import DjangoFilterBackend
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .models import CustomerAsset
+from .filters import CustomerAssetFilter
 from .serializers import (
     CustomerAssetCreateSerializer,
     CustomerAssetListSerializer,
@@ -41,6 +44,8 @@ class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
         'case_study', 'user_review', 'testimonial', 'video'
     ).prefetch_related("logo")
     permission_classes = (IsAuthenticated,)
+    filter_backends = [DjangoFilterBackend]
+    filterset_class  = CustomerAssetFilter
 
     def get_serializer_class(self):
         if self.request.method == 'POST':
