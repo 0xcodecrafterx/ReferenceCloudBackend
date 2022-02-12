@@ -45,7 +45,7 @@ class UserReviewSerializer(BaseModelSerializer):
         model = UserReview
 
 
-def get_asset_serializer(asset_type):
+def get_asset_type_serializer(asset_type: CustomerAsset.AssetType.choices):
     match asset_type:
         case CustomerAsset.AssetType.CASE_STUDY:
             return CaseStudySerializer
@@ -70,7 +70,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     )
     company_size = serializers.ChoiceField(choices=Company.Size.choices, required=False)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
-    asset_type = serializers.ChoiceField(choices=CustomerAsset.AssetType.choices)
+    asset_type_field = serializers.ChoiceField(choices=CustomerAsset.AssetType.choices)
 
     def __init__(self, *args, **kwargs):
         _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
@@ -83,12 +83,13 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             and "asset_type"
         ):
             asset_type = int(self.initial_data["asset_type"])
-            serializer = get_asset_serializer(asset_type)
+            serializer = get_asset_type_serializer(asset_type)
             if serializer:
-                self.field_type = self.Meta.model.get_asset_model(
+                self.asset_type_field = self.Meta.model.get_asset_model(
                     asset_type
                 ).__name__.lower()
-                self.fields[self.field_type] = serializer()
+                # add the field and its respective nested serializer to list of fields
+                self.fields[self.asset_type_field] = serializer()
 
     class Meta:
         model = CustomerAsset
@@ -104,13 +105,19 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
         )
 
     def create(self, validated_data):
-        asset_data = validated_data.pop(self.field_type, None)
-        instance = super(CustomerAssetCreateSerializer, self).create(validated_data)
-        asset_model_cls = self.Meta.model.get_asset_model(instance.asset_type)
-        if asset_data:
-            asset_data.update({"customer_asset": instance})
-            asset_model_cls.objects.create(**asset_data)
-        return instance
+        asset_type_data = validated_data.pop(self.asset_type_field, None)
+        customer_asset_instance = super(CustomerAssetCreateSerializer, self).create(
+            validated_data
+        )
+
+        asset_type_model_cls = self.Meta.model.get_asset_model(
+            customer_asset_instance.asset_type
+        )
+        if asset_type_data:
+            asset_type_data.update({"customer_asset": customer_asset_instance})
+            asset_type_model_cls.objects.create(**asset_type_data)
+
+        return customer_asset_instance
 
 
 class CustomerAssetHistorySerializer(BaseModelSerializer):
@@ -138,6 +145,5 @@ class CustomerAssetDetailSerializer(BaseModelSerializer):
             "company_industry",
             "company_size",
             "asset_type",
-            "asset_file",  # TODO: move this to related model with a type
         )
         read_only_fields = fields

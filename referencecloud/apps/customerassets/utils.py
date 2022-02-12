@@ -62,6 +62,7 @@ def get_asset_type_allowed_extension(asset_type):
 def get_asset_type_allowed_mimetype(asset_type):
     from .models import CustomerAsset
 
+    # TODO: move the mime type to constants
     return {
         CustomerAsset.AssetType.CASE_STUDY.value: ["pdf"],
         CustomerAsset.AssetType.LOGO.value: ["image/png", "image/jpg"],
@@ -74,6 +75,7 @@ def get_asset_type_allowed_mimetype(asset_type):
 def get_asset_type_allowed_size(asset_type):
     from .models import CustomerAsset
 
+    # TODO: metion size in MB's
     return {
         CustomerAsset.AssetType.CASE_STUDY.value: 100000,
         CustomerAsset.AssetType.LOGO.value: 2000000,
