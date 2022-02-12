@@ -19,7 +19,7 @@ def logo_file_path(instance, filename):
     return f"{file_path}/{instance.external_id}/{uuid.uuid4().hex}{file_extension}"
 
 
-def casestudy_file_path(instance, filename):
+def case_study_file_path(instance, filename):
     _, file_extension = os.path.splitext(filename)
     file_path = settings.CASE_STUDY_ASSETS_BASE_PATH
     return f"{file_path}/{instance.external_id}/{uuid.uuid4().hex}{file_extension}"
@@ -52,11 +52,11 @@ def get_asset_type_allowed_extension(asset_type):
 
     return {
         CustomerAsset.AssetType.CASE_STUDY.value: [".pdf"],
-        CustomerAsset.AssetType.LOGOS.value: [".jpg", ".png"],
+        CustomerAsset.AssetType.LOGO.value: [".jpg", ".png"],
         CustomerAsset.AssetType.TESTIMONIAL.value: ["pdf"],
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: ["mp4"],
         CustomerAsset.AssetType.USER_REVIEW.value: [""],
-    }.get(asset_type, '')
+    }.get(asset_type, "")
 
 
 def get_asset_type_allowed_mimetype(asset_type):
@@ -64,11 +64,11 @@ def get_asset_type_allowed_mimetype(asset_type):
 
     return {
         CustomerAsset.AssetType.CASE_STUDY.value: ["pdf"],
-        CustomerAsset.AssetType.LOGOS.value: ["image/png", "image/jpg"],
+        CustomerAsset.AssetType.LOGO.value: ["image/png", "image/jpg"],
         CustomerAsset.AssetType.TESTIMONIAL.value: ["pdf"],
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: ["mp4"],
         CustomerAsset.AssetType.USER_REVIEW.value: [""],
-    }.get(asset_type, '')
+    }.get(asset_type, "")
 
 
 def get_asset_type_allowed_size(asset_type):
@@ -76,8 +76,8 @@ def get_asset_type_allowed_size(asset_type):
 
     return {
         CustomerAsset.AssetType.CASE_STUDY.value: 100000,
-        CustomerAsset.AssetType.LOGOS.value: 2000000,
+        CustomerAsset.AssetType.LOGO.value: 2000000,
         CustomerAsset.AssetType.TESTIMONIAL.value: 20000,
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: 20000,
         CustomerAsset.AssetType.USER_REVIEW.value: 20000,
-    }.get(asset_type, '')
+    }.get(asset_type, "")
