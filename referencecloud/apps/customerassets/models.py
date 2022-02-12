@@ -8,7 +8,7 @@ from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
 from .managers import CustomerAssetManager
-from .utils import asset_file_path
+from .utils import casestudy_file_path, logo_file_path
 
 
 class CustomerAsset(BaseModel):
@@ -28,6 +28,12 @@ class CustomerAsset(BaseModel):
         related_name=_("company_assets"),
         # when company delete we do not want to delete all its assets
     )
+    title = models.CharField(
+        max_length=255,
+        help_text=_("Title for the Asset"),
+        null=True,
+        blank=True
+    )
     asset_type = models.PositiveSmallIntegerField(
         choices=AssetType.choices,
         help_text=_("Asset type for this asset i.e Logo or User Review etc."),
@@ -36,22 +42,27 @@ class CustomerAsset(BaseModel):
         max_length=4,
         choices=Company.Size.choices,
         help_text=_("Company size for this asset"),
+        null=True,
+        blank=True
     )
     company_industry = ArrayField(
         models.PositiveIntegerField(
             choices=Company.Industry.choices,
             help_text=_("Which industry do you belong to?"),
+            default=0
         ),
         size=20,  # 20 industry relations at max?
         help_text=_("Company industries this asset is related to"),
+        blank=True,
+        default=list
     )
-    asset_file = models.FileField(upload_to=asset_file_path)
-
     customer = models.ForeignKey(
         "customers.Customer",
         on_delete=models.PROTECT,
         related_name="customer_assets",
         help_text=_("Customer to which this asset belongs"),
+        null=True,
+        blank=True
     )
     uploaded_by = models.ForeignKey(
         "accounts.User",
@@ -95,3 +106,68 @@ class CustomerAsset(BaseModel):
         self.updated_at = timezone.now()
         self.updated_by = user
         self.save()
+
+    @classmethod
+    def get_asset_model(cls, asset_type):
+        if asset_type == cls.AssetType.CASE_STUDY:
+            return CaseStudy
+        elif asset_type == cls.AssetType.LOGOS:
+            return Logo
+        elif asset_type == cls.AssetType.TESTIMONIAL:
+            return Testimonial
+        elif asset_type == cls.AssetType.CUSTOMER_VIDEO:
+            return Video
+        elif asset_type == cls.AssetType.USER_REVIEW:
+            return Testimonial
+
+
+class CaseStudy(BaseModel):
+    customerasset = models.OneToOneField(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this case study belongs to"),
+        related_name="casestudy"
+    )
+
+    asset_file = models.FileField(upload_to=casestudy_file_path)
+
+
+class Logo(BaseModel):
+    customerasset = models.OneToOneField(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this Logo belongs to"),
+        related_name="logo"
+    )
+
+    logo_file = models.FileField(upload_to=logo_file_path)
+
+
+class Video(BaseModel):
+    customerasset = models.OneToOneField(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this video belongs to"),
+        related_name="video"
+    )
+    video_url = models.URLField(max_length=200)
+
+
+class Testimonial(BaseModel):
+    customerasset = models.OneToOneField(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this video belongs to"),
+        related_name="testimonial"
+    )
+    # TODO
+
+
+class UserReview(BaseModel):
+    customerasset = models.OneToOneField(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this video belongs to"),
+        related_name="review"
+    )
+    # TODO

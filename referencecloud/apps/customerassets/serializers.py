@@ -4,20 +4,73 @@ from rest_framework.fields import CurrentUserDefault
 from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.fields import (
     CurrentCompanyDefault,
-    CustomMutlipleChoiceField,
 )
 from referencecloud.apps.core.serializers import BaseModelSerializer
 
-from .models import CustomerAsset
+from .models import (
+    CustomerAsset, CaseStudy,
+    Logo, Video, Testimonial, UserReview
+)
 from .utils import AssetTypeValidator
+
+
+class CaseStudySerializer(BaseModelSerializer):
+    asset_file = serializers.FileField(validators=[AssetTypeValidator(CustomerAsset.AssetType.CASE_STUDY)])
+
+    class Meta:
+        model = CaseStudy
+        fields = ("asset_file",)
+
+
+class LogoSerializer(BaseModelSerializer):
+    logo_file = serializers.FileField(validators=[AssetTypeValidator(CustomerAsset.AssetType.LOGOS)])
+
+    class Meta:
+        model = Logo
+        fields = ("logo_file",)
+
+
+class VideoSerializer(BaseModelSerializer):
+    class Meta:
+        model = Video
+        fields = ("video_url",)
+
+
+class TestimonialSerializer(BaseModelSerializer):
+    class Meta:
+        model = Testimonial
+
+
+class UserReviewSerializer(BaseModelSerializer):
+
+    class Meta:
+        model = UserReview
+
+
+def get_asset_serializer(asset_type):
+    print(asset_type)
+    if asset_type == CustomerAsset.AssetType.CASE_STUDY:
+        return CaseStudySerializer
+    elif asset_type == CustomerAsset.AssetType.LOGOS:
+        return LogoSerializer
+    elif asset_type == CustomerAsset.AssetType.TESTIMONIAL:
+        return TestimonialSerializer
+    elif asset_type == CustomerAsset.AssetType.CUSTOMER_VIDEO:
+        return VideoSerializer
+    elif asset_type == CustomerAsset.AssetType.USER_REVIEW:
+        return UserReviewSerializer
 
 
 class CustomerAssetCreateSerializer(BaseModelSerializer):
     company = serializers.HiddenField(default=CurrentCompanyDefault())
-    company_industry = CustomMutlipleChoiceField(choices=Company.Industry.choices)
-    company_size = serializers.ChoiceField(choices=Company.Size.choices)
+    company_industry = serializers.ListField(
+        child=serializers.ChoiceField(choices=Company.Industry.choices),
+        required=False,
+        allow_null=True
+    )
+    company_size = serializers.ChoiceField(choices=Company.Size.choices, required=False)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
-    asset_file = serializers.FileField()
+    asset_type = serializers.ChoiceField(choices=CustomerAsset.AssetType.choices)
 
     def __init__(self, *args, **kwargs):
         _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
@@ -25,22 +78,35 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
         if hasattr(
             self,
             "initial_data",
-        ):
+        ) and "asset_type":
+            print(self.initial_data)
             asset_type = int(self.initial_data["asset_type"])
-            self.fields["asset_file"].validators = [AssetTypeValidator(asset_type)]
+            serializer = get_asset_serializer(asset_type)
+            if serializer:
+                self.field_type = self.Meta.model.get_asset_model(asset_type).__name__.lower()
+                self.fields[self.field_type] = serializer()
 
     class Meta:
         model = CustomerAsset
         fields = (
             "id",
             "company",
+            "title",
             "asset_type",
             "customer",
             "company_size",
             "company_industry",
             "uploaded_by",
-            "asset_file",
         )
+
+    def create(self, validated_data):
+        asset_data = validated_data.pop(self.field_type, None)
+        instance = super(CustomerAssetCreateSerializer, self).create(validated_data)
+        asset_model_cls = self.Meta.model.get_asset_model(instance.asset_type)
+        if asset_data:
+            asset_data.update({"customerasset": instance})
+            asset_model_cls.objects.create(**asset_data)
+        return instance
 
 
 class CustomerAssetHistorySerializer(BaseModelSerializer):

@@ -207,6 +207,8 @@ MEDIA_ROOT = BASE_DIR.parent.parent / "media"
 # image paths
 USER_PROFILE_BASE_PATH = "user_profile"
 COMPANY_ASSETS_BASE_PATH = "company"
+LOGO_ASSETS_BASE_PATH = "logos"
+CASE_STUDY_ASSETS_BASE_PATH = "case_study"
 # ==============================================================================
 # THIRD-PARTY SETTINGS
 # ==============================================================================
