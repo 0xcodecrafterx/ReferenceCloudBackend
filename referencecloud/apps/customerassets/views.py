@@ -12,7 +12,7 @@ from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .models import CustomerAsset
 from .serializers import (
-    CustomerAssetCreateSerializer,
+    CustomerAssetListCreateSerializer,
     CustomerAssetDetailSerializer,
     CustomerAssetHistorySerializer,
 )
@@ -36,8 +36,10 @@ class AssetTypeListView(APIView):
 class CustomerAssetCreateView(CompanyMixin, ListCreateAPIView):
     """Customer Asset create view for signup."""
 
-    queryset = CustomerAsset.objects.active()
-    serializer_class = CustomerAssetCreateSerializer
+    queryset = CustomerAsset.objects.active().select_related(
+        'case_study', 'user_review', 'testimonial', 'video'
+    ).prefetch_related("logo")
+    serializer_class = CustomerAssetListCreateSerializer
     permission_classes = (IsAuthenticated,)
 
 
