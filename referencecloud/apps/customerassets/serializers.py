@@ -123,6 +123,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
 
 class CustomerAssetListSerializer(BaseModelSerializer):
     asset_data = serializers.SerializerMethodField()
+    asset_type = serializers.CharField(source="get_asset_type_display")
 
     class Meta:
         model = CustomerAsset
@@ -148,8 +149,7 @@ class CustomerAssetListSerializer(BaseModelSerializer):
 
     def to_representation(self, instance):
         obj = super(CustomerAssetListSerializer, self).to_representation(instance)
-        asset_type = obj['asset_type']
-        asset_type_field = self.Meta.model.get_asset_model(asset_type).customer_asset.field.related_query_name()
+        asset_type_field = self.Meta.model.get_asset_model(instance.asset_type).customer_asset.field.related_query_name()
         obj = dict(obj)
         data = obj.pop('asset_data')
         obj[asset_type_field] = data
