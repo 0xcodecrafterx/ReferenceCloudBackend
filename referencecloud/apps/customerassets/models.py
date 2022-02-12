@@ -93,6 +93,18 @@ class CustomerAsset(BaseModel):
     def created_time(self):
         return self.created_at.strftime(settings.CUSTOM_TIME_FORMAT)
 
+    def create_asset_type(self, asset_data):
+        if self.asset_type == CustomerAsset.AssetType.LOGO:
+            for logo_data in asset_data:
+                logo_data.update({"customer_asset": self})
+                Logo.objects.create(**logo_data)
+        else:
+            asset_type_model_cls = CustomerAsset.get_asset_model(
+                self.asset_type
+            )
+            asset_data.update({"customer_asset": self})
+            asset_type_model_cls.objects.create(**asset_data)
+
     def __repr__(self):
         """repr() for customer asset object."""
         return f"<CustomerAsset: {self.id} - {self.asset_type}>"
@@ -118,7 +130,7 @@ class CustomerAsset(BaseModel):
             case cls.AssetType.CUSTOMER_VIDEO:
                 return Video
             case cls.AssetType.USER_REVIEW:
-                return Testimonial
+                return UserReview
             case _:
                 raise NotImplementedError
 
@@ -185,6 +197,8 @@ class Testimonial(models.Model):
         related_name="testimonial",
     )
 
+    testimonial_text = models.TextField()
+
     def __repr__(self):
         """repr() for testimonial object."""
         return f"<Testimonial: {self.id} - {self.customer_asset.id}>"
@@ -199,6 +213,8 @@ class UserReview(models.Model):
         help_text=_("Customer Asset this user review belongs to"),
         related_name="user_review",
     )
+
+    review_text = models.TextField()
 
     def __repr__(self):
         """repr() for user review object."""
