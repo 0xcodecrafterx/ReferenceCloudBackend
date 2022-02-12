@@ -46,6 +46,7 @@ class UserReviewSerializer(BaseModelSerializer):
         model = UserReview
         fields = ("review_text",)
 
+
 def get_asset_type_serializer(asset_type: CustomerAsset.AssetType.choices):
     match asset_type:
         case CustomerAsset.AssetType.CASE_STUDY:
@@ -62,7 +63,7 @@ def get_asset_type_serializer(asset_type: CustomerAsset.AssetType.choices):
             raise NotImplementedError
 
 
-class CustomerAssetListCreateSerializer(BaseModelSerializer):
+class CustomerAssetCreateSerializer(BaseModelSerializer):
     company = serializers.HiddenField(default=CurrentCompanyDefault())
     company_industry = serializers.ListField(
         child=serializers.ChoiceField(choices=Company.Industry.choices),
@@ -71,10 +72,9 @@ class CustomerAssetListCreateSerializer(BaseModelSerializer):
     )
     company_size = serializers.ChoiceField(choices=Company.Size.choices, required=False)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
-    asset_data = serializers.SerializerMethodField()
 
     def __init__(self, *args, **kwargs):
-        _ = super(CustomerAssetListCreateSerializer, self).__init__(*args, **kwargs)
+        _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
         # initializer Assettype validator as per asset_type
         if (
             hasattr(
@@ -96,18 +96,33 @@ class CustomerAssetListCreateSerializer(BaseModelSerializer):
                 # add the field and its respective nested serializer to list of fields
                 self.fields[self.asset_type_field] = serializer
 
-    def get_asset_data(self, obj):
-        serializer_cls = get_asset_type_serializer(obj.asset_type)
-        asset_type_data = obj.get_asset_data()
-        if obj.asset_type == self.Meta.model.AssetType.LOGO:
-            return serializer_cls(asset_type_data, many=True).data
-        else:
-            return serializer_cls(asset_type_data).data
 
-    def to_representation(self, instance):
-        ret = super(CustomerAssetListCreateSerializer, self).to_representation(instance)
-        asset_type = ret['asset_type']
-        return ret
+    class Meta:
+        model = CustomerAsset
+        fields = (
+            "id",
+            "company",
+            "title",
+            "asset_type",
+            "customer",
+            "company_size",
+            "company_industry",
+            "uploaded_by",
+        )
+
+    def create(self, validated_data):
+        asset_type_data = validated_data.pop(self.asset_type_field, None)
+        customer_asset_instance = super(CustomerAssetCreateSerializer, self).create(
+            validated_data
+        )
+
+        if asset_type_data:
+            customer_asset_instance.create_asset_type(asset_type_data)
+        return customer_asset_instance
+
+
+class CustomerAssetListSerializer(BaseModelSerializer):
+    asset_data = serializers.SerializerMethodField()
 
     class Meta:
         model = CustomerAsset
@@ -123,15 +138,22 @@ class CustomerAssetListCreateSerializer(BaseModelSerializer):
             "asset_data"
         )
 
-    def create(self, validated_data):
-        asset_type_data = validated_data.pop(self.asset_type_field, None)
-        customer_asset_instance = super(CustomerAssetListCreateSerializer, self).create(
-            validated_data
-        )
+    def get_asset_data(self, obj):
+        serializer_cls = get_asset_type_serializer(obj.asset_type)
+        asset_type_data = obj.get_asset_data()
+        if obj.asset_type == self.Meta.model.AssetType.LOGO:
+            return serializer_cls(asset_type_data, many=True).data
+        else:
+            return serializer_cls(asset_type_data).data
 
-        if asset_type_data:
-            customer_asset_instance.create_asset_type(asset_type_data)
-        return customer_asset_instance
+    def to_representation(self, instance):
+        obj = super(CustomerAssetListSerializer, self).to_representation(instance)
+        asset_type = obj['asset_type']
+        asset_type_field = self.Meta.model.get_asset_model(asset_type).customer_asset.field.related_query_name()
+        obj = dict(obj)
+        data = obj.pop('asset_data')
+        obj[asset_type_field] = data
+        return obj
 
 
 class CustomerAssetHistorySerializer(BaseModelSerializer):
