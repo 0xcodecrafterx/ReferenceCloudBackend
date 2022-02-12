@@ -95,7 +95,7 @@ class CustomerAsset(BaseModel):
 
     def __repr__(self):
         """repr() for customer asset object."""
-        return f"<CustomerAsset: {self.id} - {self.asset_type}>"
+        return f"<CustomerAsset: {self.id} - {self.get_asset_type_display()}>"
 
     __str__ = __repr__
 
@@ -129,12 +129,17 @@ class CaseStudy(models.Model):
         on_delete=models.PROTECT,
         help_text=_("Customer Asset this case study belongs to"),
         related_name="case_study",
+        limit_choices_to={"asset_type": CustomerAsset.AssetType.CASE_STUDY},
     )
     asset_file = models.FileField(upload_to=case_study_file_path)
 
+    class Meta:
+        verbose_name = _("case study")
+        verbose_name_plural = _("case studies")
+
     def __repr__(self):
         """repr() for case study object."""
-        return f"<CaseStudy: {self.id} - {self.customer_asset.id}>"
+        return f"<CaseStudy: {self.id} - {self.customer_asset.title}>"
 
     __str__ = __repr__
 
@@ -151,12 +156,17 @@ class Logo(models.Model):
         on_delete=models.PROTECT,
         help_text=_("Customer Asset this logo belongs to"),
         related_name="logo",
+        limit_choices_to={"asset_type": CustomerAsset.AssetType.LOGO},
     )
     logo_file = models.FileField(upload_to=logo_file_path, help_text=_("Asset logos"))
 
+    class Meta:
+        verbose_name = _("logo")
+        verbose_name_plural = _("logos")
+
     def __repr__(self):
         """repr() for logo object."""
-        return f"<Logo: {self.id} - {self.customer_asset.id}>"
+        return f"<Logo: {self.id} - {self.customer_asset.title}>"
 
     __str__ = __repr__
 
@@ -167,12 +177,17 @@ class Video(models.Model):
         on_delete=models.PROTECT,
         help_text=_("Customer Asset this video belongs to"),
         related_name="video",
+        limit_choices_to={"asset_type": CustomerAsset.AssetType.CUSTOMER_VIDEO},
     )
     video_url = models.URLField(max_length=1024)
 
+    class Meta:
+        verbose_name = _("video")
+        verbose_name_plural = _("videos")
+
     def __repr__(self):
         """repr() for video object."""
-        return f"<Video: {self.id} - {self.customer_asset.id}>"
+        return f"<Video: {self.id} - {self.customer_asset.title}>"
 
     __str__ = __repr__
 
@@ -183,11 +198,16 @@ class Testimonial(models.Model):
         on_delete=models.PROTECT,
         help_text=_("Customer Asset this testimonial belongs to"),
         related_name="testimonial",
+        limit_choices_to={"asset_type": CustomerAsset.AssetType.TESTIMONIAL},
     )
+
+    class Meta:
+        verbose_name = _("testimonial")
+        verbose_name_plural = _("testimonials")
 
     def __repr__(self):
         """repr() for testimonial object."""
-        return f"<Testimonial: {self.id} - {self.customer_asset.id}>"
+        return f"<Testimonial: {self.id} - {self.customer_asset.title}>"
 
     __str__ = __repr__
 
@@ -198,10 +218,15 @@ class UserReview(models.Model):
         on_delete=models.PROTECT,
         help_text=_("Customer Asset this user review belongs to"),
         related_name="user_review",
+        limit_choices_to={"asset_type": CustomerAsset.AssetType.USER_REVIEW},
     )
+
+    class Meta:
+        verbose_name = _("user review")
+        verbose_name_plural = _("user reviews")
 
     def __repr__(self):
         """repr() for user review object."""
-        return f"<UserReview: {self.id} - {self.customer_asset.id}>"
+        return f"<UserReview: {self.id} - {self.customer_asset.title}>"
 
     __str__ = __repr__
