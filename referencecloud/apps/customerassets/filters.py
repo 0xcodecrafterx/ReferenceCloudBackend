@@ -6,7 +6,7 @@ from django.contrib.postgres.fields import ArrayField
 class CustomerAssetFilter(django_filters.FilterSet):
     class Meta:
         model = CustomerAsset
-        fields = ['asset_type', 'company_industry', 'customer']
+        fields = ['asset_type', 'company_industry', 'customer', 'company_size']
         filter_overrides = {
             ArrayField: {
                 'filter_class': django_filters.CharFilter,
