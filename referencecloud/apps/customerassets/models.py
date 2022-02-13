@@ -10,7 +10,7 @@ from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
 from .managers import CustomerAssetManager
-from .utils import case_study_file_path, logo_file_path
+from .utils import case_study_file_path, logo_file_path, AssetTypeValidator
 
 
 class CustomerAsset(BaseModel):
@@ -263,16 +263,20 @@ class UserReview(models.Model):
 
 
 class Thumbnail(BaseModel):
-    external_id = models.UUIDField(
-        unique=True,
-        default=uuid.uuid4,
-        editable=False,
-        help_text=_("Can use this field for external communication."),
-    )
     customer_asset = models.ForeignKey(
         CustomerAsset,
         on_delete=models.PROTECT,
-        help_text=_("Customer Asset this logo belongs to"),
+        help_text=_("Customer Asset this thumbnail belongs to"),
         related_name="thumbnails",
     )
     file = models.FileField()
+
+    class Meta:
+        verbose_name = _("thumbnail")
+        verbose_name_plural = _("thumbnails")
+
+    def __repr__(self):
+        """repr() for user review object."""
+        return f"<Thumbnail: {self.id} - {self.customer_asset.title}>"
+
+    __str__ = __repr__
