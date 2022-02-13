@@ -135,6 +135,22 @@ class CustomerAsset(BaseModel):
                 raise NotImplementedError
 
 
+    def get_asset_data(self):
+        match self.asset_type:
+            case self.__class__.AssetType.CASE_STUDY:
+                return self.case_study
+            case self.__class__.AssetType.LOGO:
+                return self.logo.all()
+            case self.__class__.AssetType.TESTIMONIAL:
+                return self.testimonial
+            case self.__class__.AssetType.CUSTOMER_VIDEO:
+                return self.video
+            case self.__class__.AssetType.USER_REVIEW:
+                return self.user_review
+            case _:
+                raise NotImplementedError
+
+
 class CaseStudy(models.Model):
     customer_asset = models.OneToOneField(
         CustomerAsset,
@@ -244,3 +260,19 @@ class UserReview(models.Model):
         return f"<UserReview: {self.id} - {self.customer_asset.title}>"
 
     __str__ = __repr__
+
+
+class Thumbnail(BaseModel):
+    external_id = models.UUIDField(
+        unique=True,
+        default=uuid.uuid4,
+        editable=False,
+        help_text=_("Can use this field for external communication."),
+    )
+    customer_asset = models.ForeignKey(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this logo belongs to"),
+        related_name="thumbnails",
+    )
+    file = models.FileField()
