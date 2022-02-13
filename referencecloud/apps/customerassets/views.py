@@ -41,11 +41,11 @@ class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
     """Customer Asset create view for signup."""
 
     queryset = CustomerAsset.objects.active().select_related(
-        'case_study', 'user_review', 'testimonial', 'video'
-    ).prefetch_related("logo")
+        'case_study', 'user_review', 'testimonial', 'video',
+    ).prefetch_related('logo', 'thumbnails')
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend]
-    filterset_class  = CustomerAssetFilter
+    filterset_class = CustomerAssetFilter
 
     def get_serializer_class(self):
         if self.request.method == 'POST':
