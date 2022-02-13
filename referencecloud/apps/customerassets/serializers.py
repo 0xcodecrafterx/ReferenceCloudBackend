@@ -38,12 +38,13 @@ class VideoSerializer(BaseModelSerializer):
 class TestimonialSerializer(BaseModelSerializer):
     class Meta:
         model = Testimonial
+        fields = ("testimonial_text",)
 
 
 class UserReviewSerializer(BaseModelSerializer):
     class Meta:
         model = UserReview
-
+        fields = ("review_text",)
 
 def get_asset_type_serializer(asset_type: CustomerAsset.AssetType.choices):
     match asset_type:
@@ -70,7 +71,6 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     )
     company_size = serializers.ChoiceField(choices=Company.Size.choices, required=False)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
-    asset_type_field = serializers.ChoiceField(choices=CustomerAsset.AssetType.choices)
 
     def __init__(self, *args, **kwargs):
         _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
@@ -82,14 +82,18 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             )
             and "asset_type"
         ):
-            asset_type = int(self.initial_data["asset_type"])
-            serializer = get_asset_type_serializer(asset_type)
-            if serializer:
+            asset_type = int(self.initial_data.get("asset_type", 0))
+            serializer_cls = get_asset_type_serializer(asset_type) if asset_type else None
+            if serializer_cls:
                 self.asset_type_field = self.Meta.model.get_asset_model(
                     asset_type
-                ).__name__.lower()
+                ).customer_asset.field.related_query_name()
+                if asset_type == self.Meta.model.AssetType.LOGO:
+                    serializer = serializer_cls(many=True)
+                else:
+                    serializer = serializer_cls()
                 # add the field and its respective nested serializer to list of fields
-                self.fields[self.asset_type_field] = serializer()
+                self.fields[self.asset_type_field] = serializer
 
     class Meta:
         model = CustomerAsset
@@ -110,13 +114,8 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             validated_data
         )
 
-        asset_type_model_cls = self.Meta.model.get_asset_model(
-            customer_asset_instance.asset_type
-        )
         if asset_type_data:
-            asset_type_data.update({"customer_asset": customer_asset_instance})
-            asset_type_model_cls.objects.create(**asset_type_data)
-
+            customer_asset_instance.create_asset_type(asset_type_data)
         return customer_asset_instance
 
 
