@@ -10,7 +10,7 @@ from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
 from .managers import CustomerAssetManager
-from .utils import case_study_file_path, logo_file_path, AssetTypeValidator
+from .utils import AssetTypeValidator, case_study_file_path, logo_file_path
 
 
 class CustomerAsset(BaseModel):
@@ -99,9 +99,7 @@ class CustomerAsset(BaseModel):
                 logo_data.update({"customer_asset": self})
                 Logo.objects.create(**logo_data)
         else:
-            asset_type_model_cls = CustomerAsset.get_asset_model(
-                self.asset_type
-            )
+            asset_type_model_cls = CustomerAsset.get_asset_model(self.asset_type)
             asset_data.update({"customer_asset": self})
             asset_type_model_cls.objects.create(**asset_data)
 
@@ -133,7 +131,6 @@ class CustomerAsset(BaseModel):
                 return UserReview
             case _:
                 raise NotImplementedError
-
 
     def get_asset_data(self):
         match self.asset_type:

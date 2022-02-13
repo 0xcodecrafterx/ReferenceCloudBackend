@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import CaseStudy, CustomerAsset, Logo, Testimonial, UserReview, Video
+from .models import (
+    CaseStudy,
+    CustomerAsset,
+    Logo,
+    Testimonial,
+    Thumbnail,
+    UserReview,
+    Video,
+)
 
 
 @admin.register(CustomerAsset)
@@ -103,6 +111,26 @@ class VideoAdmin(admin.ModelAdmin):
 
 @admin.register(UserReview)
 class UserReviewAdmin(admin.ModelAdmin):
+    list_display = ("id",)
+    list_filter = ("customer_asset__is_active", "customer_asset__company")
+    search_fields = (
+        "customer_asset",
+        "customer_asset__customer__name",
+        "customer_asset__uploaded_by",
+        "customer_asset__updated_by",
+    )
+    list_select_related = (
+        "customer_asset",
+        "customer_asset__customer",
+        "customer_asset__company",
+        "customer_asset__uploaded_by",
+        "customer_asset__updated_by",
+    )
+    readonly_fields = ("id",)
+
+
+@admin.register(Thumbnail)
+class ThumbnailAdmin(admin.ModelAdmin):
     list_display = ("id",)
     list_filter = ("customer_asset__is_active", "customer_asset__company")
     search_fields = (

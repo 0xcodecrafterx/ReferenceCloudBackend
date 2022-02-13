@@ -1,17 +1,19 @@
-import django_filters
-from .models import CustomerAsset
 from django.contrib.postgres.fields import ArrayField
+
+import django_filters
+
+from .models import CustomerAsset
 
 
 class CustomerAssetFilter(django_filters.FilterSet):
     class Meta:
         model = CustomerAsset
-        fields = ['asset_type', 'company_industry', 'customer', 'company_size']
+        fields = ["asset_type", "company_industry", "customer", "company_size"]
         filter_overrides = {
             ArrayField: {
-                'filter_class': django_filters.CharFilter,
-                'extra': lambda f: {
-                    'lookup_expr': 'icontains',
+                "filter_class": django_filters.CharFilter,
+                "extra": lambda f: {
+                    "lookup_expr": "icontains",
                 },
             }
         }

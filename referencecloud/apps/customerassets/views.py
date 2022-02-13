@@ -1,24 +1,23 @@
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import (
     ListAPIView,
     ListCreateAPIView,
     RetrieveDestroyAPIView,
 )
-
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
-from django_filters.rest_framework import DjangoFilterBackend
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
-from .models import CustomerAsset
 from .filters import CustomerAssetFilter
+from .models import CustomerAsset
 from .serializers import (
     CustomerAssetCreateSerializer,
-    CustomerAssetListSerializer,
     CustomerAssetDetailSerializer,
     CustomerAssetHistorySerializer,
+    CustomerAssetListSerializer,
 )
 
 
@@ -40,17 +39,25 @@ class AssetTypeListView(APIView):
 class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
     """Customer Asset create view for signup."""
 
-    queryset = CustomerAsset.objects.active().select_related(
-        'case_study', 'user_review', 'testimonial', 'video',
-    ).prefetch_related('logo', 'thumbnails')
+    queryset = (
+        CustomerAsset.objects.active()
+        .select_related(
+            "case_study",
+            "user_review",
+            "testimonial",
+            "video",
+        )
+        .prefetch_related("logo", "thumbnails")
+    )
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend]
     filterset_class = CustomerAssetFilter
 
     def get_serializer_class(self):
-        if self.request.method == 'POST':
+        if self.request.method == "POST":
             return CustomerAssetCreateSerializer
         return CustomerAssetListSerializer
+
 
 class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
     queryset = CustomerAsset.objects.active()

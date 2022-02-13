@@ -5,7 +5,15 @@ from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.fields import CurrentCompanyDefault
 from referencecloud.apps.core.serializers import BaseModelSerializer
 
-from .models import CaseStudy, CustomerAsset, Logo, Testimonial, UserReview, Video, Thumbnail
+from .models import (
+    CaseStudy,
+    CustomerAsset,
+    Logo,
+    Testimonial,
+    Thumbnail,
+    UserReview,
+    Video,
+)
 from .utils import AssetTypeValidator
 
 
@@ -91,7 +99,9 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             and "asset_type"
         ):
             asset_type = int(self.initial_data.get("asset_type", 0))
-            serializer_cls = get_asset_type_serializer(asset_type) if asset_type else None
+            serializer_cls = (
+                get_asset_type_serializer(asset_type) if asset_type else None
+            )
             if serializer_cls:
                 self.asset_type_field = self.Meta.model.get_asset_model(
                     asset_type
@@ -102,7 +112,6 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                     serializer = serializer_cls()
                 # add the field and its respective nested serializer to list of fields
                 self.fields[self.asset_type_field] = serializer
-
 
     class Meta:
         model = CustomerAsset
@@ -115,7 +124,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             "company_size",
             "company_industry",
             "uploaded_by",
-            "thumbnails"
+            "thumbnails",
         )
 
     def create(self, validated_data):
@@ -151,7 +160,7 @@ class CustomerAssetListSerializer(BaseModelSerializer):
             "company_industry",
             "uploaded_by",
             "asset_data",
-            "thumbnails"
+            "thumbnails",
         )
 
     def get_asset_data(self, obj):
@@ -164,9 +173,11 @@ class CustomerAssetListSerializer(BaseModelSerializer):
 
     def to_representation(self, instance):
         obj = super(CustomerAssetListSerializer, self).to_representation(instance)
-        asset_type_field = self.Meta.model.get_asset_model(instance.asset_type).customer_asset.field.related_query_name()
+        asset_type_field = self.Meta.model.get_asset_model(
+            instance.asset_type
+        ).customer_asset.field.related_query_name()
         obj = dict(obj)
-        data = obj.pop('asset_data')
+        data = obj.pop("asset_data")
         obj[asset_type_field] = data
         return obj
 

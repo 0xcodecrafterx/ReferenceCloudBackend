@@ -2,8 +2,8 @@ from django.urls import path
 
 from .views import (
     AssetTypeListView,
-    CustomerAssetListCreateView,
     CustomerAssetHistoryView,
+    CustomerAssetListCreateView,
     CustomerAssetRetrieveDestroyAPIView,
 )
 
