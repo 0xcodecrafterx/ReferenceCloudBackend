@@ -5,7 +5,7 @@ from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.fields import CurrentCompanyDefault
 from referencecloud.apps.core.serializers import BaseModelSerializer
 
-from .models import CaseStudy, CustomerAsset, Logo, Testimonial, UserReview, Video
+from .models import CaseStudy, CustomerAsset, Logo, Testimonial, UserReview, Video, Thumbnail
 from .utils import AssetTypeValidator
 
 
@@ -47,6 +47,12 @@ class UserReviewSerializer(BaseModelSerializer):
         fields = ("review_text",)
 
 
+class ThumbnailSerializer(BaseModelSerializer):
+    class Meta:
+        model = Thumbnail
+        fields = ("file",)
+
+
 def get_asset_type_serializer(asset_type: CustomerAsset.AssetType.choices):
     match asset_type:
         case CustomerAsset.AssetType.CASE_STUDY:
@@ -72,6 +78,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     )
     company_size = serializers.ChoiceField(choices=Company.Size.choices, required=False)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
+    thumbnails = ThumbnailSerializer(many=True)
 
     def __init__(self, *args, **kwargs):
         _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
@@ -108,13 +115,18 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             "company_size",
             "company_industry",
             "uploaded_by",
+            "thumbnails"
         )
 
     def create(self, validated_data):
         asset_type_data = validated_data.pop(self.asset_type_field, None)
+        thumbnails = validated_data.pop("thumbnails")
         customer_asset_instance = super(CustomerAssetCreateSerializer, self).create(
             validated_data
         )
+        for thumbnail in thumbnails:
+            thumbnail.update({"customer_asset": customer_asset_instance})
+            Thumbnail.objects.create(**thumbnail)
 
         if asset_type_data:
             customer_asset_instance.create_asset_type(asset_type_data)

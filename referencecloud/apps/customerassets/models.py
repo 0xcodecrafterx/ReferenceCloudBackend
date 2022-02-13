@@ -237,3 +237,19 @@ class UserReview(models.Model):
         return f"<UserReview: {self.id} - {self.customer_asset.id}>"
 
     __str__ = __repr__
+
+
+class Thumbnail(BaseModel):
+    external_id = models.UUIDField(
+        unique=True,
+        default=uuid.uuid4,
+        editable=False,
+        help_text=_("Can use this field for external communication."),
+    )
+    customer_asset = models.ForeignKey(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this logo belongs to"),
+        related_name="thumbnails",
+    )
+    file = models.FileField()
