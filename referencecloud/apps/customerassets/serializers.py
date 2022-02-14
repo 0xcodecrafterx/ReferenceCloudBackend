@@ -87,6 +87,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     company_size = serializers.ChoiceField(choices=Company.Size.choices, required=False)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
     thumbnails = ThumbnailSerializer(many=True, required=False)
+    customer = serializers.UUIDField(source="customer.external_id")
 
     def __init__(self, *args, **kwargs):
         _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
