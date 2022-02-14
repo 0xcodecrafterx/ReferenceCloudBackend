@@ -13,6 +13,18 @@ def asset_file_path(instance, filename):
     return f"{file_path}/{instance.asset_type}/{instance.external_id}/{uuid.uuid4().hex}{file_extension}"
 
 
+def logo_file_path(instance, filename):
+    _, file_extension = os.path.splitext(filename)
+    file_path = settings.LOGO_ASSETS_BASE_PATH
+    return f"{file_path}/{instance.id}/{uuid.uuid4().hex}{file_extension}"
+
+
+def case_study_file_path(instance, filename):
+    _, file_extension = os.path.splitext(filename)
+    file_path = settings.CASE_STUDY_ASSETS_BASE_PATH
+    return f"{file_path}/{instance.id}/{uuid.uuid4().hex}{file_extension}"
+
+
 class AssetTypeValidator:
     def __init__(self, asset_type):
         self.ALLOWED_EXTENSIONS = get_asset_type_allowed_extension(asset_type)
@@ -40,32 +52,34 @@ def get_asset_type_allowed_extension(asset_type):
 
     return {
         CustomerAsset.AssetType.CASE_STUDY.value: [".pdf"],
-        CustomerAsset.AssetType.LOGOS.value: [".jpg", ".png"],
+        CustomerAsset.AssetType.LOGO.value: [".jpg", ".png"],
         CustomerAsset.AssetType.TESTIMONIAL.value: ["pdf"],
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: ["mp4"],
         CustomerAsset.AssetType.USER_REVIEW.value: [""],
-    }[asset_type]
+    }.get(asset_type, "")
 
 
 def get_asset_type_allowed_mimetype(asset_type):
     from .models import CustomerAsset
 
+    # TODO: move the mime type to constants
     return {
-        CustomerAsset.AssetType.CASE_STUDY.value: ["pdf"],
-        CustomerAsset.AssetType.LOGOS.value: ["image/png", "image/jpg"],
+        CustomerAsset.AssetType.CASE_STUDY.value: ["application/pdf"],
+        CustomerAsset.AssetType.LOGO.value: ["image/png", "image/jpg"],
         CustomerAsset.AssetType.TESTIMONIAL.value: ["pdf"],
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: ["mp4"],
         CustomerAsset.AssetType.USER_REVIEW.value: [""],
-    }[asset_type]
+    }.get(asset_type, "")
 
 
 def get_asset_type_allowed_size(asset_type):
     from .models import CustomerAsset
 
+    # TODO: metion size in MB's
     return {
-        CustomerAsset.AssetType.CASE_STUDY.value: 100000,
-        CustomerAsset.AssetType.LOGOS.value: 2000000,
+        CustomerAsset.AssetType.CASE_STUDY.value: 1000000,
+        CustomerAsset.AssetType.LOGO.value: 2000000,
         CustomerAsset.AssetType.TESTIMONIAL.value: 20000,
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: 20000,
         CustomerAsset.AssetType.USER_REVIEW.value: 20000,
-    }[asset_type]
+    }.get(asset_type, "")

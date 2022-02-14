@@ -1,19 +1,22 @@
+import uuid
+
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
 from .managers import CustomerAssetManager
-from .utils import asset_file_path
-
-# Create your models here.
+from .utils import AssetTypeValidator, case_study_file_path, logo_file_path
 
 
 class CustomerAsset(BaseModel):
     class AssetType(models.IntegerChoices):
         CASE_STUDY = 1, _("Case Study")
-        LOGOS = 2, _("Logo")
+        LOGO = 2, _("Logo")
         TESTIMONIAL = 3, _("Testimonial")
         CUSTOMER_VIDEO = 4, _("Customer Video")
         USER_REVIEW = 5, _("User Review")
@@ -25,42 +28,61 @@ class CustomerAsset(BaseModel):
         help_text=_("Company to which this asset belongs"),
         on_delete=models.PROTECT,
         related_name=_("company_assets"),
-        # when company delete we do not want to delete all its assets
+        # do not delete assets when company is deleted, mark them is_active=False
+    )
+    title = models.CharField(
+        max_length=255, help_text=_("Title for the Asset"), null=True, blank=True
     )
     asset_type = models.PositiveSmallIntegerField(
         choices=AssetType.choices,
         help_text=_("Asset type for this asset i.e Logo or User Review etc."),
     )
     company_size = models.CharField(
-        max_length=20,
+        max_length=4,
+        choices=Company.Size.choices,
         help_text=_("Company size for this asset"),
+        null=True,
+        blank=True,
     )
-    company_industry = models.CharField(
-        max_length=1000,
-        help_text=_("Company Industry tag for this asset, comma separated value"),
+    company_industry = ArrayField(
+        models.PositiveIntegerField(
+            choices=Company.Industry.choices,
+            help_text=_("Which industry do you belong to?"),
+            default=0,
+        ),
+        size=20,  # 20 industry relations at max?
+        help_text=_("Company industries this asset is related to"),
+        blank=True,
+        default=list,
     )
-
     customer = models.ForeignKey(
         "customers.Customer",
         on_delete=models.PROTECT,
         related_name="customer_assets",
         help_text=_("Customer to which this asset belongs"),
+        null=True,
+        blank=True,
     )
-
     uploaded_by = models.ForeignKey(
         "accounts.User",
-        on_delete=models.CASCADE,
-        related_name="asset_uploaded",
+        on_delete=models.PROTECT,
+        related_name="assets_uploaded",
         help_text=_("User who uploaded this asset"),
     )
-
-    asset_file = models.FileField(upload_to=asset_file_path)
+    updated_by = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        related_name="assets_updated",
+        on_delete=models.PROTECT,
+        help_text=_("User who updated/deleted this asset"),
+    )
 
     objects = CustomerAssetManager()
 
     class Meta:
-        verbose_name = _("company")
-        verbose_name_plural = _("companies")
+        verbose_name = _("customer asset")
+        verbose_name_plural = _("customer assets")
         db_table = "customer_asset"
 
     @property
@@ -70,3 +92,188 @@ class CustomerAsset(BaseModel):
     @property
     def created_time(self):
         return self.created_at.strftime(settings.CUSTOM_TIME_FORMAT)
+
+    def create_asset_type(self, asset_data):
+        if self.asset_type == CustomerAsset.AssetType.LOGO:
+            for logo_data in asset_data:
+                logo_data.update({"customer_asset": self})
+                Logo.objects.create(**logo_data)
+        else:
+            asset_type_model_cls = CustomerAsset.get_asset_model(self.asset_type)
+            asset_data.update({"customer_asset": self})
+            asset_type_model_cls.objects.create(**asset_data)
+
+    def __repr__(self):
+        """repr() for customer asset object."""
+        return f"<CustomerAsset: {self.id} - {self.get_asset_type_display()}>"
+
+    __str__ = __repr__
+
+    def delete(self, user):
+        """Soft delete customer asset and related objects."""
+        self.is_active = False
+        self.updated_at = timezone.now()
+        self.updated_by = user
+        self.save()
+
+    @classmethod
+    def get_asset_model(cls, asset_type):
+        match asset_type:
+            case cls.AssetType.CASE_STUDY:
+                return CaseStudy
+            case cls.AssetType.LOGO:
+                return Logo
+            case cls.AssetType.TESTIMONIAL:
+                return Testimonial
+            case cls.AssetType.CUSTOMER_VIDEO:
+                return Video
+            case cls.AssetType.USER_REVIEW:
+                return UserReview
+            case _:
+                raise NotImplementedError
+
+    def get_asset_data(self):
+        match self.asset_type:
+            case self.__class__.AssetType.CASE_STUDY:
+                return self.case_study
+            case self.__class__.AssetType.LOGO:
+                return self.logo.all()
+            case self.__class__.AssetType.TESTIMONIAL:
+                return self.testimonial
+            case self.__class__.AssetType.CUSTOMER_VIDEO:
+                return self.video
+            case self.__class__.AssetType.USER_REVIEW:
+                return self.user_review
+            case _:
+                raise NotImplementedError
+
+
+class CaseStudy(models.Model):
+    customer_asset = models.OneToOneField(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this case study belongs to"),
+        related_name="case_study",
+        limit_choices_to={"asset_type": CustomerAsset.AssetType.CASE_STUDY},
+    )
+    asset_file = models.FileField(upload_to=case_study_file_path)
+
+    class Meta:
+        verbose_name = _("case study")
+        verbose_name_plural = _("case studies")
+
+    def __repr__(self):
+        """repr() for case study object."""
+        return f"<CaseStudy: {self.id} - {self.customer_asset.title}>"
+
+    __str__ = __repr__
+
+
+class Logo(models.Model):
+    external_id = models.UUIDField(
+        unique=True,
+        default=uuid.uuid4,
+        editable=False,
+        help_text=_("Can use this field for external communication."),
+    )
+    customer_asset = models.ForeignKey(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this logo belongs to"),
+        related_name="logo",
+        limit_choices_to={"asset_type": CustomerAsset.AssetType.LOGO},
+    )
+    logo_file = models.FileField(upload_to=logo_file_path, help_text=_("Asset logos"))
+
+    class Meta:
+        verbose_name = _("logo")
+        verbose_name_plural = _("logos")
+
+    def __repr__(self):
+        """repr() for logo object."""
+        return f"<Logo: {self.id} - {self.customer_asset.title}>"
+
+    __str__ = __repr__
+
+
+class Video(models.Model):
+    customer_asset = models.OneToOneField(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this video belongs to"),
+        related_name="video",
+        limit_choices_to={"asset_type": CustomerAsset.AssetType.CUSTOMER_VIDEO},
+    )
+    video_url = models.URLField(max_length=1024)
+
+    class Meta:
+        verbose_name = _("video")
+        verbose_name_plural = _("videos")
+
+    def __repr__(self):
+        """repr() for video object."""
+        return f"<Video: {self.id} - {self.customer_asset.title}>"
+
+    __str__ = __repr__
+
+
+class Testimonial(models.Model):
+    customer_asset = models.OneToOneField(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this testimonial belongs to"),
+        related_name="testimonial",
+        limit_choices_to={"asset_type": CustomerAsset.AssetType.TESTIMONIAL},
+    )
+    content = models.TextField()
+
+    class Meta:
+        verbose_name = _("testimonial")
+        verbose_name_plural = _("testimonials")
+
+    def __repr__(self):
+        """repr() for testimonial object."""
+        return f"<Testimonial: {self.id} - {self.customer_asset.title}>"
+
+    __str__ = __repr__
+
+
+class UserReview(models.Model):
+    customer_asset = models.OneToOneField(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this user review belongs to"),
+        related_name="user_review",
+        limit_choices_to={"asset_type": CustomerAsset.AssetType.USER_REVIEW},
+    )
+    content = models.TextField()
+
+    class Meta:
+        verbose_name = _("user review")
+        verbose_name_plural = _("user reviews")
+
+    def __repr__(self):
+        """repr() for user review object."""
+        return f"<UserReview: {self.id} - {self.customer_asset.title}>"
+
+    __str__ = __repr__
+
+
+class Thumbnail(BaseModel):
+    customer_asset = models.ForeignKey(
+        CustomerAsset,
+        on_delete=models.PROTECT,
+        help_text=_("Customer Asset this thumbnail belongs to"),
+        related_name="thumbnails",
+    )
+    file = models.FileField()
+
+    class Meta:
+        verbose_name = _("thumbnail")
+        verbose_name_plural = _("thumbnails")
+
+    def __repr__(self):
+        """repr() for user review object."""
+        return f"<Thumbnail: {self.id} - {self.customer_asset.title}>"
+
+    __str__ = __repr__

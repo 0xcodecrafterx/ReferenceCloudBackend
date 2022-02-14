@@ -1,4 +1,9 @@
-from rest_framework.generics import ListAPIView, ListCreateAPIView
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.generics import (
+    ListAPIView,
+    ListCreateAPIView,
+    RetrieveDestroyAPIView,
+)
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
@@ -6,22 +11,14 @@ from rest_framework.views import APIView
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
+from .filters import CustomerAssetFilter
 from .models import CustomerAsset
-from .serializers import CustomerAssetCreateSerializer, CustomerAssetHistorySerializer
-
-
-class CustomerAssetCreateView(CompanyMixin, ListCreateAPIView):
-    """Customer Asset create view for signup."""
-
-    queryset = CustomerAsset.objects.active()
-    serializer_class = CustomerAssetCreateSerializer
-    permission_classes = (IsAuthenticated,)
-
-
-class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
-    queryset = CustomerAsset.objects.active()
-    serializer_class = CustomerAssetHistorySerializer
-    permission_classes = (IsAuthenticated,)
+from .serializers import (
+    CustomerAssetCreateSerializer,
+    CustomerAssetDetailSerializer,
+    CustomerAssetHistorySerializer,
+    CustomerAssetListSerializer,
+)
 
 
 class AssetTypeListView(APIView):
@@ -37,3 +34,47 @@ class AssetTypeListView(APIView):
             ],
             status=HTTP_200_OK,
         )
+
+
+class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
+    """Customer Asset create view for signup."""
+
+    queryset = (
+        CustomerAsset.objects.active()
+        .select_related(
+            "case_study",
+            "user_review",
+            "testimonial",
+            "video",
+        )
+        .prefetch_related("logo", "thumbnails")
+    )
+    permission_classes = (IsAuthenticated,)
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = CustomerAssetFilter
+
+    def get_serializer_class(self):
+        if self.request.method == "POST":
+            return CustomerAssetCreateSerializer
+        return CustomerAssetListSerializer
+
+
+class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
+    queryset = CustomerAsset.objects.active()
+    serializer_class = CustomerAssetHistorySerializer
+    permission_classes = (IsAuthenticated,)
+
+
+class CustomerAssetRetrieveDestroyAPIView(CompanyMixin, RetrieveDestroyAPIView):
+    """
+    Allows to view to delete a customer asset instance using uuid.
+    """
+
+    lookup_url_kwarg = "id"
+    lookup_field = "external_id"
+    queryset = CustomerAsset.objects.active()
+    serializer_class = CustomerAssetDetailSerializer
+    permission_classes = (IsAuthenticated,)
+
+    def perform_destroy(self, instance):
+        instance.delete(user=self.request.user)

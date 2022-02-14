@@ -11,6 +11,7 @@ class CustomerAdmin(admin.ModelAdmin):
         "name",
         "external_id",
         "id",
+        "is_active",
     )
     list_filter = ("is_active", "company")
     date_hierarchy = "created_at"
