@@ -37,7 +37,30 @@ class AssetTypeListView(APIView):
 
 
 class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
-    """Customer Asset create view for signup."""
+    """Customer Asset create view.
+
+    The `asset_type` that gets sent to this view decides what validations and fields
+    are applicable.
+
+    The common fields are:
+    title
+    asset_type
+    company_size
+    company_industry
+    customer
+
+    Based on `asset_type` the additional fields to be sent will be as:
+    `asset_type` - 1 - Case Study
+        asset_file - FileType
+    `asset_type` - 2 - Logo
+        logo_file - FileType
+    `asset_type` - 3 - Testimonial
+        content - String text type
+    `asset_type` - 4 - Customer Video
+        video_url - URL Type
+    `asset_type` - 5 - User review
+        content - String text type
+    """
 
     queryset = (
         CustomerAsset.objects.active()
