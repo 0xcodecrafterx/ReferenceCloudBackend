@@ -4,6 +4,7 @@ from rest_framework.fields import CurrentUserDefault
 from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.fields import CurrentCompanyDefault
 from referencecloud.apps.core.serializers import BaseModelSerializer
+from referencecloud.apps.customers.models import Customer
 
 from .models import (
     CaseStudy,
@@ -46,13 +47,13 @@ class VideoSerializer(BaseModelSerializer):
 class TestimonialSerializer(BaseModelSerializer):
     class Meta:
         model = Testimonial
-        fields = ("testimonial_text",)
+        fields = ("content",)
 
 
 class UserReviewSerializer(BaseModelSerializer):
     class Meta:
         model = UserReview
-        fields = ("review_text",)
+        fields = ("content",)
 
 
 class ThumbnailSerializer(BaseModelSerializer):
@@ -87,7 +88,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     company_size = serializers.ChoiceField(choices=Company.Size.choices, required=False)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
     thumbnails = ThumbnailSerializer(many=True, required=False)
-    customer = serializers.UUIDField(source="customer.external_id")
+    customer = serializers.SlugRelatedField(slug_field="external_id", queryset=Customer.objects.active())
 
     def __init__(self, *args, **kwargs):
         _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
@@ -145,8 +146,9 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
 
 
 class CustomerAssetListSerializer(BaseModelSerializer):
-    asset_data = serializers.SerializerMethodField()
+    customer = serializers.UUIDField(source="customer.external_id", read_only=True)
     asset_type = serializers.CharField(source="get_asset_type_display")
+    asset_data = serializers.SerializerMethodField()
     thumbnails = ThumbnailSerializer(many=True)
 
     class Meta:
@@ -173,11 +175,13 @@ class CustomerAssetListSerializer(BaseModelSerializer):
             return serializer_cls(asset_type_data).data
 
     def to_representation(self, instance):
+        """
+        Changing key for to name asset_data field as per data type
+        """
         obj = super(CustomerAssetListSerializer, self).to_representation(instance)
         asset_type_field = self.Meta.model.get_asset_model(
             instance.asset_type
         ).customer_asset.field.related_query_name()
-        obj = dict(obj)
         data = obj.pop("asset_data")
         obj[asset_type_field] = data
         return obj
@@ -196,9 +200,7 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
         read_only_fields = fields
 
 
-class CustomerAssetDetailSerializer(BaseModelSerializer):
-    customer = serializers.UUIDField(source="customer.external_id")
-    asset_type = serializers.CharField(source="get_asset_type_display")
+class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
 
     class Meta:
         model = CustomerAsset
@@ -208,5 +210,8 @@ class CustomerAssetDetailSerializer(BaseModelSerializer):
             "company_industry",
             "company_size",
             "asset_type",
+            "asset_data",
+            "thumbnails"
         )
         read_only_fields = fields
+
