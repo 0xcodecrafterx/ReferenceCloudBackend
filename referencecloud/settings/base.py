@@ -229,6 +229,9 @@ REST_AUTH_REGISTER_SERIALIZERS = {
     "REGISTER_SERIALIZER": "referencecloud.apps.accounts.serializers.CustomRegisterSerializer"
 
 }
+REST_AUTH_REGISTER_PERMISSION_CLASSES = (
+    'rest_framework.permissions.IsAuthenticated',
+)
 # ==============================================================================
 # FIRST-PARTY SETTINGS
 # ==============================================================================

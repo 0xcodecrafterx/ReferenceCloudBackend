@@ -45,9 +45,11 @@ class CustomRegisterSerializer(RegisterSerializer):
 
     def custom_signup(self, request, user):
         """Attaching user to group as per group recieved in api"""
+        user.company = request.user.company
         group = request.data.get('group')
         admin_group = Group.objects.get(name=dict(User.UserGroups.choices).get(group))
         admin_group.user_set.add(user)
+        user.save()
 
 
 class VerifyEmailUserDetailSerializer(BaseModelSerializer):
