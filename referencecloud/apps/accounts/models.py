@@ -84,6 +84,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     def __str__(self):
         return self.email
 
+    @property
+    def is_company_admin(self):
+        return User.UserGroups.ADMIN.name.title() in list(self.groups.values_list("name", flat=True))
+
     def clean(self, *args, **kwargs):
         """Override clean method for custom validation/cleaning of fields."""
         super().clean(*args, **kwargs)
@@ -114,3 +118,4 @@ class User(AbstractBaseUser, PermissionsMixin):
         self.updated_at = timezone.now()
 
         super().save(*args, **kwargs)
+
