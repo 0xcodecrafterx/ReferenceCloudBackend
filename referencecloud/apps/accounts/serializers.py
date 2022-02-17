@@ -61,7 +61,7 @@ class VerifyEmailUserDetailSerializer(BaseModelSerializer):
         read_only_fields = ("id", "first_name", "last_name", "invitee", "email")
 
     def get_invitee(self, obj):
-        if obj.is_company_admin:
+        if obj.is_company_creator:
             return True
         return False
 

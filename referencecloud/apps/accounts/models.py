@@ -12,6 +12,7 @@ from phonenumber_field.modelfields import PhoneNumberField
 from .managers import CustomUserManager
 from .utils import user_image_path
 
+from referencecloud.apps.company.models import Company
 
 class User(AbstractBaseUser, PermissionsMixin):
     class UserGroups(models.TextChoices):
@@ -85,8 +86,11 @@ class User(AbstractBaseUser, PermissionsMixin):
         return self.email
 
     @property
-    def is_company_admin(self):
-        return User.UserGroups.ADMIN.name.title() in list(self.groups.values_list("name", flat=True))
+    def is_company_creator(self):
+        company_creator_id = list(self.company.user_set.values_list('id').order_by('id'))[0]
+        if self.id == company_creator_id:
+            return True
+        return False
 
     def clean(self, *args, **kwargs):
         """Override clean method for custom validation/cleaning of fields."""

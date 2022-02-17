@@ -39,7 +39,7 @@ class CustomVerifyEmailCustom(VerifyEmailView):
         self.request.user = user
         # checking if not company admin then need additional details like
         # first name, last name, password
-        if not user.is_company_admin:
+        if not user.is_company_creator:
             serializer = CustomVerifyEmailSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
             serializer.save(self.request)
