@@ -170,9 +170,11 @@ class CustomerAssetListSerializer(BaseModelSerializer):
         serializer_cls = get_asset_type_serializer(obj.asset_type)
         asset_type_data = obj.get_asset_data()
         if obj.asset_type == self.Meta.model.AssetType.LOGO:
-            return serializer_cls(asset_type_data, many=True).data
+            asset_data = serializer_cls(asset_type_data, many=True).data
         else:
-            return serializer_cls(asset_type_data).data
+            asset_data = serializer_cls(asset_type_data).data
+
+        return asset_data
 
     def to_representation(self, instance):
         """
