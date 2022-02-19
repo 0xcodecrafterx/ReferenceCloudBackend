@@ -3,6 +3,7 @@ from django.utils.translation import gettext as _
 
 from referencecloud.apps.company.managers import CompanyManager
 from referencecloud.apps.core.models import BaseModel
+from safedelete.models import SOFT_DELETE_CASCADE
 
 
 class Company(BaseModel):
@@ -174,6 +175,7 @@ class Company(BaseModel):
         WIRELESS = 146, _("Wireless")
         WRITING_AND_EDITING = 147, _("Writing & Editing")
 
+    _safedelete_policy = SOFT_DELETE_CASCADE
     name = models.CharField(max_length=255, help_text=_("Company name, max 255 chars"))
     size = models.CharField(
         max_length=4, choices=Size.choices, help_text=_("What size is your company?")

@@ -26,7 +26,7 @@ class CustomerAsset(BaseModel):
         null=True,
         blank=True,
         help_text=_("Company to which this asset belongs"),
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name=_("company_assets"),
         # do not delete assets when company is deleted, mark them is_active=False
     )
@@ -57,7 +57,7 @@ class CustomerAsset(BaseModel):
     )
     customer = models.ForeignKey(
         "customers.Customer",
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name="customer_assets",
         help_text=_("Customer to which this asset belongs"),
         null=True,
@@ -65,7 +65,7 @@ class CustomerAsset(BaseModel):
     )
     uploaded_by = models.ForeignKey(
         "accounts.User",
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name="assets_uploaded",
         help_text=_("User who uploaded this asset"),
     )
@@ -74,7 +74,7 @@ class CustomerAsset(BaseModel):
         null=True,
         blank=True,
         related_name="assets_updated",
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("User who updated/deleted this asset"),
     )
 
@@ -108,13 +108,6 @@ class CustomerAsset(BaseModel):
         return f"<CustomerAsset: {self.id} - {self.get_asset_type_display()}>"
 
     __str__ = __repr__
-
-    def delete(self, user):
-        """Soft delete customer asset and related objects."""
-        self.is_active = False
-        self.updated_at = timezone.now()
-        self.updated_by = user
-        self.save()
 
     @classmethod
     def get_asset_model(cls, asset_type):

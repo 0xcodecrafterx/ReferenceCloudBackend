@@ -22,4 +22,5 @@ class CustomerAdmin(admin.ModelAdmin):
         "external_id",
         "created_at",
         "updated_at",
+        "deleted_on"
     )

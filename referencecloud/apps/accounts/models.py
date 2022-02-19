@@ -6,14 +6,16 @@ from django.core.validators import validate_image_file_extension
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.conf import settings
 
 from phonenumber_field.modelfields import PhoneNumberField
 
 from .managers import CustomUserManager
 from .utils import user_image_path
+from safedelete.models import SafeDeleteModel
 
 
-class User(AbstractBaseUser, PermissionsMixin):
+class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
     class UserGroups(models.TextChoices):
         ADMIN = "A", _("Admin")
         MANAGER = "M", _("Manager")
@@ -76,6 +78,11 @@ class User(AbstractBaseUser, PermissionsMixin):
         on_delete=models.CASCADE,
         # we'd want to delete the related users when a company is deleted
     )
+    deleted_on = models.DateTimeField(
+        editable=False, help_text=_("The time this object was deleted."),
+        null=True,
+        blank=True
+    )
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
@@ -111,7 +118,13 @@ class User(AbstractBaseUser, PermissionsMixin):
             self.full_clean()
         else:
             kwargs.pop("no_validate")
-
+        keep_deleted = kwargs.get('keep_deleted', None)
+        if keep_deleted is True:
+            setattr(self, settings.CUSTOM_SAFE_DELETE_FIELD_NAME, False)
+            if getattr(self, "auth_token", None):
+                self.auth_token.delete()
+        else:
+            setattr(self, settings.CUSTOM_SAFE_DELETE_FIELD_NAME, True)
         # the object is being created at this point
         # datetime.now because we have USE_TZ True, and it'll always generate timezone
         # aware utc times
