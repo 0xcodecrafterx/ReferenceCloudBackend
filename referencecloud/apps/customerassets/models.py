@@ -144,7 +144,7 @@ class CustomerAsset(BaseModel):
 class CaseStudy(models.Model):
     customer_asset = models.OneToOneField(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this case study belongs to"),
         related_name="case_study",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.CASE_STUDY},
@@ -171,7 +171,7 @@ class Logo(models.Model):
     )
     customer_asset = models.ForeignKey(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this logo belongs to"),
         related_name="logo",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.LOGO},
@@ -192,7 +192,7 @@ class Logo(models.Model):
 class Video(models.Model):
     customer_asset = models.OneToOneField(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this video belongs to"),
         related_name="video",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.CUSTOMER_VIDEO},
@@ -213,7 +213,7 @@ class Video(models.Model):
 class Testimonial(models.Model):
     customer_asset = models.OneToOneField(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this testimonial belongs to"),
         related_name="testimonial",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.TESTIMONIAL},
@@ -234,7 +234,7 @@ class Testimonial(models.Model):
 class UserReview(models.Model):
     customer_asset = models.OneToOneField(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this user review belongs to"),
         related_name="user_review",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.USER_REVIEW},
@@ -255,7 +255,7 @@ class UserReview(models.Model):
 class Thumbnail(BaseModel):
     customer_asset = models.ForeignKey(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this thumbnail belongs to"),
         related_name="thumbnails",
     )
