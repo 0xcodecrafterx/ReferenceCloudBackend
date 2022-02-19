@@ -115,6 +115,11 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                 # add the field and its respective nested serializer to list of fields
                 self.fields[self.asset_type_field] = serializer
 
+    def get_fields(self, *args, **kwargs):
+        fields = super(CustomerAssetCreateSerializer, self).get_fields(*args, **kwargs)
+        fields['customer'].queryset = self.context['view'].request.user.company.customers.active()
+        return fields
+
     class Meta:
         model = CustomerAsset
         fields = (
