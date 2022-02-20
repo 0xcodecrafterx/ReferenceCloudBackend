@@ -88,7 +88,9 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     company_size = serializers.ChoiceField(choices=Company.Size.choices, required=False)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
     thumbnails = ThumbnailSerializer(many=True, required=False)
-    customer = serializers.SlugRelatedField(slug_field="external_id", queryset=Customer.objects.active())
+    customer = serializers.SlugRelatedField(
+        slug_field="external_id", queryset=Customer.objects.active()
+    )
 
     def __init__(self, *args, **kwargs):
         _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
@@ -203,7 +205,6 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
 
 
 class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
-
     class Meta:
         model = CustomerAsset
         fields = (
@@ -213,7 +214,6 @@ class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
             "company_size",
             "asset_type",
             "asset_data",
-            "thumbnails"
+            "thumbnails",
         )
         read_only_fields = fields
-

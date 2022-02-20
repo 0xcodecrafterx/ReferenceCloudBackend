@@ -1,7 +1,9 @@
 from django.contrib.auth.models import Group
+
+from allauth.account.adapter import get_adapter
 from dj_rest_auth.registration.serializers import RegisterSerializer
 from rest_framework import serializers
-from allauth.account.adapter import get_adapter
+
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.core.serializers import BaseModelSerializer
 
@@ -22,7 +24,7 @@ class UserCreateSerializer(RegisterSerializer):
         fields = ("id", "first_name", "last_name", "email", "password1", "password2")
 
 
-class CustomRegisterSerializer(RegisterSerializer):
+class CustomRegistrationSerializer(RegisterSerializer):
     first_name = serializers.CharField(allow_null=False)
     last_name = serializers.CharField(allow_null=False)
     group = serializers.ChoiceField(choices=User.UserGroups.choices)
@@ -37,33 +39,28 @@ class CustomRegisterSerializer(RegisterSerializer):
         # override this to avoid password validation error in dj_rest_authversion 2.2.3
         # https://github.com/iMerica/dj-rest-auth/blob/master/dj_rest_auth/registration/serializers.py#L240
         return {
-            'username': self.validated_data.get('username', ''),
-            'email': self.validated_data.get('email', ''),
-            'first_name': self.validated_data.get('first_name', ''),
-            'last_name': self.validated_data.get('last_name', ''),
+            "username": self.validated_data.get("username", ""),
+            "email": self.validated_data.get("email", ""),
+            "first_name": self.validated_data.get("first_name", ""),
+            "last_name": self.validated_data.get("last_name", ""),
         }
 
     def custom_signup(self, request, user):
         """Attaching user to group as per group recieved in api"""
         user.company = request.user.company
-        group = request.data.get('group')
+        group = request.data.get("group")
         admin_group = Group.objects.get(name=dict(User.UserGroups.choices).get(group))
         admin_group.user_set.add(user)
         user.save()
 
 
 class VerifyEmailUserDetailSerializer(BaseModelSerializer):
-    invitee = serializers.SerializerMethodField()
+    company_creator = serializers.ReadOnlyField(source="is_company_creator")
 
     class Meta:
         model = User
-        fields = ("id", "first_name", "last_name", "email", "invitee")
-        read_only_fields = ("id", "first_name", "last_name", "invitee", "email")
-
-    def get_invitee(self, obj):
-        if obj.is_company_creator:
-            return True
-        return False
+        fields = ("id", "first_name", "last_name", "email", "company_creator")
+        read_only_fields = fields
 
 
 class CustomVerifyEmailSerializer(RegisterSerializer):
@@ -74,16 +71,16 @@ class CustomVerifyEmailSerializer(RegisterSerializer):
 
     def get_cleaned_data(self):
         return {
-            'username': self.validated_data.get('username', ''),
-            'password1': self.validated_data.get('password1', ''),
-            'first_name': self.validated_data.get('first_name', ''),
-            'last_name': self.validated_data.get('last_name', ''),
+            "username": self.validated_data.get("username", ""),
+            "password1": self.validated_data.get("password1", ""),
+            "first_name": self.validated_data.get("first_name", ""),
+            "last_name": self.validated_data.get("last_name", ""),
         }
 
     def save(self, request):
         adapter = get_adapter()
         self.cleaned_data = self.get_cleaned_data()
-        self.cleaned_data.update({'email': request.user.email})
+        self.cleaned_data.update({"email": request.user.email})
         user = request.user
         user = adapter.save_user(request, user, self, commit=False)
         user.save()
