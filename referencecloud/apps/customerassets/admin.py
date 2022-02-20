@@ -1,5 +1,7 @@
 from django.contrib import admin
 
+from referencecloud.apps.core.admin import BaseAdmin
+
 from .models import (
     CaseStudy,
     CustomerAsset,
@@ -12,7 +14,7 @@ from .models import (
 
 
 @admin.register(CustomerAsset)
-class CustomerAssetAdmin(admin.ModelAdmin):
+class CustomerAssetAdmin(BaseAdmin):
     """CustomerAsset Admin."""
 
     list_display = ("external_id", "id", "is_active", "get_asset_type_display")
@@ -30,7 +32,7 @@ class CustomerAssetAdmin(admin.ModelAdmin):
 
 
 @admin.register(CaseStudy)
-class CaseStudyAdmin(admin.ModelAdmin):
+class CaseStudyAdmin(BaseAdmin):
     list_display = ("id",)
     list_filter = ("customer_asset__is_active", "customer_asset__company")
     search_fields = (
@@ -50,7 +52,7 @@ class CaseStudyAdmin(admin.ModelAdmin):
 
 
 @admin.register(Logo)
-class LogoAdmin(admin.ModelAdmin):
+class LogoAdmin(BaseAdmin):
     list_display = ("id",)
     list_filter = ("customer_asset__is_active", "customer_asset__company")
     search_fields = (
@@ -70,7 +72,7 @@ class LogoAdmin(admin.ModelAdmin):
 
 
 @admin.register(Testimonial)
-class TestimonialAdmin(admin.ModelAdmin):
+class TestimonialAdmin(BaseAdmin):
     list_display = ("id",)
     list_filter = ("customer_asset__is_active", "customer_asset__company")
     search_fields = (
@@ -90,7 +92,7 @@ class TestimonialAdmin(admin.ModelAdmin):
 
 
 @admin.register(Video)
-class VideoAdmin(admin.ModelAdmin):
+class VideoAdmin(BaseAdmin):
     list_display = ("id",)
     list_filter = ("customer_asset__is_active", "customer_asset__company")
     search_fields = (
@@ -110,7 +112,7 @@ class VideoAdmin(admin.ModelAdmin):
 
 
 @admin.register(UserReview)
-class UserReviewAdmin(admin.ModelAdmin):
+class UserReviewAdmin(BaseAdmin):
     list_display = ("id",)
     list_filter = ("customer_asset__is_active", "customer_asset__company")
     search_fields = (
@@ -130,7 +132,7 @@ class UserReviewAdmin(admin.ModelAdmin):
 
 
 @admin.register(Thumbnail)
-class ThumbnailAdmin(admin.ModelAdmin):
+class ThumbnailAdmin(BaseAdmin):
     list_display = ("id",)
     list_filter = ("customer_asset__is_active", "customer_asset__company")
     search_fields = (

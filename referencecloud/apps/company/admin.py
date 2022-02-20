@@ -1,10 +1,12 @@
 from django.contrib import admin
 
+from referencecloud.apps.core.admin import BaseAdmin
+
 from .models import Company
 
 
 @admin.register(Company)
-class CompanyAdmin(admin.ModelAdmin):
+class CompanyAdmin(BaseAdmin):
     """Company Admin."""
 
     list_display = ("external_id", "id", "name")

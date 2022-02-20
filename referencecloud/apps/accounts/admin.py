@@ -2,12 +2,12 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.utils.translation import gettext_lazy as _
 
+from referencecloud.apps.core.admin import BaseAdmin
+
 from .models import User
 
-# Register your models here.
 
-
-class MyUserAdmin(UserAdmin):
+class MyUserAdmin(UserAdmin, BaseAdmin):
 
     fieldsets = (
         (None, {"fields": ("email", "password")}),

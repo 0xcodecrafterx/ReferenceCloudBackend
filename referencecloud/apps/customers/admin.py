@@ -1,10 +1,12 @@
 from django.contrib import admin
 
+from referencecloud.apps.core.admin import BaseAdmin
+
 from .models import Customer
 
 
 @admin.register(Customer)
-class CustomerAdmin(admin.ModelAdmin):
+class CustomerAdmin(BaseAdmin):
     """Customer Admin."""
 
     list_display = (

@@ -80,7 +80,7 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
     )
     deleted_on = models.DateTimeField(
         editable=False,
-        help_text=_("The time this object was deleted."),
+        help_text=_("The time this user was deleted."),
         null=True,
         blank=True,
     )

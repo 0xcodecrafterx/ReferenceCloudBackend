@@ -85,8 +85,6 @@ class BaseModel(SafeDeleteModel):
 
         if kwargs.get("user"):
             user = kwargs.pop("user")
-            print("dfsdfs", user)
-            print(self)
             setattr(self, "updated_by", user)
 
         super(BaseModel, self).save(*args, **kwargs)
