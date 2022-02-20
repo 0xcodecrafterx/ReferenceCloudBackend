@@ -18,6 +18,13 @@ class CustomAccountAdapter(DefaultAccountAdapter):
         """
         return f"{settings.DOMAIN_PROTOCOL}://{settings.DOMAIN_NAME}/{emailconfirmation.key}"
 
+    def clean_email(self, email):
+        """
+        Validates an email value. You can hook into this if you want to
+        (dynamically) restrict what email addresses can be chosen.
+        """
+        return email.lower()
+
 
 class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
     def pre_social_login(self, request, sociallogin):

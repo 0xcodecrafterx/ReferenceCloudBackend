@@ -84,6 +84,13 @@ class User(AbstractBaseUser, PermissionsMixin):
     def __str__(self):
         return self.email
 
+    @property
+    def is_company_creator(self):
+        company_creator_id = (
+            self.company.user_set.values_list("id").order_by("id").first()
+        )
+        return self.id == company_creator_id
+
     def clean(self, *args, **kwargs):
         """Override clean method for custom validation/cleaning of fields."""
         super().clean(*args, **kwargs)

@@ -88,7 +88,9 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     company_size = serializers.ChoiceField(choices=Company.Size.choices, required=False)
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
     thumbnails = ThumbnailSerializer(many=True, required=False)
-    customer = serializers.SlugRelatedField(slug_field="external_id", queryset=Customer.objects.active())
+    customer = serializers.SlugRelatedField(
+        slug_field="external_id", queryset=Customer.objects.active()
+    )
 
     def __init__(self, *args, **kwargs):
         _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
@@ -114,6 +116,11 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                     serializer = serializer_cls()
                 # add the field and its respective nested serializer to list of fields
                 self.fields[self.asset_type_field] = serializer
+
+    def get_fields(self, *args, **kwargs):
+        fields = super(CustomerAssetCreateSerializer, self).get_fields(*args, **kwargs)
+        fields['customer'].queryset = self.context['view'].request.user.company.customers.active()
+        return fields
 
     class Meta:
         model = CustomerAsset
@@ -170,9 +177,11 @@ class CustomerAssetListSerializer(BaseModelSerializer):
         serializer_cls = get_asset_type_serializer(obj.asset_type)
         asset_type_data = obj.get_asset_data()
         if obj.asset_type == self.Meta.model.AssetType.LOGO:
-            return serializer_cls(asset_type_data, many=True).data
+            asset_data = serializer_cls(asset_type_data, many=True).data
         else:
-            return serializer_cls(asset_type_data).data
+            asset_data = serializer_cls(asset_type_data).data
+
+        return asset_data
 
     def to_representation(self, instance):
         """
@@ -201,7 +210,6 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
 
 
 class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
-
     class Meta:
         model = CustomerAsset
         fields = (
@@ -211,7 +219,6 @@ class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
             "company_size",
             "asset_type",
             "asset_data",
-            "thumbnails"
+            "thumbnails",
         )
         read_only_fields = fields
-
