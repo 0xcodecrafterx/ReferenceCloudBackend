@@ -84,6 +84,13 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
         null=True,
         blank=True,
     )
+    updated_by = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        help_text=_("User who updated this user."),
+        on_delete=models.CASCADE,
+    )
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
@@ -133,5 +140,11 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
             self.date_joined = timezone.now()
 
         self.updated_at = timezone.now()
+
+        # we need to pop the user key from kwargs as the django model save does not
+        # accept additional kwargs other than defined as params
+        user = kwargs.pop("user")
+        if user:
+            setattr(self, "updated_by", user)
 
         super().save(*args, **kwargs)

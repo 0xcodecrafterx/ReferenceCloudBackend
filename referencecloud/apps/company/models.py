@@ -185,6 +185,14 @@ class Company(BaseModel):
         choices=Industry.choices,
         help_text=_("Which industry do you belong to?"),
     )
+    updated_by = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="company_updated",
+        help_text=_("User who updated this company."),
+    )
 
     objects = CompanyManager()
 
