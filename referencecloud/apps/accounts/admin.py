@@ -40,7 +40,14 @@ class MyUserAdmin(UserAdmin, BaseAdmin):
         ),
     )
 
-    list_display = ("email", "first_name", "last_name", "is_staff", "company")
+    list_display = (
+        "email",
+        "first_name",
+        "last_name",
+        "is_staff",
+        "company",
+        "is_active",
+    )
     list_filter = ("is_staff", "is_superuser", "is_active", "groups", "company")
     search_fields = ("username", "first_name", "last_name", "email", "external_id")
     readonly_fields = ("external_id",)
