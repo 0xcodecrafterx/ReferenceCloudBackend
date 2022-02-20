@@ -1,9 +1,10 @@
 from django.db import models
 from django.utils.translation import gettext as _
 
+from safedelete.models import SOFT_DELETE_CASCADE
+
 from referencecloud.apps.company.managers import CompanyManager
 from referencecloud.apps.core.models import BaseModel
-from safedelete.models import SOFT_DELETE_CASCADE
 
 
 class Company(BaseModel):

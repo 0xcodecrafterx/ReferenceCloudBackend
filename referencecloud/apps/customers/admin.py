@@ -17,10 +17,4 @@ class CustomerAdmin(admin.ModelAdmin):
     date_hierarchy = "created_at"
     date_hierarchy_drilldown = False
     search_fields = ("name", "external_id")
-    readonly_fields = (
-        "id",
-        "external_id",
-        "created_at",
-        "updated_at",
-        "deleted_on"
-    )
+    readonly_fields = ("id", "external_id", "created_at", "updated_at", "deleted_on")

@@ -1,14 +1,16 @@
-import uuid
 import binascii
 import os
-from django.db import models
+import uuid
+
 from django.conf import settings
+from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from safedelete.models import SafeDeleteModel
-from safedelete.config import FIELD_NAME
-from safedelete import models as safedelete_models
+
 from rest_framework.authtoken.models import Token
+from safedelete import models as safedelete_models
+from safedelete.config import FIELD_NAME
+from safedelete.models import SafeDeleteModel
 
 
 class BaseModel(SafeDeleteModel):
@@ -35,9 +37,10 @@ class BaseModel(SafeDeleteModel):
         ),
     )
     deleted_on = models.DateTimeField(
-        editable=False, help_text=_("The time this object was deleted."),
+        editable=False,
+        help_text=_("The time this object was deleted."),
         null=True,
-        blank=True
+        blank=True,
     )
 
     class Meta:
@@ -62,7 +65,7 @@ class BaseModel(SafeDeleteModel):
         """Override save method for custom validation/cleaning of fields."""
         # if deleting an object (we soft delete, so its essentially a save)
         # do not validate them, just save
-        keep_deleted = kwargs.get('keep_deleted', None)
+        keep_deleted = kwargs.get("keep_deleted", None)
         if keep_deleted is True:
             setattr(self, settings.CUSTOM_SAFE_DELETE_FIELD_NAME, False)
         elif keep_deleted is False:
@@ -80,10 +83,10 @@ class BaseModel(SafeDeleteModel):
 
         self.updated_at = timezone.now()
 
-        if kwargs.get('user'):
-            user = kwargs.pop('user')
+        if kwargs.get("user"):
+            user = kwargs.pop("user")
             print("dfsdfs", user)
             print(self)
-            setattr(self, 'updated_by', user)
+            setattr(self, "updated_by", user)
 
         super(BaseModel, self).save(*args, **kwargs)

@@ -1,18 +1,18 @@
 import uuid
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.validators import validate_image_file_extension
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from django.conf import settings
 
 from phonenumber_field.modelfields import PhoneNumberField
+from safedelete.models import SafeDeleteModel
 
 from .managers import CustomUserManager
 from .utils import user_image_path
-from safedelete.models import SafeDeleteModel
 
 
 class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
@@ -79,9 +79,10 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
         # we'd want to delete the related users when a company is deleted
     )
     deleted_on = models.DateTimeField(
-        editable=False, help_text=_("The time this object was deleted."),
+        editable=False,
+        help_text=_("The time this object was deleted."),
         null=True,
-        blank=True
+        blank=True,
     )
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -118,7 +119,7 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
             self.full_clean()
         else:
             kwargs.pop("no_validate")
-        keep_deleted = kwargs.get('keep_deleted', None)
+        keep_deleted = kwargs.get("keep_deleted", None)
         if keep_deleted is True:
             setattr(self, settings.CUSTOM_SAFE_DELETE_FIELD_NAME, False)
             if getattr(self, "auth_token", None):

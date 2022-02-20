@@ -119,7 +119,9 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
 
     def get_fields(self, *args, **kwargs):
         fields = super(CustomerAssetCreateSerializer, self).get_fields(*args, **kwargs)
-        fields['customer'].queryset = self.context['view'].request.user.company.customers.active()
+        fields["customer"].queryset = self.context[
+            "view"
+        ].request.user.company.customers.active()
         return fields
 
     class Meta:
