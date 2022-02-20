@@ -10,6 +10,8 @@ class BaseAdmin(admin.ModelAdmin):
     We soft delete them and their related objects.
     """
 
+    list_filter = ("is_active",)
+
     def delete_queryset(self, request, queryset):
         """
         Override delete_queryset to individually call delete() on each mode instance.
