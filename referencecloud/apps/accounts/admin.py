@@ -2,12 +2,12 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.utils.translation import gettext_lazy as _
 
+from referencecloud.apps.core.admin import BaseAdmin
+
 from .models import User
 
-# Register your models here.
 
-
-class MyUserAdmin(UserAdmin):
+class MyUserAdmin(UserAdmin, BaseAdmin):
 
     fieldsets = (
         (None, {"fields": ("email", "password")}),
@@ -27,7 +27,7 @@ class MyUserAdmin(UserAdmin):
         (_("Important dates"), {"fields": ("last_login", "date_joined", "updated_at")}),
         (
             _("Profile information"),
-            {"fields": ("company", "profile_picture", "external_id")},
+            {"fields": ("company", "profile_picture", "external_id", "updated_by")},
         ),
     )
     add_fieldsets = (
@@ -40,7 +40,14 @@ class MyUserAdmin(UserAdmin):
         ),
     )
 
-    list_display = ("email", "first_name", "last_name", "is_staff", "company")
+    list_display = (
+        "email",
+        "first_name",
+        "last_name",
+        "is_staff",
+        "company",
+        "is_active",
+    )
     list_filter = ("is_staff", "is_superuser", "is_active", "groups", "company")
     search_fields = ("username", "first_name", "last_name", "email", "external_id")
     readonly_fields = ("external_id",)

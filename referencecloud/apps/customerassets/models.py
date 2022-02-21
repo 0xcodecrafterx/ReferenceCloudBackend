@@ -26,7 +26,7 @@ class CustomerAsset(BaseModel):
         null=True,
         blank=True,
         help_text=_("Company to which this asset belongs"),
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name=_("company_assets"),
         # do not delete assets when company is deleted, mark them is_active=False
     )
@@ -57,7 +57,7 @@ class CustomerAsset(BaseModel):
     )
     customer = models.ForeignKey(
         "customers.Customer",
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name="customer_assets",
         help_text=_("Customer to which this asset belongs"),
         null=True,
@@ -65,7 +65,7 @@ class CustomerAsset(BaseModel):
     )
     uploaded_by = models.ForeignKey(
         "accounts.User",
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         related_name="assets_uploaded",
         help_text=_("User who uploaded this asset"),
     )
@@ -74,7 +74,7 @@ class CustomerAsset(BaseModel):
         null=True,
         blank=True,
         related_name="assets_updated",
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("User who updated/deleted this asset"),
     )
 
@@ -108,13 +108,6 @@ class CustomerAsset(BaseModel):
         return f"<CustomerAsset: {self.id} - {self.get_asset_type_display()}>"
 
     __str__ = __repr__
-
-    def delete(self, user):
-        """Soft delete customer asset and related objects."""
-        self.is_active = False
-        self.updated_at = timezone.now()
-        self.updated_by = user
-        self.save()
 
     @classmethod
     def get_asset_model(cls, asset_type):
@@ -151,7 +144,7 @@ class CustomerAsset(BaseModel):
 class CaseStudy(models.Model):
     customer_asset = models.OneToOneField(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this case study belongs to"),
         related_name="case_study",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.CASE_STUDY},
@@ -178,7 +171,7 @@ class Logo(models.Model):
     )
     customer_asset = models.ForeignKey(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this logo belongs to"),
         related_name="logo",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.LOGO},
@@ -199,7 +192,7 @@ class Logo(models.Model):
 class Video(models.Model):
     customer_asset = models.OneToOneField(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this video belongs to"),
         related_name="video",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.CUSTOMER_VIDEO},
@@ -220,7 +213,7 @@ class Video(models.Model):
 class Testimonial(models.Model):
     customer_asset = models.OneToOneField(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this testimonial belongs to"),
         related_name="testimonial",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.TESTIMONIAL},
@@ -241,7 +234,7 @@ class Testimonial(models.Model):
 class UserReview(models.Model):
     customer_asset = models.OneToOneField(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this user review belongs to"),
         related_name="user_review",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.USER_REVIEW},
@@ -262,7 +255,7 @@ class UserReview(models.Model):
 class Thumbnail(BaseModel):
     customer_asset = models.ForeignKey(
         CustomerAsset,
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         help_text=_("Customer Asset this thumbnail belongs to"),
         related_name="thumbnails",
     )

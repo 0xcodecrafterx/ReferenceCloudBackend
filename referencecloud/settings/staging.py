@@ -50,7 +50,7 @@ DOMAIN_NAME = "dev1.referencecloud.com"
 
 # add more as needed
 CORS_ALLOWED_ORIGINS = [
-    f"{DOMAIN_NAME}",
+    f"{DOMAIN_PROTOCOL}://{DOMAIN_NAME}",
 ]
 ALLOWED_HOSTS = [
     f"{DOMAIN_PROTOCOL}://{DOMAIN_NAME}",

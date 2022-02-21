@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.validators import validate_image_file_extension
@@ -8,12 +9,13 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from phonenumber_field.modelfields import PhoneNumberField
+from safedelete.models import SafeDeleteModel
 
 from .managers import CustomUserManager
 from .utils import user_image_path
 
 
-class User(AbstractBaseUser, PermissionsMixin):
+class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
     class UserGroups(models.TextChoices):
         ADMIN = "A", _("Admin")
         MANAGER = "M", _("Manager")
@@ -76,6 +78,19 @@ class User(AbstractBaseUser, PermissionsMixin):
         on_delete=models.CASCADE,
         # we'd want to delete the related users when a company is deleted
     )
+    deleted_on = models.DateTimeField(
+        editable=False,
+        help_text=_("The time this user was deleted."),
+        null=True,
+        blank=True,
+    )
+    updated_by = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        help_text=_("User who updated this user."),
+        on_delete=models.CASCADE,
+    )
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
@@ -111,7 +126,13 @@ class User(AbstractBaseUser, PermissionsMixin):
             self.full_clean()
         else:
             kwargs.pop("no_validate")
-
+        keep_deleted = kwargs.get("keep_deleted", None)
+        if keep_deleted is True:
+            setattr(self, settings.CUSTOM_SAFE_DELETE_FIELD_NAME, False)
+            if getattr(self, "auth_token", None):
+                self.auth_token.delete()
+        else:
+            setattr(self, settings.CUSTOM_SAFE_DELETE_FIELD_NAME, True)
         # the object is being created at this point
         # datetime.now because we have USE_TZ True, and it'll always generate timezone
         # aware utc times
@@ -119,5 +140,11 @@ class User(AbstractBaseUser, PermissionsMixin):
             self.date_joined = timezone.now()
 
         self.updated_at = timezone.now()
+
+        # we need to pop the user key from kwargs as the django model save does not
+        # accept additional kwargs other than defined as params
+        user = kwargs.pop("user")
+        if user:
+            setattr(self, "updated_by", user)
 
         super().save(*args, **kwargs)

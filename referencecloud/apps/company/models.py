@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils.translation import gettext as _
 
+from safedelete.models import SOFT_DELETE_CASCADE
+
 from referencecloud.apps.company.managers import CompanyManager
 from referencecloud.apps.core.models import BaseModel
 
@@ -174,6 +176,7 @@ class Company(BaseModel):
         WIRELESS = 146, _("Wireless")
         WRITING_AND_EDITING = 147, _("Writing & Editing")
 
+    _safedelete_policy = SOFT_DELETE_CASCADE
     name = models.CharField(max_length=255, help_text=_("Company name, max 255 chars"))
     size = models.CharField(
         max_length=4, choices=Size.choices, help_text=_("What size is your company?")
@@ -181,6 +184,14 @@ class Company(BaseModel):
     industry = models.PositiveIntegerField(
         choices=Industry.choices,
         help_text=_("Which industry do you belong to?"),
+    )
+    updated_by = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="company_updated",
+        help_text=_("User who updated this company."),
     )
 
     objects = CompanyManager()

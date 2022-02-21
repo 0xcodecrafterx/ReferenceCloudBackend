@@ -1,0 +1,29 @@
+from django.contrib import admin
+
+
+class BaseAdmin(admin.ModelAdmin):
+    """
+    Base admin class for all django admin class to inherit from.
+
+    This is here mainly to override the delete methods, since we want to have greater
+    control on how we want to delete our model instances.
+    We soft delete them and their related objects.
+    """
+
+    list_filter = ("is_active",)
+
+    def delete_queryset(self, request, queryset):
+        """
+        Override delete_queryset to individually call delete() on each mode instance.
+        This is done to ensure that model.delete() is called and django-safedelete
+        marks them inactive.
+        """
+
+        for model_instance in queryset:
+            model_instance.delete(user=request.user)
+
+    def delete_model(self, request, obj):
+        """
+        Ensure we track which user deleted the particular instance.
+        """
+        obj.delete(user=request.user)

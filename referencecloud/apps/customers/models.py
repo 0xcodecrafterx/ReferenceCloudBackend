@@ -55,9 +55,3 @@ class Customer(BaseModel):
     def _clean_name(self):
         """Capitalize the customer name to keep it UI friendly."""
         self.name = " ".join(item.capitalize() for item in self.name.split(" "))
-
-    def delete(self, user):
-        """Soft delete customer."""
-        self.is_active = False
-        self.updated_by = user
-        self.save(no_validate=True, update_fields=("is_active", "updated_by"))

@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount.providers.auth0",
     "drf_yasg",
     "corsheaders",
+    "safedelete",
     "phonenumber_field",
     "django_admin_lightweight_date_hierarchy",
     "django_filters",
@@ -225,10 +226,18 @@ CORS_ORIGIN_ALLOW_ALL = True
 REST_AUTH_SERIALIZERS = {
     "USER_DETAILS_SERIALIZER": "referencecloud.apps.accounts.serializers.UserDetailSerializer",
 }
+
 REST_AUTH_REGISTER_SERIALIZERS = {
     "REGISTER_SERIALIZER": "referencecloud.apps.accounts.serializers.CustomRegistrationSerializer"
 }
 REST_AUTH_REGISTER_PERMISSION_CLASSES = ("rest_framework.permissions.IsAuthenticated",)
+
+
+SWAGGER_SETTINGS = {"USE_SESSION_AUTH": True}
+
+# django safe-delete settings
+SAFE_DELETE_FIELD_NAME = "deleted_on"
+CUSTOM_SAFE_DELETE_FIELD_NAME = "is_active"
 # ==============================================================================
 # FIRST-PARTY SETTINGS
 # ==============================================================================
