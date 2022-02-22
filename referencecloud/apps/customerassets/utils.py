@@ -2,12 +2,14 @@ import os
 import uuid
 
 from django.conf import settings
+import tempfile
 
 import magic
 from rest_framework import serializers
 import fitz
 import io
 from PIL import Image
+from django.core.files.uploadedfile import InMemoryUploadedFile
 
 
 def asset_file_path(instance, filename):
@@ -80,33 +82,45 @@ def get_asset_type_allowed_size(asset_type):
 
     # TODO: metion size in MB's
     return {
-        CustomerAsset.AssetType.CASE_STUDY.value: 1000000,
-        CustomerAsset.AssetType.LOGO.value: 2000000,
-        CustomerAsset.AssetType.TESTIMONIAL.value: 20000,
-        CustomerAsset.AssetType.CUSTOMER_VIDEO.value: 20000,
-        CustomerAsset.AssetType.USER_REVIEW.value: 20000,
+        CustomerAsset.AssetType.CASE_STUDY.value: (1024 * 1024) * 5, # 5MB
+        CustomerAsset.AssetType.LOGO.value: (1024 * 1024) * 5,
+        CustomerAsset.AssetType.TESTIMONIAL.value: (1024 * 1024) * 5,
+        CustomerAsset.AssetType.CUSTOMER_VIDEO.value: (1024 * 1024) * 5,
+        CustomerAsset.AssetType.USER_REVIEW.value: (1024 * 1024) * 5,
     }.get(asset_type, "")
 
 
-def parse_pdf(pdf_file):
+def parse_pdf(pdf_file, in_memory=False):
     """
     Parse a pdf file and return the first image from it.
     """
-    pdf_file = fitz.open(pdf_file)
+    if in_memory:
+        pdf_file.seek(0)
+        stream = io.BytesIO(pdf_file.read())
+        pdf_file = fitz.open(stream=stream, filetype="pdf")
+    else:
+        pdf_file = fitz.open(pdf_file)
 
     for page_index in range(len(pdf_file)):
         # get the page itself
         page = pdf_file[page_index]
 
-        for image_index, img in enumerate(page.getImageList(), start=1):
+        for image_index, img in enumerate(page.get_images(), start=1):
             # get the XREF of the image
             xref = img[0]
             # extract the image bytes
-            base_image = pdf_file.extractImage(xref)
+            base_image = pdf_file.extract_image(xref)
             image_bytes = base_image["image"]
             # get the image extension
             image_ext = base_image["ext"]
             # load it to PIL
             image = Image.open(io.BytesIO(image_bytes))
+            bytes_io = io.BytesIO()
+            image.save(bytes_io, format=f'{image_ext}')
+            image_file = InMemoryUploadedFile(
+                bytes_io, None, f'{str(uuid.uuid4())}.{image_ext}', f'image/{image_ext}',
+                bytes_io.getbuffer().nbytes, None
+            )
+
+            return image_file
             # save it to local disk
-            image.save(open(f"image{page_index + 1}_{image_index}.{image_ext}", "wb"))

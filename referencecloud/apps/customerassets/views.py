@@ -13,6 +13,7 @@ from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .filters import CustomerAssetFilter
 from .models import CustomerAsset
+from .utils import parse_pdf
 from .serializers import (
     CustomerAssetCreateSerializer,
     CustomerAssetDetailSerializer,
@@ -80,6 +81,22 @@ class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
         if self.request.method == "POST":
             return CustomerAssetCreateSerializer
         return CustomerAssetListSerializer
+
+    def perform_create(self, serializer):
+        """
+        Generated thumbnail for case_study asset type if not present in request data
+        and send it to data
+        """
+        request = serializer.context['request']
+        thumbnails = request.data.get('thumbnails[0]file', [])
+        asset_file = request.data.get('case_study.asset_file')
+        asset_type = request.data.get('asset_type')
+        if len(thumbnails) == 0 and asset_file and asset_type == str(CustomerAsset.AssetType.CASE_STUDY):
+            memory_file = parse_pdf(asset_file, in_memory=True)
+            request.data['thumbnails'] = [{'file': memory_file}]
+            serializer.save(thumbnails=[{'file': memory_file}])
+        else:
+            serializer.save()
 
 
 class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
