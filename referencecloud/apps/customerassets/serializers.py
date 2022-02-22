@@ -89,7 +89,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
     thumbnails = ThumbnailSerializer(many=True, required=False)
     customer = serializers.SlugRelatedField(
-        slug_field="external_id", queryset=Customer.objects.active()
+        slug_field="external_id", queryset=Customer.objects.active(), required=False
     )
 
     def __init__(self, *args, **kwargs):
@@ -151,8 +151,10 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                 thumbnail.update({"customer_asset": customer_asset_instance})
                 Thumbnail.objects.create(**thumbnail)
 
+        # till this point all serializer validations have already been run
         if asset_type_data:
             customer_asset_instance.create_asset_type(asset_type_data)
+
         return customer_asset_instance
 
 

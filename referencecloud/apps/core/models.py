@@ -83,7 +83,7 @@ class BaseModel(SafeDeleteModel):
 
         self.updated_at = timezone.now()
 
-        user = kwargs.pop("user")
+        user = kwargs.pop("user", None)
         if user:
             setattr(self, "updated_by", user)
 

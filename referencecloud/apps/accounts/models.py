@@ -125,7 +125,7 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
         if not kwargs.get("no_validate", False):
             self.full_clean()
         else:
-            kwargs.pop("no_validate")
+            kwargs.pop("no_validate", None)
         keep_deleted = kwargs.get("keep_deleted", None)
         if keep_deleted is True:
             setattr(self, settings.CUSTOM_SAFE_DELETE_FIELD_NAME, False)
@@ -143,7 +143,7 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
 
         # we need to pop the user key from kwargs as the django model save does not
         # accept additional kwargs other than defined as params
-        user = kwargs.pop("user")
+        user = kwargs.pop("user", None)
         if user:
             setattr(self, "updated_by", user)
 

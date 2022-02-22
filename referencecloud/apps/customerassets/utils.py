@@ -5,6 +5,9 @@ from django.conf import settings
 
 import magic
 from rest_framework import serializers
+import fitz
+import io
+from PIL import Image
 
 
 def asset_file_path(instance, filename):
@@ -83,3 +86,27 @@ def get_asset_type_allowed_size(asset_type):
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: 20000,
         CustomerAsset.AssetType.USER_REVIEW.value: 20000,
     }.get(asset_type, "")
+
+
+def parse_pdf(pdf_file):
+    """
+    Parse a pdf file and return the first image from it.
+    """
+    pdf_file = fitz.open(pdf_file)
+
+    for page_index in range(len(pdf_file)):
+        # get the page itself
+        page = pdf_file[page_index]
+
+        for image_index, img in enumerate(page.getImageList(), start=1):
+            # get the XREF of the image
+            xref = img[0]
+            # extract the image bytes
+            base_image = pdf_file.extractImage(xref)
+            image_bytes = base_image["image"]
+            # get the image extension
+            image_ext = base_image["ext"]
+            # load it to PIL
+            image = Image.open(io.BytesIO(image_bytes))
+            # save it to local disk
+            image.save(open(f"image{page_index + 1}_{image_index}.{image_ext}", "wb"))

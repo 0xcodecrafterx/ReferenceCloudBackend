@@ -3,14 +3,13 @@ import uuid
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
-from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
 from .managers import CustomerAssetManager
-from .utils import AssetTypeValidator, case_study_file_path, logo_file_path
+from .utils import case_study_file_path, logo_file_path
 
 
 class CustomerAsset(BaseModel):
