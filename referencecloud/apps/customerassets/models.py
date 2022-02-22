@@ -1,4 +1,5 @@
 import uuid
+import os
 
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
@@ -9,7 +10,7 @@ from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
 from .managers import CustomerAssetManager
-from .utils import case_study_file_path, logo_file_path
+from .utils import case_study_file_path, logo_file_path, parse_pdf
 
 
 class CustomerAsset(BaseModel):
@@ -138,6 +139,14 @@ class CustomerAsset(BaseModel):
                 return self.user_review
             case _:
                 raise NotImplementedError
+
+    def generate_thumbnails(self):
+        thumbnails_count = self.thumbnails.all().count()
+        if self.asset_type == CustomerAsset.AssetType.CASE_STUDY and thumbnails_count == 0:
+            file_path = self.case_study.asset_file.name
+            file = open(os.path.join(settings.MEDIA_ROOT, file_path), 'rb')
+            file = parse_pdf(file, in_memory=True)
+            Thumbnail.objects.create(customer_asset=self, file=file)
 
 
 class CaseStudy(models.Model):
