@@ -146,7 +146,8 @@ class CustomerAsset(BaseModel):
             file_path = self.case_study.asset_file.name
             file = open(os.path.join(settings.MEDIA_ROOT, file_path), 'rb')
             file = parse_pdf(file, in_memory=True)
-            Thumbnail.objects.create(customer_asset=self, file=file)
+            if file:
+                Thumbnail.objects.create(customer_asset=self, file=file)
 
 
 class CaseStudy(models.Model):
