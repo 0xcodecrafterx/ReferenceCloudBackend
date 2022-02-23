@@ -19,20 +19,12 @@ from .utils import AssetTypeValidator
 
 
 class CaseStudySerializer(BaseModelSerializer):
-    asset_file = serializers.FileField(
-        validators=[AssetTypeValidator(CustomerAsset.AssetType.CASE_STUDY)]
-    )
-
     class Meta:
         model = CaseStudy
         fields = ("asset_file",)
 
 
 class LogoSerializer(BaseModelSerializer):
-    logo_file = serializers.FileField(
-        validators=[AssetTypeValidator(CustomerAsset.AssetType.LOGO)]
-    )
-
     class Meta:
         model = Logo
         fields = ("logo_file",)

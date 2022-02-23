@@ -10,7 +10,7 @@ from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
 from .managers import CustomerAssetManager, ThumbnailManager
-from .utils import asset_file_path, parse_pdf
+from .utils import AssetTypeValidator, asset_file_path, parse_pdf
 
 
 class CustomerAsset(BaseModel):
@@ -163,7 +163,12 @@ class CaseStudy(models.Model):
         related_name="case_study",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.CASE_STUDY},
     )
-    asset_file = models.FileField(upload_to=asset_file_path, max_length=512)
+    asset_file = models.FileField(
+        upload_to=asset_file_path,
+        max_length=512,
+        help_text=_("Case study file"),
+        validators=[AssetTypeValidator(CustomerAsset.AssetType.CASE_STUDY)],
+    )
 
     class Meta:
         verbose_name = _("case study")
@@ -193,7 +198,10 @@ class Logo(models.Model):
         limit_choices_to={"asset_type": CustomerAsset.AssetType.LOGO},
     )
     logo_file = models.FileField(
-        upload_to=asset_file_path, help_text=_("Asset logo"), max_length=512
+        upload_to=asset_file_path,
+        help_text=_("Asset logo"),
+        max_length=512,
+        validators=[AssetTypeValidator(CustomerAsset.AssetType.LOGO)],
     )
 
     class Meta:

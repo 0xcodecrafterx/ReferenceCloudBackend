@@ -4,6 +4,7 @@ import uuid
 
 from django.conf import settings
 from django.core.files.uploadedfile import InMemoryUploadedFile
+from django.utils.deconstruct import deconstructible
 
 import fitz
 import magic
@@ -24,6 +25,7 @@ def asset_file_path(instance, filename):
     return f"{base_path}/{ca_instance.external_id}/{uuid.uuid4().hex}{file_extension}"
 
 
+@deconstructible
 class AssetTypeValidator:
     def __init__(self, asset_type):
         self.ALLOWED_EXTENSIONS = get_asset_type_allowed_extension(asset_type)
@@ -74,7 +76,6 @@ def get_asset_type_allowed_mimetype(asset_type):
 def get_asset_type_allowed_size(asset_type):
     from .models import CustomerAsset
 
-    # TODO: metion size in MB's
     return {
         CustomerAsset.AssetType.CASE_STUDY.value: (1024 * 1024) * 5,  # 5MB
         CustomerAsset.AssetType.LOGO.value: (1024 * 1024) * 5,
