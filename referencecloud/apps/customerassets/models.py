@@ -1,16 +1,16 @@
+import os
 import uuid
 
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
-from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
-from .managers import CustomerAssetManager
-from .utils import AssetTypeValidator, case_study_file_path, logo_file_path
+from .managers import CustomerAssetManager, ThumbnailManager
+from .utils import AssetTypeValidator, asset_file_path, parse_pdf
 
 
 class CustomerAsset(BaseModel):
@@ -140,8 +140,22 @@ class CustomerAsset(BaseModel):
             case _:
                 raise NotImplementedError
 
+    def generate_thumbnails(self):
+        # we only generate thumbnails for case study at the moment
+        if self.asset_type != CustomerAsset.AssetType.CASE_STUDY:
+            return
+
+        file_path = self.case_study.asset_file.name
+        file = open(os.path.join(settings.MEDIA_ROOT, file_path), "rb")
+        # TODO: change to in_memory=settings.DEBUG once ready for production
+        file = parse_pdf(file, in_memory=True)
+        if file:
+            Thumbnail.objects.create(customer_asset=self, file=file)
+
 
 class CaseStudy(models.Model):
+    ASSET_PATH = "case_study"
+
     customer_asset = models.OneToOneField(
         CustomerAsset,
         on_delete=models.CASCADE,
@@ -149,7 +163,12 @@ class CaseStudy(models.Model):
         related_name="case_study",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.CASE_STUDY},
     )
-    asset_file = models.FileField(upload_to=case_study_file_path)
+    asset_file = models.FileField(
+        upload_to=asset_file_path,
+        max_length=512,
+        help_text=_("Case study file"),
+        validators=[AssetTypeValidator(CustomerAsset.AssetType.CASE_STUDY)],
+    )
 
     class Meta:
         verbose_name = _("case study")
@@ -157,12 +176,14 @@ class CaseStudy(models.Model):
 
     def __repr__(self):
         """repr() for case study object."""
-        return f"<CaseStudy: {self.id} - {self.customer_asset.title}>"
+        return f"<CaseStudy: {self.id} - {self.customer_asset.external_id}>"
 
     __str__ = __repr__
 
 
 class Logo(models.Model):
+    ASSET_PATH = "logo"
+
     external_id = models.UUIDField(
         unique=True,
         default=uuid.uuid4,
@@ -176,7 +197,12 @@ class Logo(models.Model):
         related_name="logo",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.LOGO},
     )
-    logo_file = models.FileField(upload_to=logo_file_path, help_text=_("Asset logos"))
+    logo_file = models.FileField(
+        upload_to=asset_file_path,
+        help_text=_("Asset logo"),
+        max_length=512,
+        validators=[AssetTypeValidator(CustomerAsset.AssetType.LOGO)],
+    )
 
     class Meta:
         verbose_name = _("logo")
@@ -184,12 +210,14 @@ class Logo(models.Model):
 
     def __repr__(self):
         """repr() for logo object."""
-        return f"<Logo: {self.id} - {self.customer_asset.title}>"
+        return f"<Logo: {self.id} - {self.customer_asset.external_id}>"
 
     __str__ = __repr__
 
 
 class Video(models.Model):
+    ASSET_PATH = "video"
+
     customer_asset = models.OneToOneField(
         CustomerAsset,
         on_delete=models.CASCADE,
@@ -205,12 +233,14 @@ class Video(models.Model):
 
     def __repr__(self):
         """repr() for video object."""
-        return f"<Video: {self.id} - {self.customer_asset.title}>"
+        return f"<Video: {self.id} - {self.customer_asset.external_id}>"
 
     __str__ = __repr__
 
 
 class Testimonial(models.Model):
+    ASSET_PATH = "testimonial"
+
     customer_asset = models.OneToOneField(
         CustomerAsset,
         on_delete=models.CASCADE,
@@ -226,12 +256,14 @@ class Testimonial(models.Model):
 
     def __repr__(self):
         """repr() for testimonial object."""
-        return f"<Testimonial: {self.id} - {self.customer_asset.title}>"
+        return f"<Testimonial: {self.id} - {self.customer_asset.external_id}>"
 
     __str__ = __repr__
 
 
 class UserReview(models.Model):
+    ASSET_PATH = "user_review"
+
     customer_asset = models.OneToOneField(
         CustomerAsset,
         on_delete=models.CASCADE,
@@ -247,19 +279,27 @@ class UserReview(models.Model):
 
     def __repr__(self):
         """repr() for user review object."""
-        return f"<UserReview: {self.id} - {self.customer_asset.title}>"
+        return f"<UserReview: {self.id} - {self.customer_asset.external_id}>"
 
     __str__ = __repr__
 
 
 class Thumbnail(BaseModel):
+    ASSET_PATH = "thumbnail"
+
     customer_asset = models.ForeignKey(
         CustomerAsset,
         on_delete=models.CASCADE,
         help_text=_("Customer Asset this thumbnail belongs to"),
         related_name="thumbnails",
     )
-    file = models.FileField()
+    file = models.FileField(
+        upload_to=asset_file_path,
+        max_length=512,
+        help_text=_("Customer Asset Logo"),
+    )
+
+    objects = ThumbnailManager()
 
     class Meta:
         verbose_name = _("thumbnail")
@@ -267,6 +307,6 @@ class Thumbnail(BaseModel):
 
     def __repr__(self):
         """repr() for user review object."""
-        return f"<Thumbnail: {self.id} - {self.customer_asset.title}>"
+        return f"<Thumbnail: {self.id} - {self.customer_asset.external_id}>"
 
     __str__ = __repr__

@@ -19,6 +19,7 @@ from .serializers import (
     CustomerAssetHistorySerializer,
     CustomerAssetListSerializer,
 )
+from .utils import parse_pdf
 
 
 class AssetTypeListView(APIView):

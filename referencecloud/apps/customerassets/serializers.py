@@ -19,20 +19,12 @@ from .utils import AssetTypeValidator
 
 
 class CaseStudySerializer(BaseModelSerializer):
-    asset_file = serializers.FileField(
-        validators=[AssetTypeValidator(CustomerAsset.AssetType.CASE_STUDY)]
-    )
-
     class Meta:
         model = CaseStudy
         fields = ("asset_file",)
 
 
 class LogoSerializer(BaseModelSerializer):
-    logo_file = serializers.FileField(
-        validators=[AssetTypeValidator(CustomerAsset.AssetType.LOGO)]
-    )
-
     class Meta:
         model = Logo
         fields = ("logo_file",)
@@ -89,7 +81,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
     thumbnails = ThumbnailSerializer(many=True, required=False)
     customer = serializers.SlugRelatedField(
-        slug_field="external_id", queryset=Customer.objects.active()
+        slug_field="external_id", queryset=Customer.objects.active(), required=False
     )
 
     def __init__(self, *args, **kwargs):
@@ -151,8 +143,10 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                 thumbnail.update({"customer_asset": customer_asset_instance})
                 Thumbnail.objects.create(**thumbnail)
 
+        # till this point all serializer validations have already been run
         if asset_type_data:
             customer_asset_instance.create_asset_type(asset_type_data)
+        customer_asset_instance.generate_thumbnails()
         return customer_asset_instance
 
 
