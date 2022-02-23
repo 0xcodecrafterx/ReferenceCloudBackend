@@ -13,13 +13,13 @@ from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .filters import CustomerAssetFilter
 from .models import CustomerAsset
-from .utils import parse_pdf
 from .serializers import (
     CustomerAssetCreateSerializer,
     CustomerAssetDetailSerializer,
     CustomerAssetHistorySerializer,
     CustomerAssetListSerializer,
 )
+from .utils import parse_pdf
 
 
 class AssetTypeListView(APIView):

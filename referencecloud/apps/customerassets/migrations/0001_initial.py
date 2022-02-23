@@ -99,7 +99,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('external_id', models.UUIDField(default=uuid.uuid4, editable=False, help_text='Can use this field for external communication.', unique=True)),
-                ('logo_file', models.FileField(help_text='Asset logos', upload_to=referencecloud.apps.customerassets.utils.logo_file_path)),
+                ('logo_file', models.FileField(help_text='Asset logos', upload_to=referencecloud.apps.customerassets.utils.asset_file_path)),
                 ('customer_asset', models.ForeignKey(help_text='Customer Asset this logo belongs to', limit_choices_to={'asset_type': 2}, on_delete=django.db.models.deletion.PROTECT, related_name='logo', to='customerassets.customerasset')),
             ],
             options={
@@ -111,7 +111,7 @@ class Migration(migrations.Migration):
             name='CaseStudy',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('asset_file', models.FileField(upload_to=referencecloud.apps.customerassets.utils.case_study_file_path)),
+                ('asset_file', models.FileField(upload_to=referencecloud.apps.customerassets.utils.asset_file_path)),
                 ('customer_asset', models.OneToOneField(help_text='Customer Asset this case study belongs to', limit_choices_to={'asset_type': 1}, on_delete=django.db.models.deletion.PROTECT, related_name='case_study', to='customerassets.customerasset')),
             ],
             options={

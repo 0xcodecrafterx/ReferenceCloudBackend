@@ -1,33 +1,27 @@
+import io
 import os
 import uuid
 
 from django.conf import settings
-import tempfile
-
-import magic
-from rest_framework import serializers
-import fitz
-import io
-from PIL import Image
 from django.core.files.uploadedfile import InMemoryUploadedFile
+
+import fitz
+import magic
+from PIL import Image
+from rest_framework import serializers
+
+
+def asset_base_path(customer_asset_instance):
+    # returns company/company_external_id
+    return f"{settings.COMPANY_ASSETS_BASE_PATH}/{customer_asset_instance.company.external_id}/customer_assets"
 
 
 def asset_file_path(instance, filename):
+    # final path is company/company_external_id/case_study | logo/customer_asset_external_id/randomhex.file_extension
     _, file_extension = os.path.splitext(filename)
-    file_path = settings.COMPANY_ASSETS_BASE_PATH
-    return f"{file_path}/{instance.asset_type}/{instance.external_id}/{uuid.uuid4().hex}{file_extension}"
-
-
-def logo_file_path(instance, filename):
-    _, file_extension = os.path.splitext(filename)
-    file_path = settings.LOGO_ASSETS_BASE_PATH
-    return f"{file_path}/{instance.id}/{uuid.uuid4().hex}{file_extension}"
-
-
-def case_study_file_path(instance, filename):
-    _, file_extension = os.path.splitext(filename)
-    file_path = settings.CASE_STUDY_ASSETS_BASE_PATH
-    return f"{file_path}/{instance.id}/{uuid.uuid4().hex}{file_extension}"
+    ca_instance = instance.customer_asset
+    base_path = f"{asset_base_path(ca_instance)}/{instance.ASSET_PATH}"
+    return f"{base_path}/{ca_instance.external_id}/{uuid.uuid4().hex}{file_extension}"
 
 
 class AssetTypeValidator:
@@ -82,7 +76,7 @@ def get_asset_type_allowed_size(asset_type):
 
     # TODO: metion size in MB's
     return {
-        CustomerAsset.AssetType.CASE_STUDY.value: (1024 * 1024) * 5, # 5MB
+        CustomerAsset.AssetType.CASE_STUDY.value: (1024 * 1024) * 5,  # 5MB
         CustomerAsset.AssetType.LOGO.value: (1024 * 1024) * 5,
         CustomerAsset.AssetType.TESTIMONIAL.value: (1024 * 1024) * 5,
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: (1024 * 1024) * 5,
@@ -116,11 +110,14 @@ def parse_pdf(pdf_file, in_memory=False):
             # load it to PIL
             image = Image.open(io.BytesIO(image_bytes))
             bytes_io = io.BytesIO()
-            image.save(bytes_io, format=f'{image_ext}')
+            image.save(bytes_io, format=f"{image_ext}")
             image_file = InMemoryUploadedFile(
-                bytes_io, None, f'{str(uuid.uuid4())}.{image_ext}', f'image/{image_ext}',
-                bytes_io.getbuffer().nbytes, None
+                file=bytes_io,
+                field_name=None,
+                name=f"{str(uuid.uuid4())}.{image_ext}",
+                content_type=f"image/{image_ext}",
+                size=bytes_io.getbuffer().nbytes,
+                charset=None,
             )
 
             return image_file
-            # save it to local disk
