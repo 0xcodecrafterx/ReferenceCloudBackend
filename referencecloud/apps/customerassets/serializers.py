@@ -130,7 +130,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             "company_industry",
             "uploaded_by",
             "thumbnails",
-            "tags"
+            "tags",
         )
 
     def create(self, validated_data):
@@ -170,7 +170,7 @@ class CustomerAssetListSerializer(BaseModelSerializer):
             "uploaded_by",
             "asset_data",
             "thumbnails",
-            "tags"
+            "tags",
         )
 
     def get_asset_data(self, obj):
