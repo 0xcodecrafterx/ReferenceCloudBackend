@@ -2,7 +2,12 @@ from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 
 from allauth.socialaccount.providers.auth0.views import Auth0OAuth2Adapter
+from allauth.socialaccount.providers.facebook.views import FacebookOAuth2Adapter
+from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
+from allauth.socialaccount.providers.linkedin_oauth2.views import LinkedInOAuth2Adapter
+
 from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
+
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 
@@ -12,6 +17,21 @@ from .serializers import CustomVerifyEmailSerializer, VerifyEmailUserDetailSeria
 class Auth0Login(SocialLoginView):
     adapter_class = Auth0OAuth2Adapter
 
+
+class FacebookLoginView(SocialLoginView):
+    adapter_class = FacebookOAuth2Adapter
+
+
+class GoogleLoginView(SocialLoginView):
+    adapter_class = GoogleOAuth2Adapter
+
+
+class LinkedinLoginView(SocialLoginView):
+    adapter_class = LinkedInOAuth2Adapter
+
+
+class TwitterLoginView(SocialLoginView):
+    adapter_class = TwitterOAuthAdapter
 
 class VerifyUserView(VerifyEmailView):
     """

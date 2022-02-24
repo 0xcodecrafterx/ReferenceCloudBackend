@@ -34,6 +34,10 @@ INSTALLED_APPS = [
     "dj_rest_auth.registration",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.auth0",
+    "allauth.socialaccount.providers.facebook",
+    "allauth.socialaccount.providers.google",
+    "allauth.socialaccount.providers.linkedin_oauth2",
+    "allauth.socialaccount.providers.twitter",
     "drf_yasg",
     "corsheaders",
     "safedelete",
@@ -45,6 +49,7 @@ INSTALLED_APPS = [
     "referencecloud.apps.company",
     "referencecloud.apps.customers",
     "referencecloud.apps.customerassets",
+
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -63,6 +68,47 @@ SOCIALACCOUNT_PROVIDERS = {
         "AUTH0_URL": config("AUTH0_URL", default="http://localhost:8000/changeme"),
         # we only ask for the below information from Auth0
         "SCOPE": ["openid", "email", "name"],
+    },
+    'google': {
+        'SCOPE': [
+            'profile',
+            'email',
+        ],
+        'AUTH_PARAMS': {
+            'access_type': 'online',
+        }
+    },
+    'facebook': {
+        'METHOD': 'js_sdk',
+        'SCOPE': ['email'],
+        'FIELDS': [
+            'id',
+            'first_name',
+            'last_name',
+            'middle_name',
+            'name',
+            'name_format',
+            'picture',
+            'short_name',
+            'email'
+        ],
+        'EXCHANGE_TOKEN': True,
+        'LOCALE_FUNC': 'en_US',
+        'VERIFIED_EMAIL': False,
+    },
+    'linkedin': {
+        'SCOPE': [
+            'r_basicprofile',
+            'r_emailaddress'
+        ],
+        'PROFILE_FIELDS': [
+            'id',
+            'first-name',
+            'last-name',
+            'email-address',
+            'picture-url',
+            'public-profile-url',
+        ]
     }
 }
 

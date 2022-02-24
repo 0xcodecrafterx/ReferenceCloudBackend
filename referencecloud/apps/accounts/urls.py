@@ -1,6 +1,6 @@
 from django.urls import include, path
 
-from .views import Auth0Login, ConfirmUserView, VerifyUserView
+from .views import Auth0Login, FacebookLoginView, GoogleLoginView, LinkedinLoginView, ConfirmUserView, VerifyUserView
 
 urlpatterns = [
     path("", include("dj_rest_auth.urls")),
@@ -8,4 +8,8 @@ urlpatterns = [
     path("registration/confirm-user/", ConfirmUserView.as_view()),
     path("registration/verify-user/", VerifyUserView.as_view()),
     path("auth0/", Auth0Login.as_view(), name="auth0_login"),
+    path("facebook/", FacebookLoginView.as_view(), name="auth0_login"),
+    path("google/", GoogleLoginView.as_view(), name="auth0_login"),
+    path("linkedin/", LinkedinLoginView.as_view(), name="auth0_login"),
+    path("twitter/", LinkedinLoginView.as_view(), name="auth0_login")
 ]
