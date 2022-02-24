@@ -49,7 +49,6 @@ INSTALLED_APPS = [
     "referencecloud.apps.company",
     "referencecloud.apps.customers",
     "referencecloud.apps.customerassets",
-
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -63,7 +62,7 @@ WSGI_APPLICATION = "referencecloud.wsgi.application"
 SITE_ID = config("SITE_ID", default=1, cast=int)
 
 # Provider specific settings for dj rest auth/allauth
-# for facebook email is verified 
+# for facebook email is verified
 # https://stackoverflow.com/questions/11808030/is-a-users-email-address-confirmed-in-facebook-graph-api
 SOCIALACCOUNT_PROVIDERS = {
     "auth0": {
@@ -71,47 +70,44 @@ SOCIALACCOUNT_PROVIDERS = {
         # we only ask for the below information from Auth0
         "SCOPE": ["openid", "email", "name"],
     },
-    'google': {
-        'SCOPE': [
-            'profile',
-            'email',
+    "google": {
+        "SCOPE": [
+            "profile",
+            "email",
         ],
-        'AUTH_PARAMS': {
-            'access_type': 'online',
-        }
+        "AUTH_PARAMS": {
+            "access_type": "online",
+        },
     },
-    'facebook': {
-        'METHOD': 'js_sdk',
-        'SCOPE': ['email'],
-        'FIELDS': [
-            'id',
-            'first_name',
-            'last_name',
-            'middle_name',
-            'name',
-            'name_format',
-            'picture',
-            'short_name',
-            'email'
+    "facebook": {
+        "METHOD": "js_sdk",
+        "SCOPE": ["email"],
+        "FIELDS": [
+            "id",
+            "first_name",
+            "last_name",
+            "middle_name",
+            "name",
+            "name_format",
+            "picture",
+            "short_name",
+            "email",
         ],
-        'EXCHANGE_TOKEN': True,
-        'LOCALE_FUNC': 'en_US',
-        'VERIFIED_EMAIL': True,
+        "EXCHANGE_TOKEN": True,
+        "LOCALE_FUNC": "en_US",
+        "VERIFIED_EMAIL": True,
     },
-    'linkedin': {
-        'SCOPE': [
-            'r_basicprofile',
-            'r_emailaddress'
+    "linkedin": {
+        "SCOPE": ["r_basicprofile", "r_emailaddress"],
+        "PROFILE_FIELDS": [
+            "id",
+            "first-name",
+            "last-name",
+            "email-address",
+            "picture-url",
+            "public-profile-url",
         ],
-        'PROFILE_FIELDS': [
-            'id',
-            'first-name',
-            'last-name',
-            'email-address',
-            'picture-url',
-            'public-profile-url',
-        ]
-    }
+    },
 }
 
 ACCOUNT_EMAIL_REQUIRED = True
