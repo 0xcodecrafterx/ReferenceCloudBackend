@@ -220,5 +220,6 @@ class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
             "asset_type",
             "asset_data",
             "thumbnails",
+            "tags",
         )
         read_only_fields = fields

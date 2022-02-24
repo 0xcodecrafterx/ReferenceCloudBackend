@@ -84,7 +84,7 @@ class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
 
 
 class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
-    queryset = CustomerAsset.objects.active()
+    queryset = CustomerAsset.objects.active().exclude_tags()
     serializer_class = CustomerAssetHistorySerializer
     permission_classes = (IsAuthenticated,)
 
