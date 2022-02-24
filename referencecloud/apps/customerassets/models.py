@@ -9,7 +9,7 @@ from django.utils.translation import gettext as _
 from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
-from .managers import CustomerAssetQuerySet, ThumbnailManager
+from .queryset import CustomerAssetQuerySet, ThumbnailQuerySet
 from .utils import AssetTypeValidator, asset_file_path, parse_pdf
 
 
@@ -309,7 +309,7 @@ class Thumbnail(BaseModel):
         help_text=_("Customer Asset Logo"),
     )
 
-    objects = ThumbnailManager()
+    objects = ThumbnailQuerySet.as_manager()
 
     class Meta:
         verbose_name = _("thumbnail")
