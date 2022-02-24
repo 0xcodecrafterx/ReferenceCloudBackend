@@ -78,6 +78,17 @@ class CustomerAsset(BaseModel):
         help_text=_("User who updated/deleted this asset"),
     )
 
+    tags = ArrayField(
+        models.CharField(
+            max_length= 255,
+            help_text=_("Tag for this customer asset?")
+        ),
+        size=20,  # 20 industry relations at max?
+        help_text=_("Tags added for this customer asset"),
+        blank=True,
+        default=list,
+    )
+
     objects = CustomerAssetManager()
 
     class Meta:
