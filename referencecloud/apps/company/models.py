@@ -3,7 +3,7 @@ from django.utils.translation import gettext as _
 
 from safedelete.models import SOFT_DELETE_CASCADE
 
-from referencecloud.apps.company.managers import CompanyManager
+from referencecloud.apps.company.queryset import CompanyQuerySet
 from referencecloud.apps.core.models import BaseModel
 
 
@@ -194,7 +194,7 @@ class Company(BaseModel):
         help_text=_("User who updated this company."),
     )
 
-    objects = CompanyManager()
+    objects = CompanyQuerySet.as_manager()
 
     class Meta:
         verbose_name = _("company")

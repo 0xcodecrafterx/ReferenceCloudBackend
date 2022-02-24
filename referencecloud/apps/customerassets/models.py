@@ -9,7 +9,7 @@ from django.utils.translation import gettext as _
 from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
-from .managers import CustomerAssetManager, ThumbnailManager
+from .queryset import CustomerAssetQuerySet, ThumbnailQuerySet
 from .utils import AssetTypeValidator, asset_file_path, parse_pdf
 
 
@@ -78,7 +78,17 @@ class CustomerAsset(BaseModel):
         help_text=_("User who updated/deleted this asset"),
     )
 
-    objects = CustomerAssetManager()
+    tags = ArrayField(
+        models.CharField(
+            max_length=64, help_text=_("Single string tag for this customer asset")
+        ),
+        size=24,  # 24 tags at max
+        help_text=_("Comma separated string tags for this customer asset"),
+        blank=True,
+        default=list,
+    )
+
+    objects = CustomerAssetQuerySet.as_manager()
 
     class Meta:
         verbose_name = _("customer asset")
@@ -299,7 +309,7 @@ class Thumbnail(BaseModel):
         help_text=_("Customer Asset Logo"),
     )
 
-    objects = ThumbnailManager()
+    objects = ThumbnailQuerySet.as_manager()
 
     class Meta:
         verbose_name = _("thumbnail")

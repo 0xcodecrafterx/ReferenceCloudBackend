@@ -2,7 +2,7 @@ from django.db import models
 from django.utils.translation import gettext as _
 
 from referencecloud.apps.core.models import BaseModel
-from referencecloud.apps.customers.managers import CustomerManager
+from referencecloud.apps.customers.queryset import CustomerQuerySet
 
 
 class Customer(BaseModel):
@@ -35,7 +35,7 @@ class Customer(BaseModel):
         help_text=_("User who updated this customer."),
     )
 
-    objects = CustomerManager()
+    objects = CustomerQuerySet.as_manager()
 
     class Meta:
         verbose_name = _("customer")
