@@ -156,22 +156,25 @@ class CustomerAssetListSerializer(BaseModelSerializer):
     asset_type = serializers.CharField(source="get_asset_type_display")
     asset_data = serializers.SerializerMethodField()
     thumbnails = ThumbnailSerializer(many=True)
+    company_industry = serializers.SerializerMethodField()
 
     class Meta:
         model = CustomerAsset
         fields = (
             "id",
-            "company",
             "title",
             "asset_type",
             "customer",
             "company_size",
             "company_industry",
-            "uploaded_by",
             "asset_data",
             "thumbnails",
             "tags",
         )
+
+    def get_company_industry(self, obj):
+        company_industries_dict = dict(Company.Industry.choices)
+        return [company_industries_dict.get(ind) for ind in obj.company_industry]
 
     def get_asset_data(self, obj):
         serializer_cls = get_asset_type_serializer(obj.asset_type)
