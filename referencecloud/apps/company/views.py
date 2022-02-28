@@ -17,7 +17,7 @@ class CompanyCreateView(CreateAPIView):
     serializer_class = CompanyCreateSerializer
 
 
-class CompanyRetrieveUpdateView(CompanyMixin, RetrieveUpdateAPIView):
+class CompanyRetrieveUpdateView(RetrieveUpdateAPIView):
     """
     Company GET/Update view.
     TODO: Needs a permission class when we have one!
