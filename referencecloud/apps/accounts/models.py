@@ -102,7 +102,7 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
     @property
     def is_company_creator(self):
         company_creator_id = (
-            self.company.user_set.values_list("id").order_by("id").first()
+            self.company.user_set.values_list("id", flat=True).order_by("id").first()
         )
         return self.id == company_creator_id
 

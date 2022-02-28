@@ -35,11 +35,10 @@ class CompanyCreateSerializer(BaseModelSerializer):
         user = User.objects.create(**user_data)
         user.set_password(password2)
         user.save()
-        admin_group = Group.objects.get(name="Admin")
+        admin_group = Group.objects.get(name=User.UserGroups.ADMIN.label)
         admin_group.user_set.add(user)
-        reques = self.context["request"]
         complete_signup(
-            reques,
+            self.context["request"],
             user,
             allauth_settings.EMAIL_VERIFICATION,
             None,
