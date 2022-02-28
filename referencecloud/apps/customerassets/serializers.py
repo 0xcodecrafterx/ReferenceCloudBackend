@@ -48,9 +48,16 @@ class UserReviewSerializer(BaseModelSerializer):
         fields = ("content",)
 
 
+class ActiveThumbnailSerializer(serializers.ListSerializer):
+    def to_representation(self, data):
+        data = data.filter(is_active=True)
+        return super(ActiveThumbnailSerializer, self).to_representation(data)
+
+
 class ThumbnailSerializer(BaseModelSerializer):
     class Meta:
         model = Thumbnail
+        list_serializer_class = ActiveThumbnailSerializer
         fields = ("file",)
 
 
@@ -108,15 +115,10 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                     serializer = serializer_cls()
                 # add the field and its respective nested serializer to list of fields
                 self.fields[self.asset_type_field] = serializer
+                self.fields["customer"].queryset = self.context[
+                    "view"
+                ].request.user.company.customers.active()
 
-    def get_fields(self, *args, **kwargs):
-        fields = super(CustomerAssetCreateSerializer, self).get_fields(*args, **kwargs)
-        # TODO: fix this
-        # the below breaks swagger documentation generation
-        # fields["customer"].queryset = self.context[
-        #     "view"
-        # ].request.user.company.customers.active()
-        return fields
 
     class Meta:
         model = CustomerAsset
@@ -222,3 +224,39 @@ class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
             "tags",
         )
         read_only_fields = fields
+
+
+class CustomerAssetUpdateSerializer(BaseModelSerializer):
+    customer = serializers.SlugRelatedField(
+        slug_field="external_id", queryset=Customer.objects.active(), required=False
+    )
+    thumbnails = ThumbnailSerializer(many=True, required=False)
+
+    def __init__(self, *args, **kwargs):
+        _ = super(CustomerAssetUpdateSerializer, self).__init__(*args, **kwargs)
+
+        if hasattr(self, "initial_data"):
+            self.fields["customer"].queryset = self.context[
+                "view"
+            ].request.user.company.customers.active()
+
+    class Meta:
+        model = CustomerAsset
+        fields = (
+            "customer",
+            "company_industry",
+            "company_size",
+            "tags",
+            "thumbnails",
+        )
+
+    def update(self, instance, validated_data):
+        thumbnails = validated_data.pop("thumbnails", None)
+        super(CustomerAssetUpdateSerializer, self).update(instance, validated_data)
+
+        if thumbnails:
+            instance.thumbnails.update(is_active=False)
+            for thumbnail in thumbnails:
+                thumbnail.update({"customer_asset": instance})
+                Thumbnail.objects.create(**thumbnail)
+        return instance

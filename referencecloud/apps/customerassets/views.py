@@ -2,7 +2,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import (
     ListAPIView,
     ListCreateAPIView,
-    RetrieveDestroyAPIView,
+    RetrieveUpdateDestroyAPIView,
 )
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
@@ -18,6 +18,7 @@ from .serializers import (
     CustomerAssetDetailSerializer,
     CustomerAssetHistorySerializer,
     CustomerAssetListSerializer,
+    CustomerAssetUpdateSerializer
 )
 from .utils import parse_pdf
 
@@ -89,7 +90,7 @@ class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
     permission_classes = (IsAuthenticated,)
 
 
-class CustomerAssetRetrieveDestroyAPIView(CompanyMixin, RetrieveDestroyAPIView):
+class CustomerAssetRetrieveUpdateDestroyAPIView(CompanyMixin, RetrieveUpdateDestroyAPIView):
     """
     Allows to view to delete a customer asset instance using uuid.
     """
@@ -102,3 +103,9 @@ class CustomerAssetRetrieveDestroyAPIView(CompanyMixin, RetrieveDestroyAPIView):
 
     def perform_destroy(self, instance):
         instance.delete(user=self.request.user)
+
+    def get_serializer_class(self):
+        if self.request.method in ["PUT", "PATCH"]:
+            return CustomerAssetUpdateSerializer
+        return CustomerAssetDetailSerializer
+
