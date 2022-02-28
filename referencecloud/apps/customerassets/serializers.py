@@ -156,18 +156,17 @@ class CustomerAssetListSerializer(BaseModelSerializer):
     asset_type = serializers.CharField(source="get_asset_type_display")
     asset_data = serializers.SerializerMethodField()
     thumbnails = ThumbnailSerializer(many=True)
+    company_industry = serializers.ReadOnlyField(source="company_industry_display")
 
     class Meta:
         model = CustomerAsset
         fields = (
             "id",
-            "company",
             "title",
             "asset_type",
             "customer",
             "company_size",
             "company_industry",
-            "uploaded_by",
             "asset_data",
             "thumbnails",
             "tags",

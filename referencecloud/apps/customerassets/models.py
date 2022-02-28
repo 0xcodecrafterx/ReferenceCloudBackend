@@ -103,6 +103,11 @@ class CustomerAsset(BaseModel):
     def created_time(self):
         return self.created_at.strftime(settings.CUSTOM_TIME_FORMAT)
 
+    @property
+    def company_industry_display(self):
+        company_industries_dict = dict(Company.Industry.choices)
+        return [company_industries_dict.get(ci) for ci in self.company_industry]
+
     def create_asset_type(self, asset_data):
         if self.asset_type == CustomerAsset.AssetType.LOGO:
             for logo_data in asset_data:
