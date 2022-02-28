@@ -119,7 +119,6 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                     "view"
                 ].request.user.company.customers.active()
 
-
     class Meta:
         model = CustomerAsset
         fields = (
