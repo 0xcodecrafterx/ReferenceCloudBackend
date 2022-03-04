@@ -1,4 +1,5 @@
 from django_filters.rest_framework import DjangoFilterBackend
+from django.db.models import Prefetch
 from rest_framework.generics import (
     ListAPIView,
     ListCreateAPIView,
@@ -12,7 +13,7 @@ from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .filters import CustomerAssetFilter
-from .models import CustomerAsset
+from .models import CustomerAsset, Thumbnail
 from .serializers import (
     CustomerAssetCreateSerializer,
     CustomerAssetDetailSerializer,
@@ -72,7 +73,7 @@ class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
             "testimonial",
             "video",
         )
-        .prefetch_related("logo", "thumbnails")
+        .prefetch_related("logo").prefetch_related(Prefetch('thumbnails', queryset=Thumbnail.objects.active()))
     )
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend]
@@ -119,4 +120,5 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(
     def get_serializer_class(self):
         if self.request.method in ["PUT", "PATCH"]:
             return CustomerAssetUpdateSerializer
+        return CustomerAssetDetailSerializer
         return CustomerAssetDetailSerializer
