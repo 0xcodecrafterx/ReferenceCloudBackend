@@ -57,7 +57,6 @@ class ActiveThumbnailSerializer(serializers.ListSerializer):
 class ThumbnailSerializer(BaseModelSerializer):
     class Meta:
         model = Thumbnail
-        list_serializer_class = ActiveThumbnailSerializer
         fields = ("file",)
 
 
