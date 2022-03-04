@@ -108,7 +108,7 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(CompanyMixin, RetrieveUpdateDest
             "testimonial",
             "video",
         )
-        .prefetch_related("logo", "thumbnails")
+        .prefetch_related("logo").prefetch_related(Prefetch('thumbnails', queryset=Thumbnail.objects.active()))
     )
     serializer_class = CustomerAssetDetailSerializer
     permission_classes = (IsAuthenticated,)
@@ -119,5 +119,4 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(CompanyMixin, RetrieveUpdateDest
     def get_serializer_class(self):
         if self.request.method in ["PUT", "PATCH"]:
             return CustomerAssetUpdateSerializer
-        return CustomerAssetDetailSerializer
         return CustomerAssetDetailSerializer
