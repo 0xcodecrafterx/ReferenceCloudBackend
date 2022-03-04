@@ -1,17 +1,50 @@
 from django.http import Http404
 from django.utils.translation import gettext_lazy as _
-
+from rest_framework import serializers
+import allauth
 from allauth.socialaccount.providers.auth0.views import Auth0OAuth2Adapter
 from allauth.socialaccount.providers.facebook.views import FacebookOAuth2Adapter
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.linkedin_oauth2.views import LinkedInOAuth2Adapter
 from allauth.socialaccount.providers.twitter.views import TwitterOAuthAdapter
-
-from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
-
+from allauth.socialaccount.adapter import get_adapter
+from allauth.socialaccount.models import SocialLogin
+from allauth.socialaccount.providers.base import AuthProcess
+from allauth.socialaccount import signals
+from allauth.exceptions import ImmediateHttpResponse
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 
+
+# We writing this before import SocialLoginView for serialzer which inturn calls
+# https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
+# thus wont be able to monkey match complete_social_login
+# so this monkey patch first then import 
+def complete_social_login(request, sociallogin):
+    print("her")
+
+    assert not sociallogin.is_existing
+    sociallogin.lookup()
+    try:
+        get_adapter(request).pre_social_login(request, sociallogin)
+        signals.pre_social_login.send(sender=SocialLogin,
+                                      request=request,
+                                      sociallogin=sociallogin)
+        process = sociallogin.state.get('process')
+        if process == AuthProcess.REDIRECT:
+            return allauth.socialaccount.helpers._social_login_redirect(request, sociallogin)
+        elif process == AuthProcess.CONNECT:
+            return allauth.socialaccount.helpers._add_social_account(request, sociallogin)
+        else:
+            return allauth.socialaccount.helpers._complete_social_login(request, sociallogin)
+    except ImmediateHttpResponse as e:
+        raise serializers.ValidationError(e.response.content)
+
+
+allauth.socialaccount.helpers.complete_social_login = complete_social_login
+
+
+from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
 from .serializers import CustomVerifyEmailSerializer, VerifyEmailUserDetailSerializer
 
 

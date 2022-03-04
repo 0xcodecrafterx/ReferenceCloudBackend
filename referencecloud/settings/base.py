@@ -63,6 +63,8 @@ WSGI_APPLICATION = "referencecloud.wsgi.application"
 SITE_ID = config("SITE_ID", default=1, cast=int)
 
 # Provider specific settings for dj rest auth/allauth
+# for facebook email is verified 
+# https://stackoverflow.com/questions/11808030/is-a-users-email-address-confirmed-in-facebook-graph-api
 SOCIALACCOUNT_PROVIDERS = {
     "auth0": {
         "AUTH0_URL": config("AUTH0_URL", default="http://localhost:8000/changeme"),
@@ -94,7 +96,7 @@ SOCIALACCOUNT_PROVIDERS = {
         ],
         'EXCHANGE_TOKEN': True,
         'LOCALE_FUNC': 'en_US',
-        'VERIFIED_EMAIL': False,
+        'VERIFIED_EMAIL': True,
     },
     'linkedin': {
         'SCOPE': [
