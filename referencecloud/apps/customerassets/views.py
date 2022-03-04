@@ -20,7 +20,6 @@ from .serializers import (
     CustomerAssetListSerializer,
     CustomerAssetUpdateSerializer
 )
-from .utils import parse_pdf
 
 
 class AssetTypeListView(APIView):
@@ -67,6 +66,7 @@ class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
     queryset = (
         CustomerAsset.objects.active()
         .select_related(
+            "customer",
             "case_study",
             "user_review",
             "testimonial",
@@ -91,13 +91,24 @@ class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
 
 
 class CustomerAssetRetrieveUpdateDestroyAPIView(CompanyMixin, RetrieveUpdateDestroyAPIView):
+
     """
     Allows to view to delete a customer asset instance using uuid.
     """
 
     lookup_url_kwarg = "id"
     lookup_field = "external_id"
-    queryset = CustomerAsset.objects.active()
+    queryset = (
+        CustomerAsset.objects.active()
+        .select_related(
+            "customer",
+            "case_study",
+            "user_review",
+            "testimonial",
+            "video",
+        )
+        .prefetch_related("logo", "thumbnails")
+    )
     serializer_class = CustomerAssetDetailSerializer
     permission_classes = (IsAuthenticated,)
 
@@ -108,4 +119,3 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(CompanyMixin, RetrieveUpdateDest
         if self.request.method in ["PUT", "PATCH"]:
             return CustomerAssetUpdateSerializer
         return CustomerAssetDetailSerializer
-

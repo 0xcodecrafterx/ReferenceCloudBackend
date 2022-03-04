@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import HttpResponseBadRequest
 
 from allauth.account import app_settings
 from allauth.account.adapter import DefaultAccountAdapter
@@ -61,12 +61,6 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
                 HttpResponseBadRequest("User not associated with a company")
             )
 
-        # TODO: this needs to be checked for as to why the GH user has this
-        # maybe for django request/response and not DRF?
-        # if it does, connect this new social login to the existing user
-        # sociallogin.connect(request, existing_email.user)
-
-        # TODO: why do we have this here?
         sociallogin.state["process"] = "connect"
         # we don't need to verify user since its through a social login
         # the login providers that we allow must have already verified the email
