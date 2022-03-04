@@ -48,12 +48,6 @@ class UserReviewSerializer(BaseModelSerializer):
         fields = ("content",)
 
 
-class ActiveThumbnailSerializer(serializers.ListSerializer):
-    def to_representation(self, data):
-        data = data.filter(is_active=True)
-        return super(ActiveThumbnailSerializer, self).to_representation(data)
-
-
 class ThumbnailSerializer(BaseModelSerializer):
     class Meta:
         model = Thumbnail
