@@ -275,6 +275,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
             "company_industry",
             "company_size",
             "tags",
+            "title",
             "thumbnails",
         )
 
