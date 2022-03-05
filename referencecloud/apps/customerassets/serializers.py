@@ -129,15 +129,9 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                     serializer = serializer_cls(context=self.context, data=self.initial_data)
                 # add the field and its respective nested serializer to list of fields
                 self.fields[self.asset_type_field] = serializer
-
-    def get_fields(self, *args, **kwargs):
-        fields = super(CustomerAssetCreateSerializer, self).get_fields(*args, **kwargs)
-        # TODO: fix this
-        # the below breaks swagger documentation generation
-        # fields["customer"].queryset = self.context[
-        #     "view"
-        # ].request.user.company.customers.active()
-        return fields
+                self.fields["customer"].queryset = self.context[
+                    "view"
+                ].request.user.company.customers.active()
 
     class Meta:
         model = CustomerAsset
@@ -243,3 +237,39 @@ class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
             "tags",
         )
         read_only_fields = fields
+
+
+class CustomerAssetUpdateSerializer(BaseModelSerializer):
+    customer = serializers.SlugRelatedField(
+        slug_field="external_id", queryset=Customer.objects.active(), required=False
+    )
+    thumbnails = ThumbnailSerializer(many=True, required=False)
+
+    def __init__(self, *args, **kwargs):
+        _ = super(CustomerAssetUpdateSerializer, self).__init__(*args, **kwargs)
+
+        if hasattr(self, "initial_data"):
+            self.fields["customer"].queryset = self.context[
+                "view"
+            ].request.user.company.customers.active()
+
+    class Meta:
+        model = CustomerAsset
+        fields = (
+            "customer",
+            "company_industry",
+            "company_size",
+            "tags",
+            "thumbnails",
+        )
+
+    def update(self, instance, validated_data):
+        thumbnails = validated_data.pop("thumbnails", None)
+        super(CustomerAssetUpdateSerializer, self).update(instance, validated_data)
+
+        if thumbnails:
+            instance.thumbnails.update(is_active=False)
+            for thumbnail in thumbnails:
+                thumbnail.update({"customer_asset": instance})
+                Thumbnail.objects.create(**thumbnail)
+        return instance
