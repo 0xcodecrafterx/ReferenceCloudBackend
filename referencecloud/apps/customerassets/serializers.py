@@ -164,7 +164,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
 
         # till this point all serializer validations have already been run
         if asset_type_data:
-            customer_asset_instance.create_asset_type(asset_type_data)
+            customer_asset_instance.create_asset_type_instance(asset_type_data)
         customer_asset_instance.generate_thumbnails()
         return customer_asset_instance
 
@@ -291,5 +291,5 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
                 Thumbnail.objects.create(**thumbnail)
                 # till this point all serializer validations have already been run
         if asset_type_data:
-            customer_asset_instance.update_asset_type(asset_type_data)
+            customer_asset_instance.update_asset_type_instance(asset_type_data)
         return instance
