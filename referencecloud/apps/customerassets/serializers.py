@@ -64,9 +64,12 @@ class TestimonialSerializer(BaseModelSerializer):
 
 
 class UserReviewSerializer(BaseModelSerializer):
+    reviewer_name = serializers.CharField(required=True)
+    rating = serializers.ChoiceField(choices=UserReview.Rating.choices)
+
     class Meta:
         model = UserReview
-        fields = ("content",)
+        fields = ("content", 'reviewer_name', 'rating')
 
 
 class ThumbnailSerializer(BaseModelSerializer):

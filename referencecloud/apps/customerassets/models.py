@@ -283,6 +283,13 @@ class Testimonial(models.Model):
 
 
 class UserReview(models.Model):
+    class Rating(models.IntegerChoices):
+        ONE_STAR = 1, _("1 Stars")
+        TWO_STAR = 2, _("1 Stars")
+        THREE_STAR = 3, _("1 Stars")
+        FOUR_STAR = 4, _("1 Stars")
+        FIVE_STAR = 5, _("1 Stars")
+
     ASSET_PATH = "user_review"
 
     customer_asset = models.OneToOneField(
@@ -293,6 +300,16 @@ class UserReview(models.Model):
         limit_choices_to={"asset_type": CustomerAsset.AssetType.USER_REVIEW},
     )
     content = models.TextField()
+    reviewer_name = models.CharField(
+        max_length=255,
+        help_text=_("Name of the Reviewer."),
+        default=''
+    )
+    rating = models.PositiveSmallIntegerField(
+        choices=Rating.choices,
+        help_text=_("Rating for this User Review"),
+        default=1
+    )
 
     class Meta:
         verbose_name = _("user review")
