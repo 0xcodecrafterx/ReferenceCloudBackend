@@ -192,7 +192,7 @@ class CustomerAssetListSerializer(BaseModelSerializer):
 
     def get_asset_data(self, obj):
         serializer_cls = get_asset_type_serializer(obj.asset_type)
-        asset_type_data = obj.get_asset_data()
+        asset_type_data = obj.get_asset_data_instance()
         if obj.asset_type == self.Meta.model.AssetType.LOGO:
             asset_data = serializer_cls(asset_type_data, many=True, context=self.context).data
         else:
@@ -255,6 +255,18 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
             self.fields["customer"].queryset = self.context[
                 "view"
             ].request.user.company.customers.active()
+            asset_type = self.instance.asset_type
+            self.asset_type_field = self.Meta.model.get_asset_model(
+                    asset_type
+            ).customer_asset.field.related_query_name()
+            serializer_cls = (
+                get_asset_type_serializer(asset_type) if asset_type else None
+            )
+            if asset_type == self.Meta.model.AssetType.LOGO:
+                serializer = serializer_cls(many=True)
+            else:
+                serializer = serializer_cls(context=self.context, data=self.initial_data)
+            self.fields[self.asset_type_field] = serializer
 
     class Meta:
         model = CustomerAsset
@@ -268,11 +280,15 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
 
     def update(self, instance, validated_data):
         thumbnails = validated_data.pop("thumbnails", None)
-        super(CustomerAssetUpdateSerializer, self).update(instance, validated_data)
+        asset_type_data = validated_data.pop(self.asset_type_field, None)
+        customer_asset_instance = super(CustomerAssetUpdateSerializer, self).update(instance, validated_data)
 
         if thumbnails:
             instance.thumbnails.update(is_active=False)
             for thumbnail in thumbnails:
                 thumbnail.update({"customer_asset": instance})
                 Thumbnail.objects.create(**thumbnail)
+                # till this point all serializer validations have already been run
+        if asset_type_data:
+            customer_asset_instance.update_asset_type(asset_type_data)
         return instance

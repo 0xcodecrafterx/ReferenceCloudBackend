@@ -118,6 +118,15 @@ class CustomerAsset(BaseModel):
             asset_data.update({"customer_asset": self})
             asset_type_model_cls.objects.create(**asset_data)
 
+    def update_asset_type(self, asset_data):
+        if self.asset_type in [CustomerAsset.AssetType.LOGO, CustomerAsset.AssetType.CASE_STUDY]:
+            pass
+        else:
+            asset_data_instance = self.get_asset_data_instance()
+            for key, val in asset_data.items():
+                setattr(asset_data_instance, key, val)
+            asset_data_instance.save()
+
     def __repr__(self):
         """repr() for customer asset object."""
         return f"<CustomerAsset: {self.id} - {self.get_asset_type_display()}>"
@@ -140,7 +149,7 @@ class CustomerAsset(BaseModel):
             case _:
                 raise NotImplementedError
 
-    def get_asset_data(self):
+    def get_asset_data_instance(self):
         match self.asset_type:
             case self.__class__.AssetType.CASE_STUDY:
                 return self.case_study
