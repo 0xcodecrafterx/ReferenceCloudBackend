@@ -55,7 +55,7 @@ class TestimonialSerializer(BaseModelSerializer):
             self.fields["display_logo"].queryset = Logo.objects.filter(customer_asset__company_id=company_id, customer_asset__is_active=True)
 
     def get_logo(self, obj):
-        if obj.display_logo:
+        if obj.display_logo and obj.display_logo.customer_asset.is_active:
             request = self.context.get('request')
             url = obj.display_logo.logo_file.url
             full_url = request.build_absolute_uri(url)
