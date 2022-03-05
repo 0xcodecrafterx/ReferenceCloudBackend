@@ -37,9 +37,30 @@ class VideoSerializer(BaseModelSerializer):
 
 
 class TestimonialSerializer(BaseModelSerializer):
+    testimonial_reviewer = serializers.CharField(required=True)
+    display_logo = serializers.SlugRelatedField(
+        slug_field="external_id", queryset=Logo.objects.all(), required=False, write_only=True
+    )
+    logo = serializers.SerializerMethodField()
+
     class Meta:
         model = Testimonial
-        fields = ("content",)
+        fields = ("content", "testimonial_reviewer", "display_logo", "logo")
+
+    def __init__(self, *args, **kwargs):
+        _ = super(TestimonialSerializer, self).__init__(*args, **kwargs)
+        if hasattr(self, "initial_data"):
+            company_id = self.context["view"].request.user.company
+            print(Logo.objects.filter(customer_asset__company_id=company_id, customer_asset__is_active=True))
+            self.fields["display_logo"].queryset = Logo.objects.filter(customer_asset__company_id=company_id, customer_asset__is_active=True)
+
+    def get_logo(self, obj):
+        if obj.display_logo:
+            request = self.context.get('request')
+            url = obj.display_logo.logo_file.url
+            full_url = request.build_absolute_uri(url)
+            return full_url
+        return ""
 
 
 class UserReviewSerializer(BaseModelSerializer):
@@ -105,7 +126,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                 if asset_type == self.Meta.model.AssetType.LOGO:
                     serializer = serializer_cls(many=True)
                 else:
-                    serializer = serializer_cls()
+                    serializer = serializer_cls(context=self.context, data=self.initial_data)
                 # add the field and its respective nested serializer to list of fields
                 self.fields[self.asset_type_field] = serializer
 
@@ -176,9 +197,9 @@ class CustomerAssetListSerializer(BaseModelSerializer):
         serializer_cls = get_asset_type_serializer(obj.asset_type)
         asset_type_data = obj.get_asset_data()
         if obj.asset_type == self.Meta.model.AssetType.LOGO:
-            asset_data = serializer_cls(asset_type_data, many=True).data
+            asset_data = serializer_cls(asset_type_data, many=True, context=self.context).data
         else:
-            asset_data = serializer_cls(asset_type_data).data
+            asset_data = serializer_cls(asset_type_data, context=self.context).data
 
         return asset_data
 

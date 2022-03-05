@@ -264,6 +264,12 @@ class Testimonial(models.Model):
         limit_choices_to={"asset_type": CustomerAsset.AssetType.TESTIMONIAL},
     )
     content = models.TextField()
+    testimonial_reviewer = models.CharField(max_length=255, default='')
+    display_logo = models.ForeignKey(
+        Logo,
+        on_delete=models.CASCADE,
+        null=True, blank=True
+    )
 
     class Meta:
         verbose_name = _("testimonial")
