@@ -38,15 +38,38 @@ class VideoSerializer(BaseModelSerializer):
 
 
 class TestimonialSerializer(BaseModelSerializer):
+    testimonial_reviewer = serializers.CharField(required=True)
+    display_logo = serializers.SlugRelatedField(
+        slug_field="external_id", queryset=Logo.objects.all(), required=False, write_only=True
+    )
+    logo = serializers.SerializerMethodField()
+
     class Meta:
         model = Testimonial
-        fields = ("content",)
+        fields = ("content", "testimonial_reviewer", "display_logo", "logo")
+
+    def __init__(self, *args, **kwargs):
+        _ = super(TestimonialSerializer, self).__init__(*args, **kwargs)
+        if hasattr(self, "initial_data"):
+            company_id = self.context["view"].request.user.company
+            self.fields["display_logo"].queryset = Logo.objects.filter(customer_asset__company_id=company_id, customer_asset__is_active=True)
+
+    def get_logo(self, obj):
+        if obj.display_logo and obj.display_logo.customer_asset.is_active:
+            request = self.context.get('request')
+            url = obj.display_logo.logo_file.url
+            full_url = request.build_absolute_uri(url)
+            return full_url
+        return ""
 
 
 class UserReviewSerializer(BaseModelSerializer):
+    reviewer_name = serializers.CharField(required=True)
+    rating = serializers.ChoiceField(choices=UserReview.Rating.choices)
+
     class Meta:
         model = UserReview
-        fields = ("content",)
+        fields = ("content", 'reviewer_name', 'rating')
 
 
 class ThumbnailSerializer(BaseModelSerializer):
@@ -106,7 +129,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                 if asset_type == self.Meta.model.AssetType.LOGO:
                     serializer = serializer_cls(many=True)
                 else:
-                    serializer = serializer_cls()
+                    serializer = serializer_cls(context=self.context, data=self.initial_data)
                 # add the field and its respective nested serializer to list of fields
                 self.fields[self.asset_type_field] = serializer
                 self.fields["customer"].queryset = self.context[
@@ -141,7 +164,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
 
         # till this point all serializer validations have already been run
         if asset_type_data:
-            customer_asset_instance.create_asset_type(asset_type_data)
+            customer_asset_instance.create_asset_type_instance(asset_type_data)
         customer_asset_instance.generate_thumbnails()
         return customer_asset_instance
 
@@ -169,11 +192,11 @@ class CustomerAssetListSerializer(BaseModelSerializer):
 
     def get_asset_data(self, obj):
         serializer_cls = get_asset_type_serializer(obj.asset_type)
-        asset_type_data = obj.get_asset_data()
+        asset_type_data = obj.get_asset_data_instance()
         if obj.asset_type == self.Meta.model.AssetType.LOGO:
-            asset_data = serializer_cls(asset_type_data, many=True).data
+            asset_data = serializer_cls(asset_type_data, many=True, context=self.context).data
         else:
-            asset_data = serializer_cls(asset_type_data).data
+            asset_data = serializer_cls(asset_type_data, context=self.context).data
 
         return asset_data
 
@@ -233,6 +256,19 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
                 "view"
             ].request.user.company.customers.active()
 
+            asset_type = self.instance.asset_type
+            self.asset_type_field = self.Meta.model.get_asset_model(
+                asset_type
+            ).customer_asset.field.related_query_name()
+            serializer_cls = (
+                get_asset_type_serializer(asset_type) if asset_type else None
+            )
+            if asset_type == self.Meta.model.AssetType.LOGO:
+                serializer = serializer_cls(many=True)
+            else:
+                serializer = serializer_cls(context=self.context, data=self.initial_data)
+            self.fields[self.asset_type_field] = serializer
+
     class Meta:
         model = CustomerAsset
         fields = (
@@ -240,17 +276,24 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
             "company_industry",
             "company_size",
             "tags",
+            "title",
             "thumbnails",
         )
 
     def update(self, instance, validated_data):
         thumbnails = validated_data.pop("thumbnails", None)
-        super(CustomerAssetUpdateSerializer, self).update(instance, validated_data)
         # Currently this logic assumes we only have single thumbnail and it replaces that thumbbail
         # with the new one.
+
+        asset_type_data = validated_data.pop(self.asset_type_field, None)
+        customer_asset_instance = super(CustomerAssetUpdateSerializer, self).update(instance, validated_data)
+
         if thumbnails:
             instance.thumbnails.update(is_active=False)
             for thumbnail in thumbnails:
                 thumbnail.update({"customer_asset": instance})
                 Thumbnail.objects.create(**thumbnail)
+                # till this point all serializer validations have already been run
+        if asset_type_data:
+            customer_asset_instance.update_asset_type_instance(asset_type_data)
         return instance

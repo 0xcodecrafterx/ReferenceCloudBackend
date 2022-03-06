@@ -20,7 +20,7 @@ from .serializers import (
     CustomerAssetDetailSerializer,
     CustomerAssetHistorySerializer,
     CustomerAssetListSerializer,
-    CustomerAssetUpdateSerializer,
+    CustomerAssetUpdateSerializer
 )
 
 
@@ -96,6 +96,7 @@ class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
 class CustomerAssetRetrieveUpdateDestroyAPIView(
     CompanyMixin, RetrieveUpdateDestroyAPIView
 ):
+
     """
     Allows to view to delete a customer asset instance using uuid.
     """
@@ -125,3 +126,4 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(
         if self.request.method in ["PATCH"]:
             return CustomerAssetUpdateSerializer
         return CustomerAssetDetailSerializer
+
