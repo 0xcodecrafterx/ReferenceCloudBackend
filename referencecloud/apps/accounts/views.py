@@ -17,10 +17,11 @@ from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 
 
-# We writing this before import SocialLoginView for serialzer which inturn calls
+# This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
-# thus wont be able to monkey match complete_social_login
 # so this monkey patch first then import
+# to money_patch complete_social_login to raise validation error instead of returning on
+# line 46
 def complete_social_login(request, sociallogin):
     assert not sociallogin.is_existing
     sociallogin.lookup()
