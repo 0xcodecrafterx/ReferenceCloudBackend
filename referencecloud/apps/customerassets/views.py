@@ -116,11 +116,12 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(
     )
     serializer_class = CustomerAssetDetailSerializer
     permission_classes = (IsAuthenticated,)
+    http_method_names = ["get", "patch", "options", "delete"]
 
     def perform_destroy(self, instance):
         instance.delete(user=self.request.user)
 
     def get_serializer_class(self):
-        if self.request.method in ["PUT", "PATCH"]:
+        if self.request.method in ["PATCH"]:
             return CustomerAssetUpdateSerializer
         return CustomerAssetDetailSerializer
