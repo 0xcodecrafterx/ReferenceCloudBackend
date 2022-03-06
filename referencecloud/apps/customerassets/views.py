@@ -1,5 +1,6 @@
-from django_filters.rest_framework import DjangoFilterBackend
 from django.db.models import Prefetch
+
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import (
     ListAPIView,
     ListCreateAPIView,
@@ -73,7 +74,8 @@ class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
             "testimonial",
             "video",
         )
-        .prefetch_related("logo").prefetch_related(Prefetch('thumbnails', queryset=Thumbnail.objects.active()))
+        .prefetch_related("logo")
+        .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
     )
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend]
@@ -91,8 +93,9 @@ class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
     permission_classes = (IsAuthenticated,)
 
 
-
-class CustomerAssetRetrieveUpdateDestroyAPIView(CompanyMixin, RetrieveUpdateDestroyAPIView):
+class CustomerAssetRetrieveUpdateDestroyAPIView(
+    CompanyMixin, RetrieveUpdateDestroyAPIView
+):
     """
     Allows to view to delete a customer asset instance using uuid.
     """
@@ -108,7 +111,8 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(CompanyMixin, RetrieveUpdateDest
             "testimonial",
             "video",
         )
-        .prefetch_related("logo").prefetch_related(Prefetch('thumbnails', queryset=Thumbnail.objects.active()))
+        .prefetch_related("logo")
+        .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
     )
     serializer_class = CustomerAssetDetailSerializer
     permission_classes = (IsAuthenticated,)
