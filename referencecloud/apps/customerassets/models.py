@@ -11,6 +11,7 @@ from referencecloud.apps.core.models import BaseModel
 
 from .queryset import CustomerAssetQuerySet, ThumbnailQuerySet
 from .utils import AssetTypeValidator, asset_file_path, parse_pdf
+from .validators import validate_video_asset
 
 
 class CustomerAsset(BaseModel):
@@ -240,7 +241,20 @@ class Video(models.Model):
         related_name="video",
         limit_choices_to={"asset_type": CustomerAsset.AssetType.CUSTOMER_VIDEO},
     )
-    video_url = models.URLField(max_length=1024)
+    video_url = models.URLField(
+        max_length=1024,
+        null=True,
+        blank=True,
+        help_text=_("Either video or video url are needed."),
+    )
+    video_file = models.FileField(
+        upload_to=asset_file_path,
+        help_text=_("Either video or video url are needed."),
+        max_length=512,
+        validators=[AssetTypeValidator(CustomerAsset.AssetType.CUSTOMER_VIDEO)],
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         verbose_name = _("video")
@@ -251,6 +265,10 @@ class Video(models.Model):
         return f"<Video: {self.id} - {self.customer_asset.external_id}>"
 
     __str__ = __repr__
+
+    def clean(self):
+        """Override clean for custom validation."""
+        validate_video_asset(self.video_file, self.video_url)
 
 
 class Testimonial(models.Model):
