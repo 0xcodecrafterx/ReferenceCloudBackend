@@ -15,7 +15,7 @@ from .models import (
     UserReview,
     Video,
 )
-from .utils import AssetTypeValidator
+from .validators import VideoAssetValidator
 
 
 class CaseStudySerializer(BaseModelSerializer):
@@ -33,7 +33,8 @@ class LogoSerializer(BaseModelSerializer):
 class VideoSerializer(BaseModelSerializer):
     class Meta:
         model = Video
-        fields = ("video_url",)
+        fields = ("video_url", "video_file")
+        validators = [VideoAssetValidator()]
 
 
 class TestimonialSerializer(BaseModelSerializer):
@@ -94,7 +95,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             )
             and "asset_type"
         ):
-            asset_type = int(self.initial_data.get("asset_type", 0))
+            asset_type = int(self.initial_data.get("asset_type", 1))
             serializer_cls = (
                 get_asset_type_serializer(asset_type) if asset_type else None
             )
@@ -111,11 +112,6 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
 
     def get_fields(self, *args, **kwargs):
         fields = super(CustomerAssetCreateSerializer, self).get_fields(*args, **kwargs)
-        # TODO: fix this
-        # the below breaks swagger documentation generation
-        # fields["customer"].queryset = self.context[
-        #     "view"
-        # ].request.user.company.customers.active()
         return fields
 
     class Meta:
