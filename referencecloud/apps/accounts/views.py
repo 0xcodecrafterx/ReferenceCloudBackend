@@ -22,8 +22,6 @@ from rest_framework.status import HTTP_200_OK
 # thus wont be able to monkey match complete_social_login
 # so this monkey patch first then import
 def complete_social_login(request, sociallogin):
-    print("her")
-
     assert not sociallogin.is_existing
     sociallogin.lookup()
     try:
