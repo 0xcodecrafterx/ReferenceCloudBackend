@@ -245,7 +245,8 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
     def update(self, instance, validated_data):
         thumbnails = validated_data.pop("thumbnails", None)
         super(CustomerAssetUpdateSerializer, self).update(instance, validated_data)
-
+        # Currently this logic assumes we only have single thumbnail and it replaces that thumbbail
+        # with the new one.
         if thumbnails:
             instance.thumbnails.update(is_active=False)
             for thumbnail in thumbnails:
