@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 
@@ -11,7 +12,9 @@ from allauth.socialaccount.providers.base import AuthProcess
 from allauth.socialaccount.providers.facebook.views import FacebookOAuth2Adapter
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.linkedin_oauth2.views import LinkedInOAuth2Adapter
+from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from allauth.socialaccount.providers.twitter.views import TwitterOAuthAdapter
+from dj_rest_auth.social_serializers import TwitterLoginSerializer
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
@@ -65,6 +68,8 @@ class FacebookLoginView(SocialLoginView):
 
 class GoogleLoginView(SocialLoginView):
     adapter_class = GoogleOAuth2Adapter
+    callback_url = settings.GOOGLE_OAUTH_CALLBACK_URL
+    client_class = OAuth2Client
 
 
 class LinkedinLoginView(SocialLoginView):
@@ -72,6 +77,7 @@ class LinkedinLoginView(SocialLoginView):
 
 
 class TwitterLoginView(SocialLoginView):
+    serializer_class = TwitterLoginSerializer
     adapter_class = TwitterOAuthAdapter
 
 

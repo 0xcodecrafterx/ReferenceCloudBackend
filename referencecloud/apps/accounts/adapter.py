@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.http import HttpResponseBadRequest
+from django.utils.translation import gettext as _
 
 from allauth.account import app_settings
 from allauth.account.adapter import DefaultAccountAdapter
@@ -74,20 +75,18 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
 
         # no verified emails found, nothing more to do
         if not verified_email:
-            raise ImmediateHttpResponse(
-                HttpResponseBadRequest("Social email not verified")
-            )
+            raise ImmediateHttpResponse(HttpResponseBadRequest("Email not verified"))
 
-        # checking if email address exist in our system and it is associated with a company.
+        # checking if email address exist in our system
         try:
             existing_email = EmailAddress.objects.get(email__iexact=email.email)
         except EmailAddress.DoesNotExist:
-            raise ImmediateHttpResponse(HttpResponseBadRequest("User Does Not Exists"))
+            raise ImmediateHttpResponse(HttpResponseBadRequest("User does not exist"))
 
         # if the user is not connected to a company, don't let them login
         if not existing_email.user.company:
             raise ImmediateHttpResponse(
-                HttpResponseBadRequest("User not associated with a company")
+                HttpResponseBadRequest("User not allowed to login")
             )
 
         sociallogin.state["process"] = "connect"

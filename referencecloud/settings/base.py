@@ -118,6 +118,10 @@ SOCIALACCOUNT_AUTO_SIGNUP = True
 # do not need username during signup as we have email
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_AUTHENTICATION_METHOD = "email"
+
+GOOGLE_OAUTH_CALLBACK_URL = config(
+    "GOOGLE_OAUTH_CALLBACK_URL", default="http://localhost:8000"
+)
 # ==============================================================================
 # MIDDLEWARE SETTINGS
 # ==============================================================================
