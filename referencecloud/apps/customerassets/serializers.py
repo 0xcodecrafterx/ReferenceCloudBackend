@@ -40,7 +40,10 @@ class VideoSerializer(BaseModelSerializer):
 class TestimonialSerializer(BaseModelSerializer):
     testimonial_reviewer = serializers.CharField(required=True)
     display_logo = serializers.SlugRelatedField(
-        slug_field="external_id", queryset=Logo.objects.all(), required=False, write_only=True
+        slug_field="external_id",
+        queryset=Logo.objects.all(),
+        required=False,
+        write_only=True,
     )
     logo = serializers.SerializerMethodField()
 
@@ -52,11 +55,13 @@ class TestimonialSerializer(BaseModelSerializer):
         _ = super(TestimonialSerializer, self).__init__(*args, **kwargs)
         if hasattr(self, "initial_data"):
             company_id = self.context["view"].request.user.company
-            self.fields["display_logo"].queryset = Logo.objects.filter(customer_asset__company_id=company_id, customer_asset__is_active=True)
+            self.fields["display_logo"].queryset = Logo.objects.filter(
+                customer_asset__company_id=company_id, customer_asset__is_active=True
+            )
 
     def get_logo(self, obj):
         if obj.display_logo and obj.display_logo.customer_asset.is_active:
-            request = self.context.get('request')
+            request = self.context.get("request")
             url = obj.display_logo.logo_file.url
             full_url = request.build_absolute_uri(url)
             return full_url
@@ -69,7 +74,7 @@ class UserReviewSerializer(BaseModelSerializer):
 
     class Meta:
         model = UserReview
-        fields = ("content", 'reviewer_name', 'rating')
+        fields = ("content", "reviewer_name", "rating")
 
 
 class ThumbnailSerializer(BaseModelSerializer):
@@ -129,7 +134,9 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
                 if asset_type == self.Meta.model.AssetType.LOGO:
                     serializer = serializer_cls(many=True)
                 else:
-                    serializer = serializer_cls(context=self.context, data=self.initial_data)
+                    serializer = serializer_cls(
+                        context=self.context, data=self.initial_data
+                    )
                 # add the field and its respective nested serializer to list of fields
                 self.fields[self.asset_type_field] = serializer
                 self.fields["customer"].queryset = self.context[
@@ -192,9 +199,11 @@ class CustomerAssetListSerializer(BaseModelSerializer):
 
     def get_asset_data(self, obj):
         serializer_cls = get_asset_type_serializer(obj.asset_type)
-        asset_type_data = obj.get_asset_data_instance()
+        asset_type_data = obj.get_asset_instance()
         if obj.asset_type == self.Meta.model.AssetType.LOGO:
-            asset_data = serializer_cls(asset_type_data, many=True, context=self.context).data
+            asset_data = serializer_cls(
+                asset_type_data, many=True, context=self.context
+            ).data
         else:
             asset_data = serializer_cls(asset_type_data, context=self.context).data
 
@@ -266,7 +275,9 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
             if asset_type == self.Meta.model.AssetType.LOGO:
                 serializer = serializer_cls(many=True)
             else:
-                serializer = serializer_cls(context=self.context, data=self.initial_data)
+                serializer = serializer_cls(
+                    context=self.context, data=self.initial_data
+                )
             self.fields[self.asset_type_field] = serializer
 
     class Meta:
@@ -286,7 +297,9 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
         # with the new one.
 
         asset_type_data = validated_data.pop(self.asset_type_field, None)
-        customer_asset_instance = super(CustomerAssetUpdateSerializer, self).update(instance, validated_data)
+        customer_asset_instance = super(CustomerAssetUpdateSerializer, self).update(
+            instance, validated_data
+        )
 
         if thumbnails:
             instance.thumbnails.update(is_active=False)

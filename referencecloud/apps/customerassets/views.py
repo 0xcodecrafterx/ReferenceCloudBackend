@@ -20,7 +20,7 @@ from .serializers import (
     CustomerAssetDetailSerializer,
     CustomerAssetHistorySerializer,
     CustomerAssetListSerializer,
-    CustomerAssetUpdateSerializer
+    CustomerAssetUpdateSerializer,
 )
 
 
