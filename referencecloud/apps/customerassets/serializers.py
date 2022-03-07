@@ -269,9 +269,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
             self.asset_type_field = self.Meta.model.get_asset_model(
                 asset_type
             ).customer_asset.field.related_query_name()
-            serializer_cls = (
-                get_asset_type_serializer(asset_type) if asset_type else None
-            )
+            serializer_cls = get_asset_type_serializer(asset_type)
             if asset_type == self.Meta.model.AssetType.LOGO:
                 serializer = serializer_cls(many=True)
             else:
@@ -302,7 +300,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
         )
 
         if thumbnails:
-            instance.thumbnails.update(is_active=False)
+            instance.thumbnails.delete()
             for thumbnail in thumbnails:
                 thumbnail.update({"customer_asset": instance})
                 Thumbnail.objects.create(**thumbnail)

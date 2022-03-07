@@ -296,7 +296,9 @@ class Testimonial(models.Model):
     content = models.TextField()
     testimonial_reviewer = models.CharField(max_length=255, default="")
     display_logo = models.ForeignKey(
-        Logo, on_delete=models.CASCADE, null=True, blank=True
+        Logo,
+        on_delete=models.PROTECT,
+        null=True, blank=True
     )
 
     class Meta:
@@ -313,10 +315,10 @@ class Testimonial(models.Model):
 class UserReview(models.Model):
     class Rating(models.IntegerChoices):
         ONE_STAR = 1, _("1 Stars")
-        TWO_STAR = 2, _("1 Stars")
-        THREE_STAR = 3, _("1 Stars")
-        FOUR_STAR = 4, _("1 Stars")
-        FIVE_STAR = 5, _("1 Stars")
+        TWO_STAR = 2, _("2 Stars")
+        THREE_STAR = 3, _("3 Stars")
+        FOUR_STAR = 4, _("4 Stars")
+        FIVE_STAR = 5, _("5 Stars")
 
     ASSET_PATH = "user_review"
 
@@ -332,7 +334,8 @@ class UserReview(models.Model):
         max_length=255, help_text=_("Name of the Reviewer."), default=""
     )
     rating = models.PositiveSmallIntegerField(
-        choices=Rating.choices, help_text=_("Rating for this User Review"), default=1
+        choices=Rating.choices,
+        help_text=_("Rating for this User Review")
     )
 
     class Meta:

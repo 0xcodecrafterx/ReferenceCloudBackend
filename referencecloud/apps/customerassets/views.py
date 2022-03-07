@@ -123,7 +123,7 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(
         instance.delete(user=self.request.user)
 
     def get_serializer_class(self):
-        if self.request.method in ["PATCH"]:
+        if self.request.method == "PATCH":
             return CustomerAssetUpdateSerializer
         return CustomerAssetDetailSerializer
 
