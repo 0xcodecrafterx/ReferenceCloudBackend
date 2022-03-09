@@ -1,8 +1,10 @@
+from django.db.models import Prefetch
+
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import (
     ListAPIView,
     ListCreateAPIView,
-    RetrieveDestroyAPIView,
+    RetrieveUpdateDestroyAPIView,
 )
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
@@ -12,14 +14,14 @@ from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .filters import CustomerAssetFilter
-from .models import CustomerAsset
+from .models import CustomerAsset, Thumbnail
 from .serializers import (
     CustomerAssetCreateSerializer,
     CustomerAssetDetailSerializer,
     CustomerAssetHistorySerializer,
     CustomerAssetListSerializer,
+    CustomerAssetUpdateSerializer,
 )
-from .utils import parse_pdf
 
 
 class AssetTypeListView(APIView):
@@ -66,12 +68,14 @@ class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
     queryset = (
         CustomerAsset.objects.active()
         .select_related(
+            "customer",
             "case_study",
             "user_review",
             "testimonial",
             "video",
         )
-        .prefetch_related("logo", "thumbnails")
+        .prefetch_related("logo")
+        .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
     )
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend]
@@ -89,16 +93,35 @@ class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
     permission_classes = (IsAuthenticated,)
 
 
-class CustomerAssetRetrieveDestroyAPIView(CompanyMixin, RetrieveDestroyAPIView):
+class CustomerAssetRetrieveUpdateDestroyAPIView(
+    CompanyMixin, RetrieveUpdateDestroyAPIView
+):
     """
     Allows to view to delete a customer asset instance using uuid.
     """
 
     lookup_url_kwarg = "id"
     lookup_field = "external_id"
-    queryset = CustomerAsset.objects.active()
+    queryset = (
+        CustomerAsset.objects.active()
+        .select_related(
+            "customer",
+            "case_study",
+            "user_review",
+            "testimonial",
+            "video",
+        )
+        .prefetch_related("logo")
+        .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
+    )
     serializer_class = CustomerAssetDetailSerializer
     permission_classes = (IsAuthenticated,)
+    http_method_names = ["get", "patch", "options", "delete"]
 
     def perform_destroy(self, instance):
         instance.delete(user=self.request.user)
+
+    def get_serializer_class(self):
+        if self.request.method in ["PATCH"]:
+            return CustomerAssetUpdateSerializer
+        return CustomerAssetDetailSerializer
