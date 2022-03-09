@@ -4,5 +4,5 @@ from .views import RatingListView, LogoSearchApiView
 
 urlpatterns = [
     path("rating/", RatingListView.as_view()),
-    path("logo/search", LogoSearchApiView.as_view()),
+    path("logosearch/", LogoSearchApiView.as_view()),
 ]
