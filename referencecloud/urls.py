@@ -26,6 +26,7 @@ from referencecloud.apps.accounts import urls as account_urls
 from referencecloud.apps.company import urls as company_urls
 from referencecloud.apps.customerassets import urls as customer_assets_urls
 from referencecloud.apps.customers import urls as customer_urls
+from referencecloud.apps.misc import urls as misc_urls
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -33,6 +34,7 @@ urlpatterns = [
     path("api/v1/company/", include(company_urls)),
     path("api/v1/customers/", include(customer_urls)),
     path("api/v1/customerassets/", include(customer_assets_urls)),
+    path("api/v1/", include(misc_urls)),
 ]
 
 schema_view = get_schema_view(

@@ -9,7 +9,7 @@ from django.utils.translation import gettext as _
 from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
-from .queryset import CustomerAssetQuerySet, ThumbnailQuerySet
+from .queryset import CustomerAssetQuerySet, ThumbnailQuerySet, LogoQuerySet
 from .utils import AssetTypeValidator, asset_file_path, parse_pdf
 from .validators import validate_video_asset
 
@@ -230,6 +230,7 @@ class Logo(models.Model):
         max_length=512,
         validators=[AssetTypeValidator(CustomerAsset.AssetType.LOGO)],
     )
+    objects = LogoQuerySet.as_manager()
 
     class Meta:
         verbose_name = _("logo")
