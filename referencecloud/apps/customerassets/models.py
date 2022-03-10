@@ -109,7 +109,7 @@ class CustomerAsset(BaseModel):
         company_industries_dict = dict(Company.Industry.choices)
         return [company_industries_dict.get(ci) for ci in self.company_industry]
 
-    def create_asset_type(self, asset_data):
+    def create_asset_type_instance(self, asset_data):
         if self.asset_type == CustomerAsset.AssetType.LOGO:
             for logo_data in asset_data:
                 logo_data.update({"customer_asset": self})
@@ -118,6 +118,17 @@ class CustomerAsset(BaseModel):
             asset_type_model_cls = CustomerAsset.get_asset_model(self.asset_type)
             asset_data.update({"customer_asset": self})
             asset_type_model_cls.objects.create(**asset_data)
+
+    def update_asset_type_instance(self, asset_data):
+        # Do not update for logo and case study , beacuse both have only files.
+        if not self.asset_type in [
+            CustomerAsset.AssetType.LOGO,
+            CustomerAsset.AssetType.CASE_STUDY,
+        ]:
+            asset_data_instance = self.get_asset_instance()
+            for key, val in asset_data.items():
+                setattr(asset_data_instance, key, val)
+            asset_data_instance.save()
 
     def __repr__(self):
         """repr() for customer asset object."""
@@ -141,7 +152,7 @@ class CustomerAsset(BaseModel):
             case _:
                 raise NotImplementedError
 
-    def get_asset_data(self):
+    def get_asset_instance(self):
         match self.asset_type:
             case self.__class__.AssetType.CASE_STUDY:
                 return self.case_study
@@ -282,6 +293,17 @@ class Testimonial(models.Model):
         limit_choices_to={"asset_type": CustomerAsset.AssetType.TESTIMONIAL},
     )
     content = models.TextField()
+    reviewer = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True,
+        help_text=_("Name of the Reviewer."))
+    display_logo = models.ForeignKey(
+        Logo,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True
+    )
 
     class Meta:
         verbose_name = _("testimonial")
@@ -295,6 +317,13 @@ class Testimonial(models.Model):
 
 
 class UserReview(models.Model):
+    class Rating(models.IntegerChoices):
+        ONE_STAR = 1, _("1 Star")
+        TWO_STAR = 2, _("2 Stars")
+        THREE_STAR = 3, _("3 Stars")
+        FOUR_STAR = 4, _("4 Stars")
+        FIVE_STAR = 5, _("5 Stars")
+
     ASSET_PATH = "user_review"
 
     customer_asset = models.OneToOneField(
@@ -305,6 +334,16 @@ class UserReview(models.Model):
         limit_choices_to={"asset_type": CustomerAsset.AssetType.USER_REVIEW},
     )
     content = models.TextField()
+    reviewer = models.CharField(
+        max_length=255,
+        help_text=_("Name of the Reviewer."),
+        null=True,
+        blank=True,
+    )
+    rating = models.PositiveSmallIntegerField(
+        choices=Rating.choices,
+        help_text=_("Rating for this User Review")
+    )
 
     class Meta:
         verbose_name = _("user review")

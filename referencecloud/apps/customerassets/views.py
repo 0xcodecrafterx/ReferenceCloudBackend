@@ -93,9 +93,8 @@ class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
     permission_classes = (IsAuthenticated,)
 
 
-class CustomerAssetRetrieveUpdateDestroyAPIView(
-    CompanyMixin, RetrieveUpdateDestroyAPIView
-):
+
+class CustomerAssetRetrieveUpdateDestroyAPIView(CompanyMixin, RetrieveUpdateDestroyAPIView):
     """
     Allows to view to delete a customer asset instance using uuid.
     """
@@ -122,6 +121,7 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(
         instance.delete(user=self.request.user)
 
     def get_serializer_class(self):
-        if self.request.method in ["PATCH"]:
+        if self.request.method == "PATCH":
             return CustomerAssetUpdateSerializer
         return CustomerAssetDetailSerializer
+
