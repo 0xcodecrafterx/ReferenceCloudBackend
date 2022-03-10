@@ -120,12 +120,11 @@ class CustomerAsset(BaseModel):
             asset_type_model_cls.objects.create(**asset_data)
 
     def update_asset_type_instance(self, asset_data):
-        if self.asset_type in [
+        # Do not update for logo and case study , beacuse both have only files.
+        if not self.asset_type in [
             CustomerAsset.AssetType.LOGO,
             CustomerAsset.AssetType.CASE_STUDY,
         ]:
-            pass
-        else:
             asset_data_instance = self.get_asset_instance()
             for key, val in asset_data.items():
                 setattr(asset_data_instance, key, val)
@@ -294,11 +293,16 @@ class Testimonial(models.Model):
         limit_choices_to={"asset_type": CustomerAsset.AssetType.TESTIMONIAL},
     )
     content = models.TextField()
-    testimonial_reviewer = models.CharField(max_length=255, default="")
+    reviewer = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True,
+        help_text=_("Name of the Reviewer."))
     display_logo = models.ForeignKey(
         Logo,
         on_delete=models.PROTECT,
-        null=True, blank=True
+        null=True,
+        blank=True
     )
 
     class Meta:
@@ -314,7 +318,7 @@ class Testimonial(models.Model):
 
 class UserReview(models.Model):
     class Rating(models.IntegerChoices):
-        ONE_STAR = 1, _("1 Stars")
+        ONE_STAR = 1, _("1 Star")
         TWO_STAR = 2, _("2 Stars")
         THREE_STAR = 3, _("3 Stars")
         FOUR_STAR = 4, _("4 Stars")
@@ -330,8 +334,11 @@ class UserReview(models.Model):
         limit_choices_to={"asset_type": CustomerAsset.AssetType.USER_REVIEW},
     )
     content = models.TextField()
-    reviewer_name = models.CharField(
-        max_length=255, help_text=_("Name of the Reviewer."), default=""
+    reviewer = models.CharField(
+        max_length=255,
+        help_text=_("Name of the Reviewer."),
+        null=True,
+        blank=True,
     )
     rating = models.PositiveSmallIntegerField(
         choices=Rating.choices,

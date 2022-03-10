@@ -38,7 +38,7 @@ class VideoSerializer(BaseModelSerializer):
 
 
 class TestimonialSerializer(BaseModelSerializer):
-    testimonial_reviewer = serializers.CharField(required=True)
+    reviewer = serializers.CharField(required=True)
     display_logo = serializers.SlugRelatedField(
         slug_field="external_id",
         queryset=Logo.objects.all(),
@@ -49,32 +49,29 @@ class TestimonialSerializer(BaseModelSerializer):
 
     class Meta:
         model = Testimonial
-        fields = ("content", "testimonial_reviewer", "display_logo", "logo")
+        fields = ("content", "reviewer", "display_logo", "logo")
 
     def __init__(self, *args, **kwargs):
         _ = super(TestimonialSerializer, self).__init__(*args, **kwargs)
         if hasattr(self, "initial_data"):
-            company_id = self.context["view"].request.user.company
+            company = self.context["view"].request.user.company
             self.fields["display_logo"].queryset = Logo.objects.filter(
-                customer_asset__company_id=company_id, customer_asset__is_active=True
+                customer_asset__company=company, customer_asset__is_active=True
             )
 
     def get_logo(self, obj):
         if obj.display_logo and obj.display_logo.customer_asset.is_active:
-            request = self.context.get("request")
-            url = obj.display_logo.logo_file.url
-            full_url = request.build_absolute_uri(url)
-            return full_url
+            return obj.display_logo.logo_file.url
         return ""
 
 
 class UserReviewSerializer(BaseModelSerializer):
-    reviewer_name = serializers.CharField(required=True)
+    reviewer = serializers.CharField(required=True)
     rating = serializers.ChoiceField(choices=UserReview.Rating.choices)
 
     class Meta:
         model = UserReview
-        fields = ("content", "reviewer_name", "rating")
+        fields = ("content", "reviewer", "rating")
 
 
 class ThumbnailSerializer(BaseModelSerializer):
@@ -298,9 +295,10 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
         customer_asset_instance = super(CustomerAssetUpdateSerializer, self).update(
             instance, validated_data
         )
+        user = self.context['request'].user
 
         if thumbnails:
-            instance.thumbnails.delete()
+            instance.thumbnails.delete(user=user)
             for thumbnail in thumbnails:
                 thumbnail.update({"customer_asset": instance})
                 Thumbnail.objects.create(**thumbnail)
