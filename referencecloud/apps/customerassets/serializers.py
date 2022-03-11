@@ -295,7 +295,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
         customer_asset_instance = super(CustomerAssetUpdateSerializer, self).update(
             instance, validated_data
         )
-        user = self.context['request'].user
+        user = self.context["request"].user
 
         if thumbnails:
             instance.thumbnails.delete(user=user)

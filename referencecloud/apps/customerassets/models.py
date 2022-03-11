@@ -294,15 +294,10 @@ class Testimonial(models.Model):
     )
     content = models.TextField()
     reviewer = models.CharField(
-        max_length=255,
-        null=True,
-        blank=True,
-        help_text=_("Name of the Reviewer."))
+        max_length=255, null=True, blank=True, help_text=_("Name of the Reviewer.")
+    )
     display_logo = models.ForeignKey(
-        Logo,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True
+        Logo, on_delete=models.PROTECT, null=True, blank=True
     )
 
     class Meta:
@@ -342,7 +337,9 @@ class UserReview(models.Model):
     )
     rating = models.PositiveSmallIntegerField(
         choices=Rating.choices,
-        help_text=_("Rating for this User Review")
+        help_text=_("Rating for this User Review"),
+        blank=True,
+        null=True,
     )
 
     class Meta:
