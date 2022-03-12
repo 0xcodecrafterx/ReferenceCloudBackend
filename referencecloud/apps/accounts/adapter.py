@@ -98,6 +98,3 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
             existing_email.user,
             app_settings.EmailVerificationMethod.NONE,
         )
-
-    def get_connect_redirect_url(self, request, socialaccount):
-        return ""

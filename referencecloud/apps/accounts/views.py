@@ -1,30 +1,31 @@
 from django.conf import settings
 from django.http import Http404
 from django.utils.translation import gettext_lazy as _
+from django.views.generic import TemplateView
 
 import allauth
 from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount import signals
 from allauth.socialaccount.adapter import get_adapter
 from allauth.socialaccount.models import SocialLogin
-from allauth.socialaccount.providers.auth0.views import Auth0OAuth2Adapter
 from allauth.socialaccount.providers.base import AuthProcess
 from allauth.socialaccount.providers.facebook.views import FacebookOAuth2Adapter
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.linkedin_oauth2.views import LinkedInOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from allauth.socialaccount.providers.twitter.views import TwitterOAuthAdapter
-from dj_rest_auth.social_serializers import TwitterLoginSerializer
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
-
 
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
 # so this monkey patch first then import
 # to money_patch complete_social_login to raise validation error instead of returning on
 # line 46
+from ..auth0_provider.views import Auth0OAuth2Adapter
+
+
 def complete_social_login(request, sociallogin):
     assert not sociallogin.is_existing
     sociallogin.lookup()
@@ -74,6 +75,10 @@ class GoogleLoginView(SocialLoginView):
 
 class LinkedinLoginView(SocialLoginView):
     adapter_class = LinkedInOAuth2Adapter
+
+
+# This needs to
+from dj_rest_auth.social_serializers import TwitterLoginSerializer
 
 
 class TwitterLoginView(SocialLoginView):
@@ -137,3 +142,7 @@ class ConfirmUserView(VerifyEmailView):
             serializer.save(self.request)
         confirmation.confirm(self.request)
         return Response({"detail": _("ok")}, status=HTTP_200_OK)
+
+
+class GooglOauthTestView(TemplateView):
+    template_name = "accounts/tests/google_oauth_test_template.html"

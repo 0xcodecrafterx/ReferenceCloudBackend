@@ -13,6 +13,9 @@ def add_default_social_accounts(apps, scheme_editor):
     """
     default_auth0_social_account(apps, scheme_editor)
     default_google_oauth_social_account(apps, scheme_editor)
+    default_twitter_oauth_social_account(apps, scheme_editor)
+    default_linkedin_oauth_social_account(apps, scheme_editor)
+    default_facebook_oauth_social_account(apps, scheme_editor)
 
 
 def default_auth0_social_account(apps, schema_editor):

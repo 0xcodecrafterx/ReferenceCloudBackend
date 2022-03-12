@@ -33,7 +33,7 @@ INSTALLED_APPS = [
     "allauth.account",
     "dj_rest_auth.registration",
     "allauth.socialaccount",
-    "allauth.socialaccount.providers.auth0",
+    "referencecloud.apps.auth0_provider",
     "allauth.socialaccount.providers.facebook",
     "allauth.socialaccount.providers.google",
     "allauth.socialaccount.providers.linkedin_oauth2",
@@ -65,7 +65,7 @@ SITE_ID = config("SITE_ID", default=1, cast=int)
 # for facebook email is verified
 # https://stackoverflow.com/questions/11808030/is-a-users-email-address-confirmed-in-facebook-graph-api
 SOCIALACCOUNT_PROVIDERS = {
-    "auth0": {
+    "auth_custom_email_verify": {
         "AUTH0_URL": config("AUTH0_URL", default="http://localhost:8000/changeme"),
         # we only ask for the below information from Auth0
         "SCOPE": ["openid", "email", "name"],
@@ -269,9 +269,6 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
     "PAGE_SIZE": 100,
 }
-# For demo purposes only. Use a white list in the real world in production.py
-CORS_ORIGIN_ALLOW_ALL = True
-
 
 REST_AUTH_SERIALIZERS = {
     "USER_DETAILS_SERIALIZER": "referencecloud.apps.accounts.serializers.UserDetailSerializer",

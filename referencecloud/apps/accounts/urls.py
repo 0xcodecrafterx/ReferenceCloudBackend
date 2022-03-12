@@ -5,6 +5,7 @@ from .views import (
     ConfirmUserView,
     FacebookLoginView,
     GoogleLoginView,
+    GooglOauthTestView,
     LinkedinLoginView,
     TwitterLoginView,
     VerifyUserView,
@@ -21,5 +22,6 @@ urlpatterns = [
     path("google/", GoogleLoginView.as_view(), name="google_login"),
     path("linkedin/", LinkedinLoginView.as_view(), name="linkedin_login"),
     path("twitter/", TwitterLoginView.as_view(), name="twitter_login"),
+    path("google/oauth/test", GooglOauthTestView.as_view(), name="google_oauth_test")
     # social login views
 ]
