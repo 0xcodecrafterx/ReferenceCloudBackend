@@ -2,7 +2,7 @@ from django.contrib.postgres.fields import ArrayField
 
 import django_filters
 
-from .models import CustomerAsset
+from .models import CustomerAsset, Logo
 
 
 class CustomerAssetFilter(django_filters.FilterSet):
