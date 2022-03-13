@@ -5,6 +5,8 @@ from .views import (
     CustomerAssetHistoryView,
     CustomerAssetListCreateView,
     CustomerAssetRetrieveUpdateDestroyAPIView,
+    LogoSearchApiView,
+    RatingListView,
 )
 
 urlpatterns = [
@@ -12,4 +14,6 @@ urlpatterns = [
     path("<uuid:id>/", CustomerAssetRetrieveUpdateDestroyAPIView.as_view()),
     path("history/", CustomerAssetHistoryView.as_view()),
     path("asset-type/", AssetTypeListView.as_view()),
+    path("rating/", RatingListView.as_view()),
+    path("logo/search/", LogoSearchApiView.as_view()),
 ]

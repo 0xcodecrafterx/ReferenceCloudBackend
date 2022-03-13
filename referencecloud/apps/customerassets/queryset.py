@@ -9,3 +9,8 @@ class CustomerAssetQuerySet(BaseQuerySet):
 
 class ThumbnailQuerySet(BaseQuerySet):
     pass
+
+
+class LogoQuerySet(BaseQuerySet):
+    def active(self):
+        return self.filter(customer_asset__is_active=True)

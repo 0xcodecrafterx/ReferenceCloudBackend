@@ -1,6 +1,7 @@
 from django.db.models import Prefetch
 
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import SearchFilter
 from rest_framework.generics import (
     ListAPIView,
     ListCreateAPIView,
@@ -12,7 +13,9 @@ from rest_framework.views import APIView
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
+from referencecloud.apps.customerassets.models import Logo, UserReview
 
+from ..company.models import Company
 from .filters import CustomerAssetFilter
 from .models import CustomerAsset, Thumbnail
 from .serializers import (
@@ -21,6 +24,7 @@ from .serializers import (
     CustomerAssetHistorySerializer,
     CustomerAssetListSerializer,
     CustomerAssetUpdateSerializer,
+    LogoSearchSerializer,
 )
 
 
@@ -28,6 +32,7 @@ class AssetTypeListView(APIView):
     """Asset Type list view."""
 
     http_method_names = ("get",)
+    permission_classes = (IsAuthenticated,)
 
     def get(self, request, *args, **kwargs):
         return Response(
@@ -36,6 +41,47 @@ class AssetTypeListView(APIView):
                 for value, name in CustomerAsset.AssetType.choices
             ],
             status=HTTP_200_OK,
+        )
+
+
+# TODO: cache this view when we start using it
+class RatingListView(APIView):
+    """List of ratings."""
+
+    http_method_names = ("get",)
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, *args, **kwargs):
+        return Response(
+            data=[
+                {"name": name, "value": value}
+                for value, name in UserReview.Rating.choices
+            ],
+            status=HTTP_200_OK,
+        )
+
+
+class LogoSearchApiView(ListAPIView):
+    """
+    Search logo on the basis of:
+     1. Name/Title of Logo
+     2. Name of Customer
+    """
+
+    http_method_names = ("get",)
+    serializer_class = LogoSearchSerializer
+    filter_backends = [SearchFilter]
+    search_fields = [
+        "customer_asset__title",
+        "customer_asset__customer__name",
+    ]
+    permission_classes = (IsAuthenticated,)
+
+    def get_queryset(self):
+        return (
+            Logo.objects.active()
+            .filter(customer_asset__company_id=self.request.user.company_id)
+            .select_related("customer_asset", "customer_asset__customer")
         )
 
 
