@@ -7,9 +7,9 @@ from django.core.mail import EmailMessage
 def send_email(
     recipients: List[str],
     template_id: str,
-    from_email: str,
-    merge_global_data: Dict,
-    merge_data: Dict,
+    merge_global_data: Dict = {},
+    merge_data: Dict = {},
+    from_email: str = None,
 ):
     message = EmailMessage(
         subject=None,  # use the subject in our stored template

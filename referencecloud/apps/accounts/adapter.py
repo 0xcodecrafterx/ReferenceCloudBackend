@@ -8,6 +8,8 @@ from allauth.account.utils import perform_login
 from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
+from referencecloud.apps.core.mail import send_email
+from django.contrib.sites.shortcuts import get_current_site
 
 class CustomAccountAdapter(DefaultAccountAdapter):
     def get_email_confirmation_url(self, request, emailconfirmation):
@@ -24,6 +26,27 @@ class CustomAccountAdapter(DefaultAccountAdapter):
         (dynamically) restrict what email addresses can be chosen.
         """
         return email.lower()
+
+    def send_confirmation_mail(self, request, emailconfirmation, signup):
+        current_site = get_current_site(request)
+        activate_url = self.get_email_confirmation_url(request, emailconfirmation)
+        merge_data = {
+            "user": emailconfirmation.email_address.user,
+            "activate_url": activate_url,
+            "current_site": current_site,
+            "key": emailconfirmation.key,
+        }
+        # TODO: Add template ID and merge_data as needed
+        email_template_id = ""
+        if signup:
+            email_template_id = ""
+
+        send_email(
+            recipients=[emailconfirmation.email_address.email],
+            template_id=email_template_id,
+            merge_global_data={},
+            merge_data=merge_data,
+        )
 
 
 class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
