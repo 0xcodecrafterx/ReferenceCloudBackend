@@ -55,7 +55,7 @@ INTERNAL_IPS = ["127.0.0.1"]
 
 WSGI_APPLICATION = "referencecloud.wsgi.application"
 
-SITE_ID = 1
+SITE_ID = config("SITE_ID", default=1, cast=int)
 
 # Provider specific settings for dj rest auth/allauth
 SOCIALACCOUNT_PROVIDERS = {
