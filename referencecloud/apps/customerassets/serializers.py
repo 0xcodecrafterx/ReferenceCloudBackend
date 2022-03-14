@@ -181,11 +181,12 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
 
 
 class CustomerAssetListSerializer(BaseModelSerializer):
-    customer = serializers.UUIDField(source="customer.external_id", read_only=True)
+    customer = serializers.CharField(source="customer.name", read_only=True)
     asset_type = serializers.CharField(source="get_asset_type_display")
     asset_data = serializers.SerializerMethodField()
     thumbnails = ThumbnailSerializer(many=True)
     company_industry = serializers.ReadOnlyField(source="company_industry_display")
+    company_size = serializers.ReadOnlyField(source="get_company_size_display")
 
     class Meta:
         model = CustomerAsset
