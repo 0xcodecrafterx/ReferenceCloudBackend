@@ -18,6 +18,9 @@ from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 
+from referencecloud.apps.accounts.models import User
+
+
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
 # so this monkey patch first then import
@@ -27,6 +30,7 @@ from ..auth0_provider.views import Auth0OAuth2Adapter
 
 
 def complete_social_login(request, sociallogin):
+    from allauth.account.models import EmailAddress
     assert not sociallogin.is_existing
     sociallogin.lookup()
     try:
@@ -49,6 +53,8 @@ def complete_social_login(request, sociallogin):
             )
     except ImmediateHttpResponse as e:
         raise serializers.ValidationError(e.response.content)
+    except EmailAddress.DoesNotExist:
+        return
 
 
 allauth.socialaccount.helpers.complete_social_login = complete_social_login
@@ -59,21 +65,45 @@ from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
 from .serializers import CustomVerifyEmailSerializer, VerifyEmailUserDetailSerializer
 
 
-class Auth0Login(SocialLoginView):
+class CustomSocialLoginView(SocialLoginView):
+
+    def login(self):
+        self.user = self.serializer.validated_data['user']
+        if self.user.id is None:
+            return
+        else:
+            super(CustomSocialLoginView, self).login()
+
+    def get_response(self):
+        from .serializers import UserDetailSerializer
+        self.user = self.serializer.validated_data['user']
+        if self.user.id is None:
+            serializer_class = UserDetailSerializer
+            serializer = serializer_class(
+                instance=self.user,
+                context=self.get_serializer_context(),
+            )
+            response = Response(serializer.data, status=HTTP_200_OK)
+            return response
+        else:
+            return super(CustomSocialLoginView, self).get_response()
+
+
+class Auth0Login(CustomSocialLoginView):
     adapter_class = Auth0OAuth2Adapter
 
 
-class FacebookLoginView(SocialLoginView):
+class FacebookLoginView(CustomSocialLoginView):
     adapter_class = FacebookOAuth2Adapter
 
 
-class GoogleLoginView(SocialLoginView):
+class GoogleLoginView(CustomSocialLoginView):
     adapter_class = GoogleOAuth2Adapter
     callback_url = settings.GOOGLE_OAUTH_CALLBACK_URL
     client_class = OAuth2Client
 
 
-class LinkedinLoginView(SocialLoginView):
+class LinkedinLoginView(CustomSocialLoginView):
     adapter_class = LinkedInOAuth2Adapter
 
 
@@ -81,7 +111,7 @@ class LinkedinLoginView(SocialLoginView):
 from dj_rest_auth.social_serializers import TwitterLoginSerializer
 
 
-class TwitterLoginView(SocialLoginView):
+class TwitterLoginView(CustomSocialLoginView):
     serializer_class = TwitterLoginSerializer
     adapter_class = TwitterOAuthAdapter
 

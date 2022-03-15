@@ -10,6 +10,7 @@ from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
 from referencecloud.apps.core.mail import send_email
+from referencecloud.apps.accounts.models import User
 from django.contrib.sites.shortcuts import get_current_site
 
 class CustomAccountAdapter(DefaultAccountAdapter):
@@ -80,8 +81,15 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
         # checking if email address exist in our system
         try:
             existing_email = EmailAddress.objects.get(email__iexact=email.email)
-        except EmailAddress.DoesNotExist:
-            raise ImmediateHttpResponse(HttpResponseBadRequest("User does not exist"))
+        except EmailAddress.DoesNotExist as e:
+            # without doing this givug error
+            # allauth.socialaccount.models.SocialAccount.user.RelatedObjectDoesNotExist: SocialAccount has no user.
+            sociallogin.account.user = User()
+            user = sociallogin.user
+            # to skip step account is_existing
+            sociallogin.account.pk = 99999
+            sociallogin.account.user = user
+            raise e
 
         # if the user is not connected to a company, don't let them login
         if not existing_email.user.company:
