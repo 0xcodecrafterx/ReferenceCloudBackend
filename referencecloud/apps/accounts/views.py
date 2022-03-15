@@ -18,9 +18,6 @@ from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 
-from referencecloud.apps.accounts.models import User
-
-
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
 # so this monkey patch first then import
@@ -31,6 +28,7 @@ from ..auth0_provider.views import Auth0OAuth2Adapter
 
 def complete_social_login(request, sociallogin):
     from allauth.account.models import EmailAddress
+
     assert not sociallogin.is_existing
     sociallogin.lookup()
     try:
@@ -39,18 +37,19 @@ def complete_social_login(request, sociallogin):
             sender=SocialLogin, request=request, sociallogin=sociallogin
         )
         process = sociallogin.state.get("process")
-        if process == AuthProcess.REDIRECT:
-            return allauth.socialaccount.helpers._social_login_redirect(
-                request, sociallogin
-            )
-        elif process == AuthProcess.CONNECT:
-            return allauth.socialaccount.helpers._add_social_account(
-                request, sociallogin
-            )
-        else:
-            return allauth.socialaccount.helpers._complete_social_login(
-                request, sociallogin
-            )
+        match process:
+            case AuthProcess.REDIRECT:
+                return allauth.socialaccount.helpers._social_login_redirect(
+                    request, sociallogin
+                )
+            case AuthProcess.CONNECT:
+                return allauth.socialaccount.helpers._add_social_account(
+                    request, sociallogin
+                )
+            case _:
+                return allauth.socialaccount.helpers._complete_social_login(
+                    request, sociallogin
+                )
     except ImmediateHttpResponse as e:
         raise serializers.ValidationError(e.response.content)
     except EmailAddress.DoesNotExist:
@@ -66,9 +65,8 @@ from .serializers import CustomVerifyEmailSerializer, VerifyEmailUserDetailSeria
 
 
 class CustomSocialLoginView(SocialLoginView):
-
     def login(self):
-        self.user = self.serializer.validated_data['user']
+        self.user = self.serializer.validated_data.get("user")
         if self.user.id is None:
             return
         else:
@@ -76,15 +74,15 @@ class CustomSocialLoginView(SocialLoginView):
 
     def get_response(self):
         from .serializers import UserDetailSerializer
-        self.user = self.serializer.validated_data['user']
+
+        self.user = self.serializer.validated_data.get("user")
         if self.user.id is None:
             serializer_class = UserDetailSerializer
             serializer = serializer_class(
                 instance=self.user,
                 context=self.get_serializer_context(),
             )
-            response = Response(serializer.data, status=HTTP_200_OK)
-            return response
+            return Response(serializer.data, status=HTTP_200_OK)
         else:
             return super(CustomSocialLoginView, self).get_response()
 
@@ -107,7 +105,7 @@ class LinkedinLoginView(CustomSocialLoginView):
     adapter_class = LinkedInOAuth2Adapter
 
 
-# This needs to
+# This needs to be here as it fiddles with
 from dj_rest_auth.social_serializers import TwitterLoginSerializer
 
 
@@ -174,5 +172,7 @@ class ConfirmUserView(VerifyEmailView):
         return Response({"detail": _("ok")}, status=HTTP_200_OK)
 
 
+# this is a test view for locally testing google oauth
+# accordingly only available when DEBUG is True
 class GooglOauthTestView(TemplateView):
     template_name = "accounts/tests/google_oauth_test_template.html"

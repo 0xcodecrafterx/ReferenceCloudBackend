@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.sites.shortcuts import get_current_site
 from django.http import HttpResponseBadRequest
 from django.utils.translation import gettext as _
 
@@ -9,9 +10,9 @@ from allauth.account.utils import perform_login
 from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
-from referencecloud.apps.core.mail import send_email
 from referencecloud.apps.accounts.models import User
-from django.contrib.sites.shortcuts import get_current_site
+from referencecloud.apps.core.mail import send_email
+
 
 class CustomAccountAdapter(DefaultAccountAdapter):
     def get_email_confirmation_url(self, request, emailconfirmation):

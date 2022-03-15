@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 import requests
-from allauth.socialaccount import app_settings
+from allauth.socialaccount.providers.auth0.views import (
+    Auth0OAuth2Adapter as BaseAuth0OAuth2Adapter,
+)
 from allauth.socialaccount.providers.oauth2.views import (
-    OAuth2Adapter,
     OAuth2CallbackView,
     OAuth2LoginView,
 )
@@ -12,18 +13,18 @@ from referencecloud.apps.auth0_provider.provider import (
 )
 
 
-class Auth0OAuth2Adapter(OAuth2Adapter):
+class Auth0OAuth2Adapter(BaseAuth0OAuth2Adapter):
     provider_id = Auth0CustomEmailVerificationProvider.id
-    supports_state = True
-
-    settings = app_settings.PROVIDERS.get(provider_id, {})
-    provider_base_url = settings.get("AUTH0_URL")
-
-    access_token_url = "{0}/oauth/token".format(provider_base_url)
-    authorize_url = "{0}/authorize".format(provider_base_url)
-    profile_url = "{0}/userinfo".format(provider_base_url)
 
     def complete_login(self, request, app, token, response):
+        """
+        Method is overriden to include email_verified in the provider data.
+        :param request:
+        :param app:
+        :param token:
+        :param response:
+        :return:
+        """
         extra_data = requests.get(
             self.profile_url, params={"access_token": token.token}
         )

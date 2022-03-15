@@ -12,7 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config("SECRET_KEY", default="insecure@referencecloud.settings.local")
 
-DEBUG = config("DEBUG", default=True, cast=bool)
+DEBUG = config("DEBUG", default=False, cast=bool)
 
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS", default="0.0.0.0,127.0.0.1,localhost", cast=Csv()
@@ -65,7 +65,7 @@ SITE_ID = config("SITE_ID", default=1, cast=int)
 # for facebook email is verified
 # https://stackoverflow.com/questions/11808030/is-a-users-email-address-confirmed-in-facebook-graph-api
 SOCIALACCOUNT_PROVIDERS = {
-    "auth_custom_email_verify": {
+    "auth0_custom_email_verify": {
         "AUTH0_URL": config("AUTH0_URL", default="http://localhost:8000/changeme"),
         # we only ask for the below information from Auth0
         "SCOPE": ["openid", "email", "name"],

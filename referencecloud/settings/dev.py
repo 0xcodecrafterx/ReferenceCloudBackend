@@ -18,7 +18,6 @@ ALLOWED_HOSTS = ["*"]
 # For demo purposes only. Use a white list in the real world in production.py
 CORS_ORIGIN_ALLOW_ALL = True
 
-SITE_ID = 4
 # ==============================================================================
 # EMAIL SETTINGS
 # ==============================================================================
