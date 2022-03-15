@@ -153,6 +153,16 @@ TEMPLATES = [
     },
 ]
 
+# ==============================================================================
+# STORAGE SETTINGS
+# ==============================================================================
+
+DEFAULT_FILE_STORAGE = 'referencecloud.apps.core.custom_storage.PublicMediaStorage'
+STATICFILES_STORAGE = 'referencecloud.apps.core.custom_storage.StaticStorage'
+AWS_S3_REGION_NAME = config("AWS_S3_REGION_NAME", default="")
+AWS_S3_ENDPOINT_URL = config("AWS_S3_ENDPOINT_URL", default="")
+AWS_ACCESS_KEY_ID = config("AWS_ACCESS_KEY_ID", default="")
+AWS_SECRET_ACCESS_KEY = config("AWS_SECRET_ACCESS_KEY", default="")
 
 # ==============================================================================
 # DATABASES SETTINGS
