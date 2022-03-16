@@ -124,11 +124,30 @@ class CustomerAsset(BaseModel):
         if not self.asset_type in [
             CustomerAsset.AssetType.LOGO,
             CustomerAsset.AssetType.CASE_STUDY,
+            CustomerAsset.AssetType.CUSTOMER_VIDEO
         ]:
-            asset_data_instance = self.get_asset_instance()
-            for key, val in asset_data.items():
-                setattr(asset_data_instance, key, val)
+            self.update_common_data(asset_data)
+        else:
+            asset_type_field = self.get_asset_model(
+                self.asset_type
+            ).customer_asset.field.related_query_name()
+            update_method = getattr(self, f'update_{asset_type_field}_instance', None)
+            if update_method:
+                update_method(asset_data)
+
+    def update_common_data(self, asset_data):
+        asset_data_instance = self.get_asset_instance()
+        for key, val in asset_data.items():
+            setattr(asset_data_instance, key, val)
             asset_data_instance.save()
+
+    def update_video_instance(self, asset_data):
+        asset_data_instance = self.get_asset_instance()
+        if 'video_url' in asset_data:
+            asset_data_instance.delete_video_file()
+        elif 'video_file' in asset_data:
+            asset_data['video_url'] = None
+        self.update_common_data(asset_data)
 
     def __repr__(self):
         """repr() for customer asset object."""
@@ -267,6 +286,9 @@ class Video(models.Model):
         null=True,
         blank=True,
     )
+
+    def delete_video_file(self):
+        self.video_file.delete(save=True)
 
     class Meta:
         verbose_name = _("video")
