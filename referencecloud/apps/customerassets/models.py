@@ -121,17 +121,17 @@ class CustomerAsset(BaseModel):
 
     def update_asset_type_instance(self, asset_data):
         # Do not update for logo and case study , beacuse both have only files.
-        if not self.asset_type in [
+        if self.asset_type not in [
             CustomerAsset.AssetType.LOGO,
             CustomerAsset.AssetType.CASE_STUDY,
-            CustomerAsset.AssetType.CUSTOMER_VIDEO
+            CustomerAsset.AssetType.CUSTOMER_VIDEO,
         ]:
             self.update_common_data(asset_data)
         else:
             asset_type_field = self.get_asset_model(
                 self.asset_type
             ).customer_asset.field.related_query_name()
-            update_method = getattr(self, f'update_{asset_type_field}_instance', None)
+            update_method = getattr(self, f"update_{asset_type_field}_instance", None)
             if update_method:
                 update_method(asset_data)
 
@@ -143,10 +143,10 @@ class CustomerAsset(BaseModel):
 
     def update_video_instance(self, asset_data):
         asset_data_instance = self.get_asset_instance()
-        if 'video_url' in asset_data:
+        if "video_url" in asset_data:
             asset_data_instance.delete_video_file()
-        elif 'video_file' in asset_data:
-            asset_data['video_url'] = None
+        elif "video_file" in asset_data:
+            asset_data["video_url"] = None
         self.update_common_data(asset_data)
 
     def __repr__(self):
