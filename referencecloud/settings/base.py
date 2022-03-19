@@ -107,11 +107,9 @@ SOCIALACCOUNT_PROVIDERS = {
             "picture-url",
             "public-profile-url",
         ],
-        "VERIFIED_EMAIL": True
+        "VERIFIED_EMAIL": True,
     },
-    "twitter": {
-        "VERIFIED_EMAIL": True
-    }
+    "twitter": {"VERIFIED_EMAIL": True},
 }
 
 ACCOUNT_EMAIL_REQUIRED = True

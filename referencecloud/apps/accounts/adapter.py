@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.sites.shortcuts import get_current_site
 from django.http import HttpResponseBadRequest
 from django.utils.translation import gettext as _
 
@@ -9,9 +10,9 @@ from allauth.account.utils import perform_login
 from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 
-from referencecloud.apps.core.mail import send_email
 from referencecloud.apps.accounts.models import User
-from django.contrib.sites.shortcuts import get_current_site
+from referencecloud.apps.core.mail import send_email
+
 
 class CustomAccountAdapter(DefaultAccountAdapter):
     def get_email_confirmation_url(self, request, emailconfirmation):
@@ -65,9 +66,7 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
 
         # some social logins don't have an email address
         if not sociallogin.email_addresses:
-            raise ImmediateHttpResponse(
-                HttpResponseBadRequest("Email Does Not Exist")
-            )
+            raise ImmediateHttpResponse(HttpResponseBadRequest("Email Does Not Exist"))
 
         # find the first verified email that we get from this sociallogin
         verified_email = None
@@ -108,5 +107,6 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
             existing_email.user,
             app_settings.EmailVerificationMethod.NONE,
         )
+
     def get_connect_redirect_url(self, request, socialaccount):
         return ""

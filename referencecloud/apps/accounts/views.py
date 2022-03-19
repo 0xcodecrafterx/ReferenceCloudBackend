@@ -20,7 +20,6 @@ from rest_framework.status import HTTP_200_OK
 
 from referencecloud.apps.accounts.models import User
 
-
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
 # so this monkey patch first then import
@@ -31,6 +30,7 @@ from ..auth0_provider.views import Auth0OAuth2Adapter
 
 def complete_social_login(request, sociallogin):
     from allauth.account.models import EmailAddress
+
     assert not sociallogin.is_existing
     sociallogin.lookup()
     try:
@@ -66,9 +66,8 @@ from .serializers import CustomVerifyEmailSerializer, VerifyEmailUserDetailSeria
 
 
 class CustomSocialLoginView(SocialLoginView):
-
     def login(self):
-        self.user = self.serializer.validated_data['user']
+        self.user = self.serializer.validated_data["user"]
         if self.user.id is None:
             return
         else:
@@ -76,7 +75,8 @@ class CustomSocialLoginView(SocialLoginView):
 
     def get_response(self):
         from .serializers import UserDetailSerializer
-        self.user = self.serializer.validated_data['user']
+
+        self.user = self.serializer.validated_data["user"]
         if self.user.id is None:
             serializer_class = UserDetailSerializer
             serializer = serializer_class(
