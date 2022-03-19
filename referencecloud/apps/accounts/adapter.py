@@ -9,6 +9,7 @@ from allauth.account.models import EmailAddress
 from allauth.account.utils import perform_login
 from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from allauth.socialaccount.signals import social_account_added
 
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.core.mail import send_email
@@ -110,3 +111,17 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
 
     def get_connect_redirect_url(self, request, socialaccount):
         return ""
+
+
+def after_social_account_added(request, sociallogin, **kwargs):
+    """
+    After social account added signal to verify email explicitly
+    """
+    print("called")
+    email_address = sociallogin.account.user.emailaddress_set.all()[0]
+    email_address.verified = True
+    email_address.primary = True
+    email_address.save()
+
+
+social_account_added.connect(after_social_account_added)
