@@ -97,7 +97,7 @@ SOCIALACCOUNT_PROVIDERS = {
         "LOCALE_FUNC": "en_US",
         "VERIFIED_EMAIL": True,
     },
-    "linkedin": {
+    "linkedin_oauth2": {
         "SCOPE": ["r_basicprofile", "r_emailaddress"],
         "PROFILE_FIELDS": [
             "id",
@@ -107,7 +107,11 @@ SOCIALACCOUNT_PROVIDERS = {
             "picture-url",
             "public-profile-url",
         ],
+        "VERIFIED_EMAIL": True
     },
+    "twitter": {
+        "VERIFIED_EMAIL": True
+    }
 }
 
 ACCOUNT_EMAIL_REQUIRED = True

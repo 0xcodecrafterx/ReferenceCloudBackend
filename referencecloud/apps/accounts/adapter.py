@@ -65,7 +65,9 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
 
         # some social logins don't have an email address
         if not sociallogin.email_addresses:
-            return
+            raise ImmediateHttpResponse(
+                HttpResponseBadRequest("Email Does Not Exist")
+            )
 
         # find the first verified email that we get from this sociallogin
         verified_email = None
