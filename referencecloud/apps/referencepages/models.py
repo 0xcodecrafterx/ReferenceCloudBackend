@@ -6,6 +6,7 @@ from phonenumber_field.modelfields import PhoneNumberField
 
 from referencecloud.apps.core.models import BaseModel
 from referencecloud.apps.core.validators import ImageValidator
+from safedelete.models import SOFT_DELETE_CASCADE, SOFT_DELETE
 
 from .queryset import TemplateQuerySet
 from .utils import lead_image_path, banner_file_path
@@ -95,6 +96,7 @@ class ReferencePage(BaseModel):
         through="ReferencePageCustomerAsset",
         related_name="reference_pages",
     )
+    _safedelete_policy = SOFT_DELETE_CASCADE
 
     class Meta:
         verbose_name = _("referencepage")
@@ -119,6 +121,8 @@ class ReferencePageCustomerAsset(BaseModel):
         on_delete=models.CASCADE,
     )
     sort_order = models.PositiveIntegerField()
+
+    _safedelete_policy = SOFT_DELETE
 
     class Meta:
         verbose_name = _("referencepage_customer_asset")
@@ -147,6 +151,7 @@ class ReferencePageLead(models.Model):
         validators=[validate_image_file_extension],
     )
     phone_number = PhoneNumberField(blank=True)
+
 
     class Meta:
         verbose_name = _("referencepage_lead")

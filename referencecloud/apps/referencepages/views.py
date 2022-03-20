@@ -1,4 +1,4 @@
-from rest_framework.generics import ListCreateAPIView, RetrieveUpdateAPIView
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
@@ -21,7 +21,7 @@ class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
         return ReferencePageListSerializer
 
 
-class ReferencePageRetrieveUpdateAPIView(CompanyMixin, RetrieveUpdateAPIView):
+class ReferencePageRetrieveUpdateDestroyAPIView(CompanyMixin, RetrieveUpdateDestroyAPIView):
     lookup_url_kwarg = "id"
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
