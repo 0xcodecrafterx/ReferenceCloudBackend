@@ -1,8 +1,8 @@
 from django.urls import path
 
-from .views import ReferencePageListCreateView, ReferencePageRetrieveUpdateAPIView
+from .views import ReferencePageListCreateView, ReferencePageRetrieveUpdateDestroyAPIView
 
 urlpatterns = [
     path("", ReferencePageListCreateView.as_view()),
-    path("<uuid:id>/", ReferencePageRetrieveUpdateAPIView.as_view()),
+    path("<uuid:id>/", ReferencePageRetrieveUpdateDestroyAPIView.as_view()),
 ]

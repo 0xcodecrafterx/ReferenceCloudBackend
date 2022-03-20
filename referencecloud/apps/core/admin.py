@@ -1,7 +1,7 @@
 from django.contrib import admin
+from safedelete.admin import SafeDeleteAdmin
 
-
-class BaseAdmin(admin.ModelAdmin):
+class BaseAdmin(SafeDeleteAdmin):
     """
     Base admin class for all django admin class to inherit from.
 
