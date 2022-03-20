@@ -6,6 +6,7 @@ from rest_framework.generics import (
 )
 from rest_framework.response import Response
 
+
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
@@ -45,6 +46,7 @@ class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
 class ReferencePageRetrieveUpdateDestroyAPIView(
     CompanyMixin, RetrieveUpdateDestroyAPIView
 ):
+
     lookup_url_kwarg = "id"
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)

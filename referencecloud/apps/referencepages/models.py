@@ -200,4 +200,5 @@ class Lead(BaseModel):
     def full_name(self):
         return f"{self.first_name} {self.last_name}".strip().capitalize()
 
+
     __str__ = __repr__
