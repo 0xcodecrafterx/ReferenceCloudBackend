@@ -1,9 +1,11 @@
-from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from django_filters.rest_framework import DjangoFilterBackend
 
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .models import ReferencePage
+from .filters import ReferencePageFilter
 from .serializers import (
     ReferencePageCreateSerializer,
     ReferencePageDetailSerializer,
@@ -14,6 +16,8 @@ from .serializers import (
 
 class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
     queryset = ReferencePage.objects.all()
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = ReferencePageFilter
 
     def get_serializer_class(self):
         if self.request.method == "POST":

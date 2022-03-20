@@ -142,8 +142,8 @@ class ReferencePageLead(models.Model):
         help_text=_("ReferencePage this lead belongs to"),
         related_name="lead_info",
     )
-    first_name = models.CharField(max_length=255, blank=True, null=True)
-    last_name = models.CharField(max_length=255, blank=True, null=True)
+    first_name = models.CharField(max_length=255, default='')
+    last_name = models.CharField(max_length=255, default='')
     avatar = models.ImageField(
         upload_to=lead_image_path,
         blank=True,
@@ -163,6 +163,6 @@ class ReferencePageLead(models.Model):
 
     @property
     def full_name(self):
-        return f"{self.first_name if self.first_name else ''} {self.last_name if self.last_name else ''}"
+        return f"{self.first_name} {self.last_name}"
 
     __str__ = __repr__

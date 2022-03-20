@@ -83,7 +83,7 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
 
 
 class ReferencePageListSerializer(BaseModelSerializer):
-    lead_info = ReferencePageLeadSerializer()
+    prospect = serializers.SerializerMethodField()
 
     class Meta:
         model = ReferencePage
@@ -91,8 +91,12 @@ class ReferencePageListSerializer(BaseModelSerializer):
             "external_id",
             "title",
             "template_id",
-            "lead_info",
+            "prospect",
+            "created_at"
         )
+
+    def get_prospect(self, obj):
+        return obj.lead_info.full_name
 
 
 class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
