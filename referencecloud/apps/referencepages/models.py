@@ -46,6 +46,7 @@ class ReferencePage(BaseModel):
         related_name=_("reference_pages"),
         # do not delete ReferencePage when company is deleted, mark them is_active=False
     )
+
     banner_file = models.FileField(
         upload_to=banner_file_path,
         max_length=512,
@@ -183,6 +184,7 @@ class Lead(BaseModel):
         null=True,
         validators=[validate_image_file_extension],
     )
+
     email = models.EmailField(_("email address"))
     phone_number = PhoneNumberField(blank=True)
 
