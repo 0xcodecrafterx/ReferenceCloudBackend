@@ -12,6 +12,7 @@ from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .filters import ReferencePageFilter
 from .models import ReferencePage
+from .filters import ReferencePageFilter
 from .serializers import (
     ReferencePageCreateSerializer,
     ReferencePageDetailSerializer,
@@ -36,6 +37,7 @@ class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
                 "template",
             )
         )
+
 
     def get_serializer_class(self):
         if self.request.method == "POST":

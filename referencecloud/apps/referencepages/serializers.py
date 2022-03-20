@@ -106,6 +106,9 @@ class ReferencePageListSerializer(BaseModelSerializer):
             "created_at",
         )
 
+    def get_prospect(self, obj):
+        return obj.lead_info.full_name
+
 
 class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
     customer_asset = CustomerAssetDetailSerializer()
