@@ -1,4 +1,4 @@
-from rest_framework.generics import ListCreateAPIView, RetrieveAPIView
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateAPIView
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
@@ -8,6 +8,7 @@ from .serializers import (
     ReferencePageCreateSerializer,
     ReferencePageDetailSerializer,
     ReferencePageListSerializer,
+    ReferencePageUpdateSerializer
 )
 
 
@@ -20,9 +21,15 @@ class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
         return ReferencePageListSerializer
 
 
-class ReferencePageRetrieveAPIView(CompanyMixin, RetrieveAPIView):
+class ReferencePageRetrieveUpdateAPIView(CompanyMixin, RetrieveUpdateAPIView):
     lookup_url_kwarg = "id"
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
     serializer_class = ReferencePageDetailSerializer
     queryset = ReferencePage.objects.select_related("lead_info")
+    http_method_names = ["get", "patch", "options", "delete"]
+
+    def get_serializer_class(self):
+        if self.request.method == "PATCH":
+            return ReferencePageUpdateSerializer
+        return ReferencePageDetailSerializer

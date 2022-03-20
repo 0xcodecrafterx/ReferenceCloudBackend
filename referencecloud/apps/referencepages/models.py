@@ -50,12 +50,12 @@ class ReferencePage(BaseModel):
         upload_to=banner_file_path,
         max_length=512,
         help_text=_("Banner file"),
+        blank=True,
+        null=True
     )
 
     template_id = models.ForeignKey(
         "referencepages.Template",
-        null=True,
-        blank=True,
         on_delete=models.CASCADE,
         related_name="template",
         help_text=_("Template Used for this ReferencePage"),
@@ -107,7 +107,7 @@ class ReferencePage(BaseModel):
     __str__ = __repr__
 
 
-class ReferencePageCustomerAsset(models.Model):
+class ReferencePageCustomerAsset(BaseModel):
     referencepage = models.ForeignKey(
         "referencepages.ReferencePage",
         related_name="reference_customer_assets",
@@ -126,7 +126,7 @@ class ReferencePageCustomerAsset(models.Model):
 
     def __repr__(self):
         """repr() for customer object."""
-        return f"<ReferencePage: {self.referencepage} - {self.customer_asset} - {self.sort_order}>"
+        return f"<ReferencePageCustomerAsset: {self.referencepage} - {self.customer_asset} - {self.sort_order}>"
 
     __str__ = __repr__
 
@@ -147,3 +147,17 @@ class ReferencePageLead(models.Model):
         validators=[validate_image_file_extension],
     )
     phone_number = PhoneNumberField(blank=True)
+
+    class Meta:
+        verbose_name = _("referencepage_lead")
+        verbose_name_plural = _("referencepage_leads")
+
+    def __repr__(self):
+        """repr() for customer object."""
+        return f"<ReferencePageCustomerAsset: {self.referencepage} - {self.full_name}>"
+
+    @property
+    def full_name(self):
+        return f"{self.first_name if self.first_name else ''} {self.last_name if self.last_name else ''}"
+
+    __str__ = __repr__
