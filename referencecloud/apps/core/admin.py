@@ -1,5 +1,7 @@
 from django.contrib import admin
+
 from safedelete.admin import SafeDeleteAdmin
+
 
 class BaseAdmin(SafeDeleteAdmin):
     """

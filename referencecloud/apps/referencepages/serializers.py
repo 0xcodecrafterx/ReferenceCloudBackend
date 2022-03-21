@@ -42,10 +42,14 @@ class ReferencePageLeadSerializer(serializers.ModelSerializer):
 
 class ReferencePageCreateSerializer(BaseModelSerializer):
     company = serializers.HiddenField(default=CurrentCompanyDefault())
-    assets = ReferencePageCustomerAssetCreateSerializer(many=True, write_only=True, required=False)
+    assets = ReferencePageCustomerAssetCreateSerializer(
+        many=True, write_only=True, required=False
+    )
     lead_info = ReferencePageLeadSerializer(write_only=True, required=False)
     template_id = serializers.SlugRelatedField(
-        slug_field="external_id", queryset=Template.objects.active(), required=True,
+        slug_field="external_id",
+        queryset=Template.objects.active(),
+        required=True,
     )
 
     class Meta:
@@ -87,13 +91,7 @@ class ReferencePageListSerializer(BaseModelSerializer):
 
     class Meta:
         model = ReferencePage
-        fields = (
-            "external_id",
-            "title",
-            "template_id",
-            "prospect",
-            "created_at"
-        )
+        fields = ("external_id", "title", "template_id", "prospect", "created_at")
 
     def get_prospect(self, obj):
         return obj.lead_info.full_name
@@ -127,16 +125,13 @@ class ReferencePageDetailSerializer(BaseModelSerializer):
 
 
 class ReferencePageUpdateSerializer(BaseModelSerializer):
-    assets = ReferencePageCustomerAssetCreateSerializer(many=True, write_only=True, required=False)
+    assets = ReferencePageCustomerAssetCreateSerializer(
+        many=True, write_only=True, required=False
+    )
 
     class Meta:
         model = ReferencePage
-        fields = (
-            "title",
-            "banner_file",
-            "lead_info",
-            "assets"
-        )
+        fields = ("title", "banner_file", "lead_info", "assets")
 
     def update(self, instance, validated_data):
         assets = validated_data.pop("assets", [])
@@ -147,17 +142,24 @@ class ReferencePageUpdateSerializer(BaseModelSerializer):
         )
 
         if lead_info:
-            ReferencePageLead.objects.filter(referencepage=referencepage_instance).update(lead_info)
+            ReferencePageLead.objects.filter(
+                referencepage=referencepage_instance
+            ).update(lead_info)
         if assets:
-            # Marking All assets as inactive, then doing get or create, assuming user will always 
+            # Marking All assets as inactive, then doing get or create, assuming user will always
             # send all the assets at one go.
-            ReferencePageCustomerAsset.objects.filter(referencepage=referencepage_instance).delete()
+            ReferencePageCustomerAsset.objects.filter(
+                referencepage=referencepage_instance
+            ).delete()
             for asset in assets:
                 customer_asset = asset.get("customer_asset")
                 if not customer_asset:
                     continue
                 sort_order = asset.get("sort_order")
-                attach_instance, created = ReferencePageCustomerAsset.objects.get_or_create(
+                (
+                    attach_instance,
+                    created,
+                ) = ReferencePageCustomerAsset.objects.get_or_create(
                     referencepage=referencepage_instance,
                     customer_asset=customer_asset,
                     sort_order=sort_order,
