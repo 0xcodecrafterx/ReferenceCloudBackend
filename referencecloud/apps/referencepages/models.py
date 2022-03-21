@@ -3,13 +3,13 @@ from django.db import models
 from django.utils.translation import gettext as _
 
 from phonenumber_field.modelfields import PhoneNumberField
+from safedelete.models import SOFT_DELETE, SOFT_DELETE_CASCADE
 
 from referencecloud.apps.core.models import BaseModel
 from referencecloud.apps.core.validators import ImageValidator
-from safedelete.models import SOFT_DELETE_CASCADE, SOFT_DELETE
 
 from .queryset import TemplateQuerySet
-from .utils import lead_image_path, banner_file_path
+from .utils import banner_file_path, lead_image_path
 
 # Create your models here.
 
@@ -52,7 +52,7 @@ class ReferencePage(BaseModel):
         max_length=512,
         help_text=_("Banner file"),
         blank=True,
-        null=True
+        null=True,
     )
 
     template_id = models.ForeignKey(
@@ -142,8 +142,8 @@ class ReferencePageLead(models.Model):
         help_text=_("ReferencePage this lead belongs to"),
         related_name="lead_info",
     )
-    first_name = models.CharField(max_length=255, default='')
-    last_name = models.CharField(max_length=255, default='')
+    first_name = models.CharField(max_length=255, default="")
+    last_name = models.CharField(max_length=255, default="")
     avatar = models.ImageField(
         upload_to=lead_image_path,
         blank=True,
@@ -151,7 +151,6 @@ class ReferencePageLead(models.Model):
         validators=[validate_image_file_extension],
     )
     phone_number = PhoneNumberField(blank=True)
-
 
     class Meta:
         verbose_name = _("referencepage_lead")

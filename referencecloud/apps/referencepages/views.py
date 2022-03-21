@@ -1,16 +1,16 @@
 from django_filters.rest_framework import DjangoFilterBackend
-
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
-from .models import ReferencePage
 from .filters import ReferencePageFilter
+from .models import ReferencePage
 from .serializers import (
     ReferencePageCreateSerializer,
     ReferencePageDetailSerializer,
     ReferencePageListSerializer,
-    ReferencePageUpdateSerializer
+    ReferencePageUpdateSerializer,
 )
 
 
@@ -25,7 +25,9 @@ class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
         return ReferencePageListSerializer
 
 
-class ReferencePageRetrieveUpdateDestroyAPIView(CompanyMixin, RetrieveUpdateDestroyAPIView):
+class ReferencePageRetrieveUpdateDestroyAPIView(
+    CompanyMixin, RetrieveUpdateDestroyAPIView
+):
     lookup_url_kwarg = "id"
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
