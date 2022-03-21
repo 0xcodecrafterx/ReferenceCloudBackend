@@ -137,6 +137,8 @@ class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
     queryset = CustomerAsset.objects.active().exclude_tags()
     serializer_class = CustomerAssetHistorySerializer
     permission_classes = (IsAuthenticated,)
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ["asset_type"]
 
 
 class CustomerAssetRetrieveUpdateDestroyAPIView(
