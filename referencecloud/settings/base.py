@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "referencecloud.apps.company",
     "referencecloud.apps.customers",
     "referencecloud.apps.customerassets",
+    "referencecloud.apps.referencepages",
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -206,6 +207,8 @@ MEDIA_ROOT = BASE_DIR.parent.parent / "media"
 
 # image paths
 USER_PROFILE_BASE_PATH = "user_profile"
+LEAD_IMAGE_BASE_PATH = "lead_images"
+
 COMPANY_ASSETS_BASE_PATH = "company"
 LOGO_ASSETS_BASE_PATH = "logos"
 CASE_STUDY_ASSETS_BASE_PATH = "case_study"
