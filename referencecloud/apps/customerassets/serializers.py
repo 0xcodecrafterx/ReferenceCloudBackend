@@ -246,6 +246,7 @@ class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
         fields = (
             "id",
             "customer",
+            "title",
             "company_industry",
             "company_size",
             "asset_type",
