@@ -192,7 +192,6 @@ class Lead(BaseModel):
     email = models.EmailField(_("email address"))
     phone_number = PhoneNumberField(blank=True)
 
-
     class Meta:
         verbose_name = _("lead")
         verbose_name_plural = _("leads")

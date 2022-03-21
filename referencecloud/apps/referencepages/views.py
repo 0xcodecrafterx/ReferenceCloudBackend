@@ -12,7 +12,6 @@ from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .filters import ReferencePageFilter
 from .models import ReferencePage
-from .filters import ReferencePageFilter
 from .serializers import (
     ReferencePageCreateSerializer,
     ReferencePageDetailSerializer,
