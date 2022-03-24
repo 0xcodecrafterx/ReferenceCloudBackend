@@ -5,12 +5,7 @@ from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
 
-from .models import (
-    ReferencePage,
-    ReferencePageCustomerAsset,
-    ReferencePageLead,
-    Template,
-)
+from .models import Lead, ReferencePage, ReferencePageCustomerAsset, Template
 
 
 class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
@@ -34,9 +29,9 @@ class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
             ].request.user.company.company_assets.active()
 
 
-class ReferencePageLeadSerializer(serializers.ModelSerializer):
+class LeadSerializer(serializers.ModelSerializer):
     class Meta:
-        model = ReferencePageLead
+        model = Lead
         fields = ("first_name", "last_name", "avatar", "phone_number")
 
 
@@ -45,7 +40,7 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
     assets = ReferencePageCustomerAssetCreateSerializer(
         many=True, write_only=True, required=False
     )
-    lead_info = ReferencePageLeadSerializer(write_only=True, required=False)
+    lead = LeadSerializer(write_only=True, required=False)
     template_id = serializers.SlugRelatedField(
         slug_field="external_id",
         queryset=Template.objects.active(),
@@ -55,30 +50,30 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
     class Meta:
         model = ReferencePage
         fields = (
-            "title",
+            "banner_title",
             "company",
             "banner_file",
             "template_id",
             "custom_data",
             "assets",
-            "lead_info",
+            "lead",
         )
 
     def create(self, validated_data):
         assets = validated_data.pop("assets", [])
-        lead_info = validated_data.pop("lead_info", {})
+        lead = validated_data.pop("lead", {})
         referencepage_instance = super(ReferencePageCreateSerializer, self).create(
             validated_data
         )
-        lead_info.update({"referencepage": referencepage_instance})
-        ReferencePageLead.objects.create(**lead_info)
+        lead.update({"reference_page": referencepage_instance})
+        Lead.objects.create(**lead)
         for asset in assets:
             customer_asset = asset.get("customer_asset")
             if not customer_asset:
                 continue
             sort_order = asset.get("sort_order")
             ReferencePageCustomerAsset.objects.create(
-                referencepage=referencepage_instance,
+                reference_page=referencepage_instance,
                 customer_asset=customer_asset,
                 sort_order=sort_order,
             )
@@ -91,10 +86,16 @@ class ReferencePageListSerializer(BaseModelSerializer):
 
     class Meta:
         model = ReferencePage
-        fields = ("external_id", "title", "template_id", "prospect", "created_at")
+        fields = (
+            "external_id",
+            "banner_title",
+            "template_id",
+            "prospect",
+            "created_at",
+        )
 
     def get_prospect(self, obj):
-        return obj.lead_info.full_name
+        return obj.lead.full_name
 
 
 class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
@@ -106,21 +107,21 @@ class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
 
 
 class ReferencePageDetailSerializer(BaseModelSerializer):
-    lead_info = ReferencePageLeadSerializer()
+    lead = LeadSerializer()
     assets = ReferencePageCustomerAssetListSerializer(
-        many=True, source="reference_customer_assets"
+        many=True, source="referencepagecustomerasset_set"
     )
 
     class Meta:
         model = ReferencePage
         fields = (
             "external_id",
-            "title",
+            "banner_title",
             "banner_file",
             "template_id",
             "custom_data",
             "assets",
-            "lead_info",
+            "lead",
         )
 
 
@@ -131,25 +132,23 @@ class ReferencePageUpdateSerializer(BaseModelSerializer):
 
     class Meta:
         model = ReferencePage
-        fields = ("title", "banner_file", "lead_info", "assets")
+        fields = ("banner_title", "banner_file", "lead", "assets")
 
     def update(self, instance, validated_data):
         assets = validated_data.pop("assets", [])
-        lead_info = validated_data.pop("lead_info", {})
+        lead = validated_data.pop("lead", {})
 
         referencepage_instance = super(ReferencePageUpdateSerializer, self).update(
             instance, validated_data
         )
 
-        if lead_info:
-            ReferencePageLead.objects.filter(
-                referencepage=referencepage_instance
-            ).update(lead_info)
+        if lead:
+            Lead.objects.filter(reference_page=referencepage_instance).update(lead)
         if assets:
             # Marking All assets as inactive, then doing get or create, assuming user will always
             # send all the assets at one go.
             ReferencePageCustomerAsset.objects.filter(
-                referencepage=referencepage_instance
+                reference_page=referencepage_instance
             ).delete()
             for asset in assets:
                 customer_asset = asset.get("customer_asset")
@@ -160,7 +159,7 @@ class ReferencePageUpdateSerializer(BaseModelSerializer):
                     attach_instance,
                     created,
                 ) = ReferencePageCustomerAsset.objects.get_or_create(
-                    referencepage=referencepage_instance,
+                    reference_page=referencepage_instance,
                     customer_asset=customer_asset,
                     sort_order=sort_order,
                 )
