@@ -15,9 +15,9 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('company', '0002_add_django_safe_delete'),
-        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
         ('customerassets', '0007_testimonial_display_logo_testimonial_reviewer_and_more'),
+        migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+        ('company', '0002_add_django_safe_delete'),
     ]
 
     operations = [
@@ -37,6 +37,7 @@ class Migration(migrations.Migration):
                 ('custom_data', models.JSONField(blank=True, default=dict, null=True)),
                 ('company', models.ForeignKey(help_text='Company to which this ReferencePage belongs', on_delete=django.db.models.deletion.CASCADE, related_name='reference_pages', to='company.company')),
                 ('created_by', models.ForeignKey(help_text='User who created this Reference Page', on_delete=django.db.models.deletion.CASCADE, related_name='reference_pages_created', to=settings.AUTH_USER_MODEL)),
+
             ],
             options={
                 'verbose_name': 'reference page',
@@ -57,21 +58,6 @@ class Migration(migrations.Migration):
             options={
                 'verbose_name': 'template',
                 'verbose_name_plural': 'templates',
-            },
-        ),
-        migrations.CreateModel(
-            name='ReferencePageLead',
-            fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('first_name', models.CharField(default='', max_length=255)),
-                ('last_name', models.CharField(default='', max_length=255)),
-                ('avatar', models.ImageField(blank=True, null=True, upload_to=referencecloud.apps.referencepages.utils.lead_image_path, validators=[django.core.validators.validate_image_file_extension])),
-                ('phone_number', phonenumber_field.modelfields.PhoneNumberField(blank=True, max_length=128, region=None)),
-                ('referencepage', models.OneToOneField(help_text='ReferencePage this lead belongs to', on_delete=django.db.models.deletion.CASCADE, related_name='lead_info', to='referencepages.referencepage')),
-            ],
-            options={
-                'verbose_name': 'referencepage_lead',
-                'verbose_name_plural': 'referencepage_leads',
             },
         ),
         migrations.CreateModel(

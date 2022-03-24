@@ -139,7 +139,6 @@ class ReferencePageCustomerAsset(BaseModel):
 
     _safedelete_policy = HARD_DELETE
 
-    _safedelete_policy = SOFT_DELETE
 
     class Meta:
         verbose_name = _("reference page customer asset")
@@ -148,6 +147,7 @@ class ReferencePageCustomerAsset(BaseModel):
     def __repr__(self):
         """repr() for customer object."""
         return f"<ReferencePageCustomerAsset: - {self.external_id} - {self.sort_order}>"
+
 
     __str__ = __repr__
 

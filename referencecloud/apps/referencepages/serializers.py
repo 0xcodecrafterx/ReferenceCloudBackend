@@ -107,7 +107,7 @@ class ReferencePageListSerializer(BaseModelSerializer):
         )
 
     def get_prospect(self, obj):
-        return obj.lead_info.full_name
+        return obj.lead.full_name
 
 
 class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
