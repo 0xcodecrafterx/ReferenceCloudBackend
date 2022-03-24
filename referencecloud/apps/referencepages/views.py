@@ -32,7 +32,7 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
     serializer_class = ReferencePageDetailSerializer
-    queryset = ReferencePage.objects.select_related("lead_info")
+    queryset = ReferencePage.objects.select_related("lead")
     http_method_names = ["get", "patch", "options", "delete"]
 
     def get_serializer_class(self):

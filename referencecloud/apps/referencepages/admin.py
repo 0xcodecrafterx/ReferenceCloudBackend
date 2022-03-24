@@ -9,7 +9,7 @@ from .models import ReferencePage, Template
 class TemplateAdmin(BaseAdmin):
     """Customer Admin."""
 
-    list_display = ("id", "external_id")
+    list_display = ("external_id", "template_name")
 
 
 @admin.register(ReferencePage)
@@ -17,8 +17,7 @@ class ReferencePageAdmin(BaseAdmin):
     """Customer Admin."""
 
     list_display = (
-        "title",
+        "banner_title",
         "external_id",
-        "id",
         "is_active",
     )

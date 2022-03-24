@@ -11,10 +11,10 @@ from referencecloud.apps.core.validators import ImageValidator
 from .queryset import TemplateQuerySet
 from .utils import banner_file_path, lead_image_path
 
-# Create your models here.
-
 
 class Template(BaseModel):
+    template_name = models.CharField(max_length=255)
+
     class Meta:
         verbose_name = _("template")
         verbose_name_plural = _("templates")
@@ -23,28 +23,29 @@ class Template(BaseModel):
 
     def __repr__(self):
         """repr() for customer object."""
-        return f"<Template: {self.external_id}>"
+        return f"<Template: {self.external_id} - {self.template_name}>"
 
     __str__ = __repr__
 
 
 class ReferencePage(BaseModel):
-    class Status(models.IntegerChoices):
-        DRAFT = 1, _("Case Study")
-        PUBLISHED = 2, _("Logo")
+    class Status(models.TextChoices):
+        DRAFT = "draft", _("Draft")
+        PUBLISHED = "published", _("Published")
 
-    title = models.CharField(
-        max_length=255, help_text=_("Title for the Asset"), null=True, blank=True
+    banner_title = models.CharField(
+        max_length=255,
+        help_text=_("Banner Title for the ReferencePage"),
+        null=True,
+        blank=True,
     )
 
     company = models.ForeignKey(
         "company.Company",
-        null=True,
-        blank=True,
         help_text=_("Company to which this ReferencePage belongs"),
         on_delete=models.CASCADE,
         related_name=_("reference_pages"),
-        # do not delete assets when company is deleted, mark them is_active=False
+        # do not delete ReferencePage when company is deleted, mark them is_active=False
     )
 
     banner_file = models.FileField(
@@ -67,80 +68,79 @@ class ReferencePage(BaseModel):
         null=True,
         blank=True,
         on_delete=models.CASCADE,
-        related_name="refrencepage_created",
-        help_text=_("User who created this customer."),
+        related_name="reference_pages_created",
+        help_text=_("User who created this Reference Page"),
     )
     updated_by = models.ForeignKey(
         "accounts.User",
         null=True,
         blank=True,
         on_delete=models.CASCADE,
-        related_name="refrencepage_updated",
-        help_text=_("User who updated this customer."),
+        related_name="reference_pages_updated",
+        help_text=_("User who updated this Reference Page."),
     )
     referred_by = models.ForeignKey(
         "accounts.User",
         null=True,
         blank=True,
         on_delete=models.CASCADE,
-        related_name="refrencepage_referred",
-        help_text=_("User who referred this customer."),
+        related_name="reference_pages_referred",
+        help_text=_("User who referred this Reference Page."),
     )
 
-    status = models.PositiveIntegerField(choices=Status.choices, default=Status.DRAFT)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.DRAFT
+    )
 
     custom_data = models.JSONField(default=dict, null=True, blank=True)
 
     customer_assets = models.ManyToManyField(
         "customerassets.CustomerAsset",
         through="ReferencePageCustomerAsset",
-        related_name="reference_pages",
     )
     _safedelete_policy = SOFT_DELETE_CASCADE
 
     class Meta:
-        verbose_name = _("referencepage")
-        verbose_name_plural = _("referencepages")
+        verbose_name = _("reference page")
+        verbose_name_plural = _("reference pages")
 
     def __repr__(self):
         """repr() for customer object."""
-        return f"<ReferencePage: {self.external_id} - {self.id} - {self.title}>"
+        return f"<ReferencePage: {self.external_id} - {self.title}>"
 
     __str__ = __repr__
 
 
 class ReferencePageCustomerAsset(BaseModel):
-    referencepage = models.ForeignKey(
+    reference_page = models.ForeignKey(
         "referencepages.ReferencePage",
-        related_name="reference_customer_assets",
         on_delete=models.CASCADE,
     )
     customer_asset = models.ForeignKey(
         "customerassets.CustomerAsset",
-        related_name="customer_asset_references",
         on_delete=models.CASCADE,
     )
-    sort_order = models.PositiveIntegerField()
+    sort_order = models.PositiveSmallIntegerField()
 
     _safedelete_policy = SOFT_DELETE
 
     class Meta:
-        verbose_name = _("referencepage_customer_asset")
-        verbose_name_plural = _("referencepage_customer_assets")
+        verbose_name = _("reference page customer asset")
+        verbose_name_plural = _("reference page customer assets")
 
     def __repr__(self):
         """repr() for customer object."""
-        return f"<ReferencePageCustomerAsset: {self.referencepage} - {self.customer_asset} - {self.sort_order}>"
+        return f"<ReferencePageCustomerAsset: - {self.sort_order}>"
 
     __str__ = __repr__
 
 
-class ReferencePageLead(models.Model):
-    referencepage = models.OneToOneField(
+class Lead(models.Model):
+    reference_page = models.OneToOneField(
         "referencepages.ReferencePage",
         on_delete=models.CASCADE,
         help_text=_("ReferencePage this lead belongs to"),
-        related_name="lead_info",
+        related_name="lead",
     )
     first_name = models.CharField(max_length=255, default="")
     last_name = models.CharField(max_length=255, default="")
@@ -153,8 +153,8 @@ class ReferencePageLead(models.Model):
     phone_number = PhoneNumberField(blank=True)
 
     class Meta:
-        verbose_name = _("referencepage_lead")
-        verbose_name_plural = _("referencepage_leads")
+        verbose_name = _("lead")
+        verbose_name_plural = _("leads")
 
     def __repr__(self):
         """repr() for customer object."""
