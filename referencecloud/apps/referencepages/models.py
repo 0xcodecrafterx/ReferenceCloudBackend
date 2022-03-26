@@ -150,6 +150,7 @@ class Lead(models.Model):
         null=True,
         validators=[validate_image_file_extension],
     )
+    email = models.EmailField(_("email address"))
     phone_number = PhoneNumberField(blank=True)
 
     class Meta:

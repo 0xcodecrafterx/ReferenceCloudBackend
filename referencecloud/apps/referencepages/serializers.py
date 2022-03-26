@@ -32,7 +32,7 @@ class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
 class LeadSerializer(serializers.ModelSerializer):
     class Meta:
         model = Lead
-        fields = ("first_name", "last_name", "avatar", "phone_number")
+        fields = ("first_name", "last_name", "avatar", "phone_number", "email")
 
 
 class ReferencePageCreateSerializer(BaseModelSerializer):
