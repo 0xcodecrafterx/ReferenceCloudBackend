@@ -117,7 +117,6 @@ def after_social_account_added(request, sociallogin, **kwargs):
     """
     After social account added signal to verify email explicitly
     """
-    print("called")
     email_address = sociallogin.account.user.emailaddress_set.all()[0]
     email_address.verified = True
     email_address.primary = True

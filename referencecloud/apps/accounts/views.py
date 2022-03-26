@@ -174,5 +174,5 @@ class ConfirmUserView(VerifyEmailView):
         return Response({"detail": _("ok")}, status=HTTP_200_OK)
 
 
-class GooglOauthTestView(TemplateView):
+class GoogleOauthTestView(TemplateView):
     template_name = "accounts/tests/google_oauth_test_template.html"

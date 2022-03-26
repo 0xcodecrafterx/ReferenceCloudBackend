@@ -4,7 +4,7 @@ from allauth.socialaccount.providers.auth0.provider import Auth0Provider
 
 
 class Auth0CustomEmailVerificationProvider(Auth0Provider):
-    id = "auth_custom_email_verify"
+    id = "auth0_custom_email_verify"
     name = "Auth0_Custom_Email_Verify"
 
     def extract_email_addresses(self, data):

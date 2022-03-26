@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import include, path
 
 from .views import (
@@ -5,7 +6,7 @@ from .views import (
     ConfirmUserView,
     FacebookLoginView,
     GoogleLoginView,
-    GooglOauthTestView,
+    GoogleOauthTestView,
     LinkedinLoginView,
     TwitterLoginView,
     VerifyUserView,
@@ -22,6 +23,15 @@ urlpatterns = [
     path("google/", GoogleLoginView.as_view(), name="google_login"),
     path("linkedin/", LinkedinLoginView.as_view(), name="linkedin_login"),
     path("twitter/", TwitterLoginView.as_view(), name="twitter_login"),
-    path("google/oauth/test", GooglOauthTestView.as_view(), name="google_oauth_test")
+    path("google/oauth/test", GoogleOauthTestView.as_view(), name="google_oauth_test")
     # social login views
 ]
+
+if settings.DEBUG:
+    urlpatterns += [
+        path(
+            "google/oauth/test/",
+            GoogleOauthTestView.as_view(),
+            name="google_oauth_test",
+        ),
+    ]

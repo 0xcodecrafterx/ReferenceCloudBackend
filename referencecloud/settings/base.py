@@ -65,7 +65,7 @@ SITE_ID = config("SITE_ID", default=1, cast=int)
 # for facebook email is verified
 # https://stackoverflow.com/questions/11808030/is-a-users-email-address-confirmed-in-facebook-graph-api
 SOCIALACCOUNT_PROVIDERS = {
-    "auth_custom_email_verify": {
+    "auth0_custom_email_verify": {
         "AUTH0_URL": config("AUTH0_URL", default="http://localhost:8000/changeme"),
         # we only ask for the below information from Auth0
         "SCOPE": ["openid", "email", "name"],

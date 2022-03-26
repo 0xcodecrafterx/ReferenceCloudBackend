@@ -68,8 +68,8 @@ def default_twitter_oauth_social_account(apps, schema_editor):
     social_app = SocialApp.objects.create(
         name="Twitter Backend Application",
         provider="twitter",
-        client_id=config("TWITTER_OAUTH_CLIENT_ID", default="change this"),
-        secret=config("TWITTER_OAUTH_SECRET_KEY", default="change this"),
+        client_id=config("TWITTER_CLIENT_ID", default="change this"),
+        secret=config("TWITTER_CLIENT_SECRET", default="change this"),
     )
     # the first is reference cloud production, update from django admin as needed
     social_app.sites.add(Site.objects.first())
@@ -87,8 +87,8 @@ def default_linkedin_oauth_social_account(apps, schema_editor):
     social_app = SocialApp.objects.create(
         name="Linkedin Backend Application",
         provider="linkedin",
-        client_id=config("LINKEDIN_OAUTH_CLIENT_ID", default="change this"),
-        secret=config("LINKEDIN_OAUTH_SECRET_KEY", default="change this"),
+        client_id=config("LINKEDIN_CLIENT_ID", default="change this"),
+        secret=config("LINKEDIN_CLIENT_SECRET", default="change this"),
     )
     # the first is reference cloud production, update from django admin as needed
     social_app.sites.add(Site.objects.first())
@@ -106,8 +106,8 @@ def default_facebook_oauth_social_account(apps, schema_editor):
     social_app = SocialApp.objects.create(
         name="Facebook Backend Application",
         provider="facebook",
-        client_id=config("FACEBOOK_OAUTH_CLIENT_ID", default="change this"),
-        secret=config("FACEBOOK_OAUTH_SECRET_KEY", default="change this"),
+        client_id=config("FACEBOOK_APP_ID", default="change this"),
+        secret=config("FACEBOOK_APP_SECRET", default="change this"),
     )
     # the first is reference cloud production, update from django admin as needed
     social_app.sites.add(Site.objects.first())
