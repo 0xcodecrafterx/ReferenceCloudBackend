@@ -33,12 +33,15 @@ class ReferencePage(BaseModel):
         DRAFT = "draft", _("Draft")
         PUBLISHED = "published", _("Published")
 
+    name = models.CharField(max_length=255)
+
     banner_title = models.CharField(
         max_length=255,
         help_text=_("Banner Title for the ReferencePage"),
         null=True,
         blank=True,
     )
+
 
     company = models.ForeignKey(
         "company.Company",
