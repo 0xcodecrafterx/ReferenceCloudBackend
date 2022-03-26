@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.sites.shortcuts import get_current_site
 from django.http import HttpResponseBadRequest
+from django.utils.translation import gettext as _
 
 from allauth.account import app_settings
 from allauth.account.adapter import DefaultAccountAdapter
@@ -8,7 +9,9 @@ from allauth.account.models import EmailAddress
 from allauth.account.utils import perform_login
 from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from allauth.socialaccount.signals import social_account_added
 
+from referencecloud.apps.accounts.models import User
 from referencecloud.apps.core.mail import send_email
 
 
@@ -64,7 +67,7 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
 
         # some social logins don't have an email address
         if not sociallogin.email_addresses:
-            return
+            raise ImmediateHttpResponse(HttpResponseBadRequest("Email Does Not Exist"))
 
         # find the first verified email that we get from this sociallogin
         verified_email = None
@@ -75,20 +78,25 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
 
         # no verified emails found, nothing more to do
         if not verified_email:
-            raise ImmediateHttpResponse(
-                HttpResponseBadRequest("Social email not verified")
-            )
+            raise ImmediateHttpResponse(HttpResponseBadRequest("Email not verified"))
 
-        # checking if email address exist in our system and it is associated with a company.
+        # checking if email address exist in our system
         try:
             existing_email = EmailAddress.objects.get(email__iexact=email.email)
-        except EmailAddress.DoesNotExist:
-            raise ImmediateHttpResponse(HttpResponseBadRequest("User Does Not Exists"))
+        except EmailAddress.DoesNotExist as e:
+            # without doing this givug error
+            # allauth.socialaccount.models.SocialAccount.user.RelatedObjectDoesNotExist: SocialAccount has no user.
+            sociallogin.account.user = User()
+            user = sociallogin.user
+            # to skip step account is_existing
+            sociallogin.account.pk = 99999
+            sociallogin.account.user = user
+            raise e
 
         # if the user is not connected to a company, don't let them login
         if not existing_email.user.company:
             raise ImmediateHttpResponse(
-                HttpResponseBadRequest("User not associated with a company")
+                HttpResponseBadRequest("User not allowed to login")
             )
 
         sociallogin.state["process"] = "connect"
@@ -103,3 +111,16 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
 
     def get_connect_redirect_url(self, request, socialaccount):
         return ""
+
+
+def after_social_account_added(request, sociallogin, **kwargs):
+    """
+    After social account added signal to verify email explicitly
+    """
+    email_address = sociallogin.account.user.emailaddress_set.all()[0]
+    email_address.verified = True
+    email_address.primary = True
+    email_address.save()
+
+
+social_account_added.connect(after_social_account_added)
