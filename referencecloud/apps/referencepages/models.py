@@ -8,12 +8,12 @@ from safedelete.models import SOFT_DELETE, SOFT_DELETE_CASCADE
 from referencecloud.apps.core.models import BaseModel
 from referencecloud.apps.core.validators import ImageValidator
 
-from .queryset import TemplateQuerySet
+from .queryset import TemplateQuerySet, ReferencePageQuerySet
 from .utils import banner_file_path, lead_image_path
 
 
 class Template(BaseModel):
-    template_name = models.CharField(max_length=255)
+    name = models.CharField(max_length=255)
 
     class Meta:
         verbose_name = _("template")
@@ -23,7 +23,7 @@ class Template(BaseModel):
 
     def __repr__(self):
         """repr() for customer object."""
-        return f"<Template: {self.external_id} - {self.template_name}>"
+        return f"<Template: {self.external_id} - {self.name}>"
 
     __str__ = __repr__
 
@@ -59,7 +59,7 @@ class ReferencePage(BaseModel):
         null=True,
     )
 
-    template_id = models.ForeignKey(
+    template = models.ForeignKey(
         "referencepages.Template",
         on_delete=models.CASCADE,
         related_name="template",
@@ -101,6 +101,7 @@ class ReferencePage(BaseModel):
         "customerassets.CustomerAsset",
         through="ReferencePageCustomerAsset",
     )
+    objects = ReferencePageQuerySet.as_manager()
     _safedelete_policy = SOFT_DELETE_CASCADE
 
     class Meta:
@@ -138,15 +139,23 @@ class ReferencePageCustomerAsset(BaseModel):
     __str__ = __repr__
 
 
-class Lead(models.Model):
+class Lead(BaseModel):
     reference_page = models.OneToOneField(
         "referencepages.ReferencePage",
         on_delete=models.CASCADE,
         help_text=_("ReferencePage this lead belongs to"),
         related_name="lead",
     )
-    first_name = models.CharField(max_length=255, default="")
-    last_name = models.CharField(max_length=255, default="")
+    first_name = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True
+    )
+    last_name = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True
+    )
     avatar = models.ImageField(
         upload_to=lead_image_path,
         blank=True,
@@ -166,6 +175,12 @@ class Lead(models.Model):
 
     @property
     def full_name(self):
-        return f"{self.first_name} {self.last_name}"
+        if self.first_name and self.last_name:
+            return f"{self.first_name.title()} {self.last_name.title()}"
+        elif self.first_name:
+            return self.first_name.title()
+        elif self.last_name:
+            return last_name
+        return ""
 
     __str__ = __repr__

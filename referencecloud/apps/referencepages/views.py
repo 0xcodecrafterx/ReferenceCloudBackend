@@ -15,7 +15,7 @@ from .serializers import (
 
 
 class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
-    queryset = ReferencePage.objects.all()
+    queryset = ReferencePage.objects.active()
     filter_backends = [DjangoFilterBackend]
     filterset_class = ReferencePageFilter
 
