@@ -50,6 +50,7 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
     class Meta:
         model = ReferencePage
         fields = (
+            "name",
             "banner_title",
             "company",
             "banner_file",
@@ -88,7 +89,7 @@ class ReferencePageListSerializer(BaseModelSerializer):
         model = ReferencePage
         fields = (
             "external_id",
-            "banner_title",
+            "name",
             "template_id",
             "prospect",
             "created_at",
@@ -116,6 +117,7 @@ class ReferencePageDetailSerializer(BaseModelSerializer):
         model = ReferencePage
         fields = (
             "external_id",
+            "name",
             "banner_title",
             "banner_file",
             "template_id",
@@ -132,7 +134,7 @@ class ReferencePageUpdateSerializer(BaseModelSerializer):
 
     class Meta:
         model = ReferencePage
-        fields = ("banner_title", "banner_file", "lead", "assets")
+        fields = ("name", "banner_title", "banner_file", "lead", "assets")
 
     def update(self, instance, validated_data):
         assets = validated_data.pop("assets", [])
