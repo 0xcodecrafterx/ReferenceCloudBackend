@@ -4,6 +4,20 @@ from django.db import migrations
 from decouple import config
 
 
+def add_default_social_accounts(apps, scheme_editor):
+    """
+    Adds all default social accounts for auth0, twitter, facebook, google & linkedin.
+    :param apps:
+    :param scheme_editor:
+    :return:
+    """
+    default_auth0_social_account(apps, scheme_editor)
+    default_google_oauth_social_account(apps, scheme_editor)
+    default_twitter_oauth_social_account(apps, scheme_editor)
+    default_linkedin_oauth_social_account(apps, scheme_editor)
+    default_facebook_oauth_social_account(apps, scheme_editor)
+
+
 def default_auth0_social_account(apps, schema_editor):
     """
     Adds the default social account for Auth0 social login.
@@ -19,10 +33,87 @@ def default_auth0_social_account(apps, schema_editor):
         client_id=config("AUTH0_CLIENT_ID", default="change this"),
         secret=config("AUTH0_CLIENT_SECRET", default="change this"),
     )
+    # the first is reference cloud production, update from django admin as needed
     social_app.sites.add(Site.objects.first())
 
 
-def default_referencecloud_site(apps, schema_editor):
+def default_google_oauth_social_account(apps, schema_editor):
+    """
+    Adds the default social account for Google OAuth social login.
+    :param apps:
+    :param schema_editor:
+    :return:
+    """
+    SocialApp = apps.get_model("socialaccount", "SocialApp")
+    Site = apps.get_model("sites", "Site")
+    social_app = SocialApp.objects.create(
+        name="Google Backend Application",
+        provider="google",
+        client_id=config("GOOGLE_OAUTH_CLIENT_ID", default="change this"),
+        secret=config("GOOGLE_OAUTH_SECRET_KEY", default="change this"),
+    )
+    # the first is reference cloud production, update from django admin as needed
+    social_app.sites.add(Site.objects.first())
+
+
+def default_twitter_oauth_social_account(apps, schema_editor):
+    """
+    Adds the default social account for Twitter OAuth social login.
+    :param apps:
+    :param schema_editor:
+    :return:
+    """
+    SocialApp = apps.get_model("socialaccount", "SocialApp")
+    Site = apps.get_model("sites", "Site")
+    social_app = SocialApp.objects.create(
+        name="Twitter Backend Application",
+        provider="twitter",
+        client_id=config("TWITTER_CLIENT_ID", default="change this"),
+        secret=config("TWITTER_CLIENT_SECRET", default="change this"),
+    )
+    # the first is reference cloud production, update from django admin as needed
+    social_app.sites.add(Site.objects.first())
+
+
+def default_linkedin_oauth_social_account(apps, schema_editor):
+    """
+    Adds the default social account for Linkedin OAuth social login.
+    :param apps:
+    :param schema_editor:
+    :return:
+    """
+    SocialApp = apps.get_model("socialaccount", "SocialApp")
+    Site = apps.get_model("sites", "Site")
+    social_app = SocialApp.objects.create(
+        name="Linkedin Backend Application",
+        provider="linkedin",
+        client_id=config("LINKEDIN_CLIENT_ID", default="change this"),
+        secret=config("LINKEDIN_CLIENT_SECRET", default="change this"),
+    )
+    # the first is reference cloud production, update from django admin as needed
+    social_app.sites.add(Site.objects.first())
+
+
+def default_facebook_oauth_social_account(apps, schema_editor):
+    """
+    Adds the default social account for Facebook OAuth social login.
+    :param apps:
+    :param schema_editor:
+    :return:
+    """
+    SocialApp = apps.get_model("socialaccount", "SocialApp")
+    Site = apps.get_model("sites", "Site")
+    social_app = SocialApp.objects.create(
+        name="Facebook Backend Application",
+        provider="facebook",
+        client_id=config("FACEBOOK_APP_ID", default="change this"),
+        secret=config("FACEBOOK_APP_SECRET", default="change this"),
+    )
+    # the first is reference cloud production, update from django admin as needed
+    social_app.sites.add(Site.objects.first())
+
+
+def default_referencecloud_sites(apps, schema_editor):
     """
     Adds the default site for use.
     :param apps:
@@ -30,10 +121,24 @@ def default_referencecloud_site(apps, schema_editor):
     :return:
     """
     Site = apps.get_model("sites", "Site")
-    Site.objects.create(
-        name="ReferenceCloud production",
-        domain="referencecloud.com",
-    )
+    # remove all existing Sites first, start with a clean slate
+    Site.objects.all().delete()
+    Site.objects.bulk_create([
+        Site(name="ReferenceCloud", domain="referencecloud.com"),
+        Site(name="Staging - ReferenceCloud", domain="dev1.referencecloud.com"),
+        Site(name="Development - ReferenceCloud ", domain="localhost:8000"),
+    ])
+
+
+def delete_referencecloud_sites(apps, schema_editor):
+    """
+    Adds the default site for use.
+    :param apps:
+    :param schema_editor:
+    :return:
+    """
+    Site = apps.get_model("sites", "Site")
+    Site.objects.all().delete()
 
 
 class Migration(migrations.Migration):
@@ -44,11 +149,11 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunPython(
-            default_referencecloud_site,
-            reverse_code=migrations.RunPython.noop,
+            default_referencecloud_sites,
+            reverse_code=delete_referencecloud_sites,
         ),
         migrations.RunPython(
-            default_auth0_social_account,
+            add_default_social_accounts,
             reverse_code=migrations.RunPython.noop,
         ),
     ]

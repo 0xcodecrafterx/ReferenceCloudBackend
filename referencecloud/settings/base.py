@@ -33,7 +33,11 @@ INSTALLED_APPS = [
     "allauth.account",
     "dj_rest_auth.registration",
     "allauth.socialaccount",
-    "allauth.socialaccount.providers.auth0",
+    "referencecloud.apps.auth0_provider",
+    "allauth.socialaccount.providers.facebook",
+    "allauth.socialaccount.providers.google",
+    "allauth.socialaccount.providers.linkedin_oauth2",
+    "allauth.socialaccount.providers.twitter",
     "drf_yasg",
     "corsheaders",
     "safedelete",
@@ -58,12 +62,46 @@ WSGI_APPLICATION = "referencecloud.wsgi.application"
 SITE_ID = config("SITE_ID", default=1, cast=int)
 
 # Provider specific settings for dj rest auth/allauth
+# for facebook email is verified
+# https://stackoverflow.com/questions/11808030/is-a-users-email-address-confirmed-in-facebook-graph-api
 SOCIALACCOUNT_PROVIDERS = {
-    "auth0": {
+    "auth0_custom_email_verify": {
         "AUTH0_URL": config("AUTH0_URL", default="http://localhost:8000/changeme"),
         # we only ask for the below information from Auth0
         "SCOPE": ["openid", "email", "name"],
-    }
+    },
+    "google": {
+        "SCOPE": [
+            "profile",
+            "email",
+        ],
+        "AUTH_PARAMS": {
+            "access_type": "online",
+        },
+    },
+    "facebook": {
+        "METHOD": "js_sdk",
+        "SCOPE": ["email"],
+        "FIELDS": [
+            "id",
+            "first_name",
+            "last_name",
+            "middle_name",
+            "name",
+            "name_format",
+            "picture",
+            "short_name",
+            "email",
+        ],
+        "EXCHANGE_TOKEN": True,
+        "LOCALE_FUNC": "en_US",
+        "VERIFIED_EMAIL": True,
+    },
+    "linkedin_oauth2": {
+        "SCOPE": ["r_basicprofile", "r_emailaddress"],
+        "VERIFIED_EMAIL": True,
+    },
+    "twitter": {"VERIFIED_EMAIL": True},
 }
 
 ACCOUNT_EMAIL_REQUIRED = True
@@ -74,6 +112,10 @@ SOCIALACCOUNT_AUTO_SIGNUP = True
 # do not need username during signup as we have email
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_AUTHENTICATION_METHOD = "email"
+
+GOOGLE_OAUTH_CALLBACK_URL = config(
+    "GOOGLE_OAUTH_CALLBACK_URL", default="http://localhost:8000"
+)
 # ==============================================================================
 # MIDDLEWARE SETTINGS
 # ==============================================================================
@@ -221,9 +263,6 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.LimitOffsetPagination",
     "PAGE_SIZE": 100,
 }
-# For demo purposes only. Use a white list in the real world in production.py
-CORS_ORIGIN_ALLOW_ALL = True
-
 
 REST_AUTH_SERIALIZERS = {
     "USER_DETAILS_SERIALIZER": "referencecloud.apps.accounts.serializers.UserDetailSerializer",

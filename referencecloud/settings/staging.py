@@ -64,3 +64,5 @@ SERVER_EMAIL = f"admin@{DOMAIN_NAME}"
 ANYMAIL = {
     "SENDGRID_API_KEY": config("SENDGRID_API_KEY", default="SENDGRID_API_KEY"),
 }
+
+SITE_ID = 2
