@@ -15,9 +15,9 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('customerassets', '0007_testimonial_display_logo_testimonial_reviewer_and_more'),
         ('company', '0002_add_django_safe_delete'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
+        ('customerassets', '0007_testimonial_display_logo_testimonial_reviewer_and_more'),
     ]
 
     operations = [

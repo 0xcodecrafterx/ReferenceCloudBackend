@@ -9,6 +9,7 @@ from referencecloud.apps.core.models import BaseModel
 
 
 from .queryset import ReferencePageQuerySet, TemplateQuerySet
+
 from .utils import banner_file_path, lead_image_path
 
 
