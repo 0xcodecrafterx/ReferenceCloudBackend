@@ -15,7 +15,6 @@ from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 from referencecloud.apps.customerassets.models import Logo, UserReview
 
-from ..company.models import Company
 from .filters import CustomerAssetFilter
 from .models import CustomerAsset, Thumbnail
 from .serializers import (
@@ -23,6 +22,7 @@ from .serializers import (
     CustomerAssetDetailSerializer,
     CustomerAssetHistorySerializer,
     CustomerAssetListSerializer,
+    CustomerAssetSearchSerializer,
     CustomerAssetUpdateSerializer,
     LogoSearchSerializer,
 )
@@ -173,3 +173,34 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(
         if self.request.method == "PATCH":
             return CustomerAssetUpdateSerializer
         return CustomerAssetDetailSerializer
+
+
+class CustomerAssetSearchView(CompanyMixin, ListAPIView):
+    """Customer Asset search view.
+
+    Gives the ability to search customer assets using customer name and customer asset
+    title.
+    Also has asset_type filtering for searching assets for a particular type.
+    Returns first company industry and first thumbnail from the list of thumbnails.
+    """
+
+    queryset = (
+        CustomerAsset.objects.active()
+        .select_related(
+            "customer",
+            "case_study",
+            "user_review",
+            "testimonial",
+            "video",
+        )
+        .prefetch_related("logo")
+        .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
+    )
+    permission_classes = (IsAuthenticated,)
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    serializer_class = CustomerAssetSearchSerializer
+    filterset_fields = ["asset_type"]
+    search_fields = [
+        "title",
+        "customer__name",
+    ]

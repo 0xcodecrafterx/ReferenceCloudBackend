@@ -315,3 +315,27 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
         if asset_type_data:
             customer_asset_instance.update_asset_type_instance(asset_type_data)
         return instance
+
+
+class CustomerAssetSearchSerializer(BaseModelSerializer):
+    customer = serializers.CharField(source="customer.name")
+    company_size = serializers.CharField(source="get_company_size_display")
+    company_industry = serializers.SerializerMethodField()
+    thumbnails = serializers.SerializerMethodField()
+
+    def get_company_industry(self, instance):
+        return instance.company_industry_display[0]
+
+    def get_thumbnails(self, instance):
+        return instance.thumbnails.first()
+
+    class Meta:
+        model = CustomerAsset
+        fields = (
+            "customer",
+            "company_industry",
+            "company_size",
+            "title",
+            "thumbnails",
+        )
+        read_only_fields = fields
