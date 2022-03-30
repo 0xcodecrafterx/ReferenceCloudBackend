@@ -3,13 +3,15 @@ from django.db import models
 from django.utils.translation import gettext as _
 
 from phonenumber_field.modelfields import PhoneNumberField
-from safedelete.models import HARD_DELETE, SOFT_DELETE_CASCADE, SOFT_DELETE
+from safedelete.models import HARD_DELETE, SOFT_DELETE, SOFT_DELETE_CASCADE
 
 from referencecloud.apps.core.models import BaseModel
 
-
-from .queryset import ReferencePageQuerySet, TemplateQuerySet
-
+from .queryset import (
+    ReferencePageCustomerAssetQuerySet,
+    ReferencePageQuerySet,
+    TemplateQuerySet,
+)
 from .utils import banner_file_path, lead_image_path
 
 
@@ -140,6 +142,7 @@ class ReferencePageCustomerAsset(BaseModel):
 
     _safedelete_policy = HARD_DELETE
 
+    objects = ReferencePageCustomerAssetQuerySet.as_manager()
 
     class Meta:
         verbose_name = _("reference page customer asset")
@@ -148,7 +151,6 @@ class ReferencePageCustomerAsset(BaseModel):
     def __repr__(self):
         """repr() for customer object."""
         return f"<ReferencePageCustomerAsset: - {self.external_id} - {self.sort_order}>"
-
 
     __str__ = __repr__
 
@@ -204,6 +206,5 @@ class Lead(BaseModel):
     @property
     def full_name(self):
         return f"{self.first_name} {self.last_name}".strip().capitalize()
-
 
     __str__ = __repr__

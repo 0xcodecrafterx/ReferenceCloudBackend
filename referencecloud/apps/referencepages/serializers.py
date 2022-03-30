@@ -7,6 +7,7 @@ from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
 
 from .models import Insights, Lead, ReferencePage, ReferencePageCustomerAsset, Template
+from .signals import asset_attach_detach
 
 
 class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
@@ -29,6 +30,59 @@ class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
             self.fields["customer_asset"].queryset = self.context[
                 "view"
             ].request.user.company.company_assets.active()
+
+
+class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
+    customer_asset = serializers.SlugRelatedField(
+        slug_field="external_id",
+        queryset=CustomerAsset.objects.active(),
+        required=False,
+    )
+    reference_page = serializers.SlugRelatedField(
+        slug_field="external_id",
+        queryset=ReferencePage.objects.active(),
+        required=False,
+    )
+
+    class Meta:
+        model = ReferencePageCustomerAsset
+        fields = ("customer_asset", "reference_page", "sort_order")
+
+    def __init__(self, *args, **kwargs):
+        _ = super(ReferencePageCustomerAssetAttachSerializer, self).__init__(
+            *args, **kwargs
+        )
+        if hasattr(self, "initial_data"):
+
+            self.fields["customer_asset"].queryset = self.context[
+                "view"
+            ].request.user.company.company_assets.active()
+
+            self.fields["reference_page"].queryset = self.context[
+                "view"
+            ].request.user.company.reference_pages.active()
+
+    def create(self, validated_data):
+        customer_asset = validated_data.get("customer_asset", None)
+        reference_page = validated_data.get("reference_page", None)
+        (
+            referencepage_customer_asset,
+            created,
+        ) = ReferencePageCustomerAsset.objects.update_or_create(
+            customer_asset=customer_asset,
+            reference_page=reference_page,
+            defaults={"sort_order": validated_data.get("sort_order")},
+        )
+        print(reference_page, "send")
+        asset_attach_detach.send(sender=reference_page)
+        return referencepage_customer_asset
+
+
+class ReferencePageCustomerAssetDetachSerializer(
+    ReferencePageCustomerAssetAttachSerializer
+):
+    class Meta(ReferencePageCustomerAssetAttachSerializer.Meta):
+        pass
 
 
 class LeadSerializer(serializers.ModelSerializer):
