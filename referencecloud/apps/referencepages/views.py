@@ -1,5 +1,10 @@
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.generics import (
+    ListCreateAPIView,
+    RetrieveAPIView,
+    RetrieveUpdateDestroyAPIView,
+)
+from rest_framework.response import Response
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
@@ -39,3 +44,13 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
         if self.request.method == "PATCH":
             return ReferencePageUpdateSerializer
         return ReferencePageDetailSerializer
+
+
+class ReferencePageGenerateLinkAPIView(RetrieveAPIView):
+    lookup_url_kwarg = "id"
+    lookup_field = "external_id"
+    queryset = ReferencePage.objects.active()
+
+    def get(self, request, *args, **kwargs):
+        instance = self.get_object()
+        return Response(data={"link": instance.generate_public_link()})
