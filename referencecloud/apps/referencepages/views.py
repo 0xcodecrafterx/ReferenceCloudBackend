@@ -1,5 +1,5 @@
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView, RetrieveAPIView
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
@@ -11,6 +11,7 @@ from .serializers import (
     ReferencePageDetailSerializer,
     ReferencePageListSerializer,
     ReferencePageUpdateSerializer,
+    ReferencePageInsightDetailSerializer
 )
 
 
@@ -53,3 +54,10 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
         if self.request.method == "PATCH":
             return ReferencePageUpdateSerializer
         return ReferencePageDetailSerializer
+
+
+class ReferencePageInsightRetrieveAPIView(RetrieveAPIView):
+    lookup_url_kwarg = "id"
+    lookup_field = "external_id"
+    serializer_class = ReferencePageInsightDetailSerializer
+    queryset = ReferencePage.objects.select_related("insight")
