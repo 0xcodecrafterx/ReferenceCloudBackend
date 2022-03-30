@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import validate_image_file_extension
 from django.db import models
 from django.utils.translation import gettext as _
@@ -95,6 +96,9 @@ class ReferencePage(BaseModel):
     class Meta:
         verbose_name = _("reference page")
         verbose_name_plural = _("reference pages")
+
+    def generate_public_link(self):
+        return "{}/page/{}".format(settings.DOMAIN_NAME, self.external_id)
 
     def __repr__(self):
         """repr() for customer object."""
