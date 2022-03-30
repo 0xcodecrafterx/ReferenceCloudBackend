@@ -5,7 +5,7 @@ from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
 
-from .models import Lead, ReferencePage, ReferencePageCustomerAsset, Template
+from .models import Lead, ReferencePage, ReferencePageCustomerAsset, Template, ReferencePageInsight
 
 
 class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
@@ -69,6 +69,7 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
         )
         lead.update({"reference_page": referencepage_instance})
         Lead.objects.create(**lead)
+
         for asset in assets:
             customer_asset = asset.get("customer_asset")
             if not customer_asset:
@@ -79,7 +80,8 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
                 customer_asset=customer_asset,
                 sort_order=sort_order,
             )
-
+        # create insight object
+        ReferencePageInsight.objects.create(reference_page=referencepage_instance)
         return referencepage_instance
 
 
@@ -145,3 +147,12 @@ class ReferencePageUpdateSerializer(BaseModelSerializer):
         if lead:
             Lead.objects.filter(reference_page=referencepage_instance).update(**lead)
         return referencepage_instance
+
+
+class ReferencePageInsightDetailSerializer(BaseModelSerializer):
+    page_view = serializers.IntegerField(source='insight.page_views')
+    downloads = serializers.IntegerField(source='insight.downloads')
+
+    class Meta:
+        model = ReferencePage
+        fields = ('page_view', 'downloads')
