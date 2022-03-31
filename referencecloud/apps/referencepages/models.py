@@ -8,7 +8,7 @@ from safedelete.models import SOFT_DELETE, SOFT_DELETE_CASCADE
 from referencecloud.apps.core.models import BaseModel
 from referencecloud.apps.core.validators import ImageValidator
 
-from .queryset import TemplateQuerySet, ReferencePageQuerySet
+from .queryset import ReferencePageQuerySet, TemplateQuerySet
 from .utils import banner_file_path, lead_image_path
 
 
@@ -41,7 +41,6 @@ class ReferencePage(BaseModel):
         null=True,
         blank=True,
     )
-
 
     company = models.ForeignKey(
         "company.Company",
@@ -146,16 +145,8 @@ class Lead(BaseModel):
         help_text=_("ReferencePage this lead belongs to"),
         related_name="lead",
     )
-    first_name = models.CharField(
-        max_length=255,
-        null=True,
-        blank=True
-    )
-    last_name = models.CharField(
-        max_length=255,
-        null=True,
-        blank=True
-    )
+    first_name = models.CharField(max_length=255, null=True, blank=True)
+    last_name = models.CharField(max_length=255, null=True, blank=True)
     avatar = models.ImageField(
         upload_to=lead_image_path,
         blank=True,
