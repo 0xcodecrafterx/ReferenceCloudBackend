@@ -145,3 +145,8 @@ class ReferencePageUpdateSerializer(BaseModelSerializer):
         if lead:
             Lead.objects.filter(reference_page=referencepage_instance).update(**lead)
         return referencepage_instance
+
+
+
+class ReferencePageShareByEmailSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=True)
