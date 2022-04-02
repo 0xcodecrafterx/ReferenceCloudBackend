@@ -108,8 +108,7 @@ class ReferencePageAttachAssetAPIView(CreateAPIView):
 
     def get_serializer(self, *args, **kwargs):
         """if an array is passed, set serializer to many"""
-        if isinstance(kwargs.get("data", {}), list):
-            kwargs["many"] = True
+        kwargs["many"] = True
         serializer_class = self.get_serializer_class()
         kwargs["context"] = self.get_serializer_context()
         data = self.request.data.copy()
@@ -118,11 +117,10 @@ class ReferencePageAttachAssetAPIView(CreateAPIView):
                 d.update({"reference_page": str(self.get_object().external_id)})
                 for d in data
             ]
-        else:
-            data.update({"reference_page": str(self.get_object().external_id)})
         return serializer_class(*args, **kwargs)
 
 
+# TODO: remove this to use the external id from ReferencePageCustomerAsset
 class ReferencePageDetachAssetAPIView(DestroyAPIView):
     queryset = ReferencePage.objects.active()
     lookup_url_kwarg = "id"
@@ -131,8 +129,7 @@ class ReferencePageDetachAssetAPIView(DestroyAPIView):
 
     def get_serializer(self, *args, **kwargs):
         """if an array is passed, set serializer to many"""
-        if isinstance(kwargs.get("data", {}), list):
-            kwargs["many"] = True
+        kwargs["many"] = True
         serializer_class = self.get_serializer_class()
         kwargs["context"] = self.get_serializer_context()
         data = self.request.data.copy()
@@ -141,8 +138,6 @@ class ReferencePageDetachAssetAPIView(DestroyAPIView):
                 d.update({"reference_page": str(self.get_object().external_id)})
                 for d in data
             ]
-        else:
-            data.update({"reference_page": str(self.get_object().external_id)})
         return serializer_class(*args, **kwargs)
 
     def destroy(self, request, *args, **kwargs):
@@ -158,11 +153,8 @@ class ReferencePageDetachAssetAPIView(DestroyAPIView):
         Check if validated customer asset id is a part of reference page,
         If it is attached then delete it.
         """
-        asset_external_ids = []
-        if isinstance(serializer.data, list):
-            asset_external_ids = [d["customer_asset"] for d in serializer.data]
-        else:
-            asset_external_ids = [serializer.data["customer_asset"]]
+        asset_external_ids = [d["customer_asset"] for d in serializer.data]
+
         for (
             asset_reference
         ) in instance.referencepagecustomerasset_set.all().select_related(

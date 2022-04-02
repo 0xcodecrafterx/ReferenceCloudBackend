@@ -73,7 +73,6 @@ class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
             reference_page=reference_page,
             defaults={"sort_order": validated_data.get("sort_order")},
         )
-        print(reference_page, "send")
         asset_attach_detach.send(sender=reference_page)
         return referencepage_customer_asset
 
@@ -81,8 +80,7 @@ class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
 class ReferencePageCustomerAssetDetachSerializer(
     ReferencePageCustomerAssetAttachSerializer
 ):
-    class Meta(ReferencePageCustomerAssetAttachSerializer.Meta):
-        pass
+    pass
 
 
 class LeadSerializer(serializers.ModelSerializer):
@@ -159,9 +157,6 @@ class ReferencePageListSerializer(BaseModelSerializer):
             "prospect",
             "created_at",
         )
-
-    def get_prospect(self, obj):
-        return obj.lead.full_name
 
 
 class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
