@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from referencecloud.apps.core.admin import BaseAdmin
 
-from .models import Lead, ReferencePage, ReferencePageCustomerAsset, Template
+from .models import Insights, Lead, ReferencePage, ReferencePageCustomerAsset, Template
 
 
 @admin.register(Template)
@@ -21,8 +21,9 @@ class ReferencePageAdmin(BaseAdmin):
         "name",
         "status",
         "is_active",
+        "company",
     )
-    list_filter = BaseAdmin.list_filter + ("status",)
+    list_filter = BaseAdmin.list_filter + ("status", "company")
 
 
 @admin.register(Lead)
@@ -48,3 +49,14 @@ class ReferencePageCustomerAssetAdmin(BaseAdmin):
         "is_active",
     )
     list_select_related = ("reference_page", "customer_asset")
+
+
+@admin.register(Insights)
+class InsightsAdmin(BaseAdmin):
+    """Insights Admin."""
+
+    list_display = (
+        "reference_page",
+        "page_views",
+        "downloads",
+    )
