@@ -1,0 +1,151 @@
+from rest_framework import serializers
+from rest_framework.fields import CurrentUserDefault
+
+from referencecloud.apps.core.fields import CurrentCompanyDefault
+from referencecloud.apps.core.serializers import BaseModelSerializer
+from referencecloud.apps.customerassets.models import CustomerAsset
+from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
+
+from .models import Lead, ReferencePage, ReferencePageCustomerAsset, Template
+
+
+class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
+    customer_asset = serializers.SlugRelatedField(
+        slug_field="external_id",
+        queryset=CustomerAsset.objects.active(),
+        required=True,
+    )
+    created_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
+
+    class Meta:
+        model = ReferencePageCustomerAsset
+        fields = ("customer_asset", "sort_order", "created_by")
+
+    def __init__(self, *args, **kwargs):
+        super(ReferencePageCustomerAssetCreateSerializer, self).__init__(
+            *args, **kwargs
+        )
+        if hasattr(self, "initial_data"):
+            self.fields["customer_asset"].queryset = self.context[
+                "view"
+            ].request.user.company.company_assets.active()
+
+
+class LeadSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(required=True)
+
+    class Meta:
+        model = Lead
+        fields = ("first_name", "last_name", "avatar", "phone_number", "email")
+
+
+class ReferencePageCreateSerializer(BaseModelSerializer):
+    company = serializers.HiddenField(default=CurrentCompanyDefault())
+    assets = ReferencePageCustomerAssetCreateSerializer(
+        many=True, write_only=True, required=False
+    )
+    lead = LeadSerializer(write_only=True, required=False)
+    template = serializers.SlugRelatedField(
+        slug_field="external_id",
+        queryset=Template.objects.active(),
+        required=True,
+    )
+    created_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
+
+    class Meta:
+        model = ReferencePage
+        fields = (
+            "name",
+            "banner_title",
+            "company",
+            "banner_file",
+            "template",
+            "custom_data",
+            "assets",
+            "lead",
+            "created_by",
+        )
+
+    def create(self, validated_data):
+        assets = validated_data.pop("assets", [])
+        lead = validated_data.pop("lead", {})
+        referencepage_instance = super(ReferencePageCreateSerializer, self).create(
+            validated_data
+        )
+        lead.update({"reference_page": referencepage_instance})
+        Lead.objects.create(**lead)
+        for asset in assets:
+            customer_asset = asset.get("customer_asset")
+            if not customer_asset:
+                continue
+            sort_order = asset.get("sort_order")
+            ReferencePageCustomerAsset.objects.create(
+                reference_page=referencepage_instance,
+                customer_asset=customer_asset,
+                sort_order=sort_order,
+                created_by=self.context["request"].user,
+            )
+
+        return referencepage_instance
+
+
+class ReferencePageListSerializer(BaseModelSerializer):
+    prospect = serializers.CharField(source="lead.full_name")
+    template = serializers.CharField(source="template.external_id")
+
+    class Meta:
+        model = ReferencePage
+        fields = (
+            "external_id",
+            "name",
+            "template",
+            "prospect",
+            "created_at",
+        )
+
+
+class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
+    customer_asset = CustomerAssetDetailSerializer()
+
+    class Meta:
+        model = ReferencePageCustomerAsset
+        fields = ("customer_asset", "sort_order")
+
+
+class ReferencePageDetailSerializer(BaseModelSerializer):
+    lead = LeadSerializer()
+    assets = ReferencePageCustomerAssetListSerializer(
+        many=True, source="referencepagecustomerasset_set"
+    )
+
+    class Meta:
+        model = ReferencePage
+        fields = (
+            "external_id",
+            "name",
+            "banner_title",
+            "banner_file",
+            "template_id",
+            "custom_data",
+            "assets",
+            "lead",
+        )
+
+
+class ReferencePageUpdateSerializer(BaseModelSerializer):
+    lead = LeadSerializer(write_only=True, required=False)
+
+    class Meta:
+        model = ReferencePage
+        fields = ("name", "banner_title", "banner_file", "lead")
+
+    def update(self, instance, validated_data):
+        print(validated_data)
+        lead = validated_data.pop("lead", {})
+
+        referencepage_instance = super(ReferencePageUpdateSerializer, self).update(
+            instance, validated_data
+        )
+        if lead:
+            Lead.objects.filter(reference_page=referencepage_instance).update(**lead)
+        return referencepage_instance
