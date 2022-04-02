@@ -13,6 +13,7 @@ class BaseAdmin(SafeDeleteAdmin):
     """
 
     list_filter = ("is_active",)
+    readonly_fields = ("id", "external_id", "created_at")
 
     def delete_queryset(self, request, queryset):
         """

@@ -3,10 +3,9 @@ from django.db import models
 from django.utils.translation import gettext as _
 
 from phonenumber_field.modelfields import PhoneNumberField
-from safedelete.models import SOFT_DELETE, SOFT_DELETE_CASCADE
+from safedelete.models import HARD_DELETE, SOFT_DELETE_CASCADE
 
 from referencecloud.apps.core.models import BaseModel
-from referencecloud.apps.core.validators import ImageValidator
 
 from .queryset import ReferencePageQuerySet, TemplateQuerySet
 from .utils import banner_file_path, lead_image_path
@@ -34,14 +33,12 @@ class ReferencePage(BaseModel):
         PUBLISHED = "published", _("Published")
 
     name = models.CharField(max_length=255)
-
     banner_title = models.CharField(
         max_length=255,
         help_text=_("Banner Title for the ReferencePage"),
         null=True,
         blank=True,
     )
-
     company = models.ForeignKey(
         "company.Company",
         help_text=_("Company to which this ReferencePage belongs"),
@@ -49,7 +46,6 @@ class ReferencePage(BaseModel):
         related_name=_("reference_pages"),
         # do not delete ReferencePage when company is deleted, mark them is_active=False
     )
-
     banner_file = models.FileField(
         upload_to=banner_file_path,
         max_length=512,
@@ -57,18 +53,14 @@ class ReferencePage(BaseModel):
         blank=True,
         null=True,
     )
-
     template = models.ForeignKey(
         "referencepages.Template",
         on_delete=models.CASCADE,
         related_name="template",
         help_text=_("Template Used for this ReferencePage"),
     )
-
     created_by = models.ForeignKey(
         "accounts.User",
-        null=True,
-        blank=True,
         on_delete=models.CASCADE,
         related_name="reference_pages_created",
         help_text=_("User who created this Reference Page"),
@@ -89,13 +81,10 @@ class ReferencePage(BaseModel):
         related_name="reference_pages_referred",
         help_text=_("User who referred this Reference Page."),
     )
-
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.DRAFT
     )
-
     custom_data = models.JSONField(default=dict, null=True, blank=True)
-
     customer_assets = models.ManyToManyField(
         "customerassets.CustomerAsset",
         through="ReferencePageCustomerAsset",
@@ -109,7 +98,7 @@ class ReferencePage(BaseModel):
 
     def __repr__(self):
         """repr() for customer object."""
-        return f"<ReferencePage: {self.external_id} - {self.title}>"
+        return f"<ReferencePage: {self.external_id} - {self.name}>"
 
     __str__ = __repr__
 
@@ -124,8 +113,22 @@ class ReferencePageCustomerAsset(BaseModel):
         on_delete=models.CASCADE,
     )
     sort_order = models.PositiveSmallIntegerField()
+    created_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.CASCADE,
+        related_name="reference_page_ca_created",
+        help_text=_("User who created this Reference Page"),
+    )
+    updated_by = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="referencepage_ca_updated",
+        help_text=_("User who updated this Reference Page."),
+    )
 
-    _safedelete_policy = SOFT_DELETE
+    _safedelete_policy = HARD_DELETE
 
     class Meta:
         verbose_name = _("reference page customer asset")
@@ -133,7 +136,7 @@ class ReferencePageCustomerAsset(BaseModel):
 
     def __repr__(self):
         """repr() for customer object."""
-        return f"<ReferencePageCustomerAsset: - {self.sort_order}>"
+        return f"<ReferencePageCustomerAsset: - {self.external_id} - {self.sort_order}>"
 
     __str__ = __repr__
 
@@ -162,16 +165,10 @@ class Lead(BaseModel):
 
     def __repr__(self):
         """repr() for customer object."""
-        return f"<ReferencePageCustomerAsset: {self.referencepage} - {self.full_name}>"
+        return f"<Lead: {self.full_name} - {self.external_id}>"
 
     @property
     def full_name(self):
-        if self.first_name and self.last_name:
-            return f"{self.first_name.title()} {self.last_name.title()}"
-        elif self.first_name:
-            return self.first_name.title()
-        elif self.last_name:
-            return last_name
-        return ""
+        return f"{self.first_name} {self.last_name}".strip().capitalize()
 
     __str__ = __repr__

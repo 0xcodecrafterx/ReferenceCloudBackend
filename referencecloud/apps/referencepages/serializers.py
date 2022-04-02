@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from rest_framework.fields import CurrentUserDefault
 
 from referencecloud.apps.core.fields import CurrentCompanyDefault
 from referencecloud.apps.core.serializers import BaseModelSerializer
@@ -12,15 +13,16 @@ class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
     customer_asset = serializers.SlugRelatedField(
         slug_field="external_id",
         queryset=CustomerAsset.objects.active(),
-        required=False,
+        required=True,
     )
+    created_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
 
     class Meta:
         model = ReferencePageCustomerAsset
-        fields = ("customer_asset", "sort_order")
+        fields = ("customer_asset", "sort_order", "created_by")
 
     def __init__(self, *args, **kwargs):
-        _ = super(ReferencePageCustomerAssetCreateSerializer, self).__init__(
+        super(ReferencePageCustomerAssetCreateSerializer, self).__init__(
             *args, **kwargs
         )
         if hasattr(self, "initial_data"):
@@ -30,6 +32,8 @@ class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
 
 
 class LeadSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(required=True)
+
     class Meta:
         model = Lead
         fields = ("first_name", "last_name", "avatar", "phone_number", "email")
@@ -46,6 +50,7 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
         queryset=Template.objects.active(),
         required=True,
     )
+    created_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
 
     class Meta:
         model = ReferencePage
@@ -58,12 +63,12 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
             "custom_data",
             "assets",
             "lead",
+            "created_by",
         )
 
     def create(self, validated_data):
         assets = validated_data.pop("assets", [])
         lead = validated_data.pop("lead", {})
-        print(validated_data)
         referencepage_instance = super(ReferencePageCreateSerializer, self).create(
             validated_data
         )
@@ -78,26 +83,25 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
                 reference_page=referencepage_instance,
                 customer_asset=customer_asset,
                 sort_order=sort_order,
+                created_by=self.context["request"].user,
             )
 
         return referencepage_instance
 
 
 class ReferencePageListSerializer(BaseModelSerializer):
-    prospect = serializers.SerializerMethodField()
+    prospect = serializers.CharField(source="lead.full_name")
+    template = serializers.CharField(source="template.external_id")
 
     class Meta:
         model = ReferencePage
         fields = (
             "external_id",
             "name",
-            "template_id",
+            "template",
             "prospect",
             "created_at",
         )
-
-    def get_prospect(self, obj):
-        return obj.lead.full_name
 
 
 class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
