@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
-from referencecloud.apps.core.fields import CurrentCompanyDefault, CustomerAssetSlugRelatedField, ReferencePageSlugRelatedField
+from referencecloud.apps.core.fields import CurrentCompanyDefault, CustomerAssetSlugRelatedField, ReferencePageSlugRelatedField, ReferencePageCustomerAssetSlugRelatedField
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
@@ -65,10 +65,17 @@ class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
         return referencepage_customer_asset
 
 
-class ReferencePageCustomerAssetDetachSerializer(
-    ReferencePageCustomerAssetAttachSerializer
-):
-    pass
+class ReferencePageCustomerAssetDetachSerializer(serializers.ModelSerializer):
+
+    external_id = ReferencePageCustomerAssetSlugRelatedField(
+        slug_field='external_id',
+        queryset=ReferencePageCustomerAsset.objects.active(),
+        required=False,
+    )
+
+    class Meta:
+        model = ReferencePageCustomerAsset
+        fields = ("external_id",)
 
 
 class LeadSerializer(serializers.ModelSerializer):
@@ -183,7 +190,6 @@ class ReferencePageUpdateSerializer(BaseModelSerializer):
         fields = ("name", "banner_title", "banner_file", "lead")
 
     def update(self, instance, validated_data):
-        print(validated_data)
         lead = validated_data.pop("lead", {})
 
         referencepage_instance = super(ReferencePageUpdateSerializer, self).update(

@@ -144,6 +144,10 @@ class ReferencePageCustomerAsset(BaseModel):
 
     objects = ReferencePageCustomerAssetQuerySet.as_manager()
 
+    def delete(self, force_policy=None, **kwargs):
+        force_policy = self._safedelete_policy
+        super(ReferencePageCustomerAsset, self).delete(force_policy, **kwargs)
+
     class Meta:
         verbose_name = _("reference page customer asset")
         verbose_name_plural = _("reference page customer assets")
