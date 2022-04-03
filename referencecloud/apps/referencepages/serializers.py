@@ -86,7 +86,8 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
                 sort_order=sort_order,
                 created_by=self.context["request"].user,
             )
-        # create insight object
+        # create insight object here, so even on first access the counts can be
+        # incremented
         Insights.objects.create(reference_page=referencepage_instance)
         return referencepage_instance
 
