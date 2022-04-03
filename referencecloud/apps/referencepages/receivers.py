@@ -5,7 +5,7 @@ from .signals import asset_attach_detach
 
 @receiver(asset_attach_detach)
 def asset_attached_detached(sender, **kwargs):
-    reference_page = kwargs['reference_page']
+    reference_page = kwargs["reference_page"]
     sorted_assets = reference_page.referencepagecustomerasset_set.all().order_by(
         "sort_order"
     )

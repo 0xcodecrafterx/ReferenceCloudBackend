@@ -7,13 +7,13 @@ from rest_framework.generics import (
     RetrieveUpdateDestroyAPIView,
 )
 from rest_framework.response import Response
-from rest_framework.status import HTTP_204_NO_CONTENT
+from rest_framework.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .filters import ReferencePageFilter
-from .models import ReferencePage
+from .models import ReferencePage, ReferencePageCustomerAsset
 from .serializers import (
     ReferencePageCreateSerializer,
     ReferencePageCustomerAssetAttachSerializer,
@@ -21,6 +21,7 @@ from .serializers import (
     ReferencePageDetailSerializer,
     ReferencePageInsightDetailSerializer,
     ReferencePageListSerializer,
+    ReferencePageShareByEmailSerializer,
     ReferencePageUpdateSerializer,
 )
 from .signals import asset_attach_detach
@@ -124,15 +125,39 @@ class ReferencePageDetachAssetAPIView(DestroyAPIView):
     serializer_class = ReferencePageCustomerAssetDetachSerializer
 
     def get_queryset(self):
-        return ReferencePageCustomerAsset.objects.active().select_related('reference_page')
+        return ReferencePageCustomerAsset.objects.active().select_related(
+            "reference_page"
+        )
 
     def destroy(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data, many=True)
         serializer.is_valid(raise_exception=True)
-        external_ids = [d['external_id'] for d in serializer.data]
+        external_ids = [d["external_id"] for d in serializer.data]
         if external_ids:
-            items = self.get_queryset().filter(external_id__in=external_ids).only('external_id', 'reference_page')
+            items = (
+                self.get_queryset()
+                .filter(external_id__in=external_ids)
+                .only("external_id", "reference_page")
+            )
             for item in items:
                 item.delete()
-                asset_attach_detach.send(sender="customer_asset_detach", reference_page=item.reference_page)
+                asset_attach_detach.send(
+                    sender="customer_asset_detach", reference_page=item.reference_page
+                )
         return Response(status=HTTP_204_NO_CONTENT)
+
+
+class ReferencePageShareByEmailAPIView(CompanyMixin, CreateAPIView):
+    lookup_url_kwarg = "id"
+    lookup_field = "external_id"
+    authentication_classes = (IsAuthenticated,)
+    serializer_class = ReferencePageShareByEmailSerializer
+    queryset = ReferencePage.objects.active()
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.data["email"]
+        instance = self.get_object()
+        instance.share_by_email(email=email)
+        return Response({"message": "E-Mail Sent"}, status=HTTP_201_CREATED)

@@ -102,6 +102,9 @@ class ReferencePage(BaseModel):
         verbose_name = _("reference page")
         verbose_name_plural = _("reference pages")
 
+    def share_by_email(self, email):
+        pass
+
     def __repr__(self):
         """repr() for customer object."""
         return f"<ReferencePage: {self.external_id} - {self.name}>"

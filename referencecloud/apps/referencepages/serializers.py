@@ -1,7 +1,12 @@
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
-from referencecloud.apps.core.fields import CurrentCompanyDefault, CustomerAssetSlugRelatedField, ReferencePageSlugRelatedField, ReferencePageCustomerAssetSlugRelatedField
+from referencecloud.apps.core.fields import (
+    CurrentCompanyDefault,
+    CustomerAssetSlugRelatedField,
+    ReferencePageCustomerAssetSlugRelatedField,
+    ReferencePageSlugRelatedField,
+)
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
@@ -12,7 +17,7 @@ from .signals import asset_attach_detach
 
 class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
     customer_asset = CustomerAssetSlugRelatedField(
-        slug_field='external_id',
+        slug_field="external_id",
         queryset=CustomerAsset.objects.active(),
         required=True,
     )
@@ -30,7 +35,7 @@ class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
 
 class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
     customer_asset = CustomerAssetSlugRelatedField(
-        slug_field='external_id',
+        slug_field="external_id",
         queryset=CustomerAsset.objects.active(),
         required=False,
     )
@@ -58,17 +63,22 @@ class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
         ) = ReferencePageCustomerAsset.objects.update_or_create(
             customer_asset=customer_asset,
             reference_page=reference_page,
-            created_by=self.context['request'].user,
-            defaults={"sort_order": validated_data.get("sort_order"), "updated_by": self.context['request'].user},
+            created_by=self.context["request"].user,
+            defaults={
+                "sort_order": validated_data.get("sort_order"),
+                "updated_by": self.context["request"].user,
+            },
         )
-        asset_attach_detach.send(sender="customer_asset_attach", reference_page=reference_page)
+        asset_attach_detach.send(
+            sender="customer_asset_attach", reference_page=reference_page
+        )
         return referencepage_customer_asset
 
 
 class ReferencePageCustomerAssetDetachSerializer(serializers.ModelSerializer):
 
     external_id = ReferencePageCustomerAssetSlugRelatedField(
-        slug_field='external_id',
+        slug_field="external_id",
         queryset=ReferencePageCustomerAsset.objects.active(),
         required=False,
     )
@@ -208,3 +218,7 @@ class ReferencePageInsightDetailSerializer(BaseModelSerializer):
     class Meta:
         model = ReferencePage
         fields = ("page_view", "downloads")
+
+
+class ReferencePageShareByEmailSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=True)
