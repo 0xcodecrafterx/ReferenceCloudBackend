@@ -27,6 +27,7 @@ from referencecloud.apps.company import urls as company_urls
 from referencecloud.apps.customerassets import urls as customer_assets_urls
 from referencecloud.apps.customers import urls as customer_urls
 from referencecloud.apps.referencepages import urls as referencepages_urls
+from referencecloud.apps.referencepages.views import ReferencePageRetrieveAPIView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -35,6 +36,7 @@ urlpatterns = [
     path("api/v1/customers/", include(customer_urls)),
     path("api/v1/customerassets/", include(customer_assets_urls)),
     path("api/v1/referencepages/", include(referencepages_urls)),
+    path("api/v1/page/<uuid:id>/", ReferencePageRetrieveAPIView.as_view()),
 ]
 
 schema_view = get_schema_view(

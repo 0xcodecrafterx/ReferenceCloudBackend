@@ -100,6 +100,12 @@ class ReferencePage(BaseModel):
         """repr() for customer object."""
         return f"<ReferencePage: {self.external_id} - {self.name}>"
 
+    def update_insights(self):
+        """Update page views for a particular reference page."""
+        # TODO: can this be done in a better way?
+        self.insights.page_views += 1
+        self.insights.save(update_fields=["page_views"])
+
     __str__ = __repr__
 
 

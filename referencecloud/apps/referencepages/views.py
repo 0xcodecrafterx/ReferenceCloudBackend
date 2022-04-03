@@ -4,6 +4,7 @@ from rest_framework.generics import (
     RetrieveAPIView,
     RetrieveUpdateDestroyAPIView,
 )
+from rest_framework.response import Response
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
@@ -65,3 +66,28 @@ class ReferencePageInsightRetrieveAPIView(CompanyMixin, RetrieveAPIView):
     lookup_field = "external_id"
     serializer_class = ReferencePageInsightDetailSerializer
     queryset = ReferencePage.objects.active().select_related("insights")
+
+
+# Public API view
+# TODO: Change serializer as needed later, since we don't want any info leak
+class ReferencePageRetrieveAPIView(RetrieveAPIView):
+    """
+    This is used to get the public information to view for the reference page.
+
+    Increments the page view count everytime a page is accessed.
+    """
+
+    lookup_url_kwarg = "id"
+    lookup_field = "external_id"
+    serializer_class = ReferencePageDetailSerializer
+    queryset = ReferencePage.objects.active()
+    http_method_names = ("get",)
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("lead", "insights")
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        instance.update_insights()
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
