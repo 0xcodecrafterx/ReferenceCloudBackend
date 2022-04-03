@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
-from referencecloud.apps.core.fields import CurrentCompanyDefault
+from referencecloud.apps.core.fields import CurrentCompanyDefault, CustomerAssetSlugRelatedField, ReferencePageSlugRelatedField
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
@@ -11,8 +11,8 @@ from .signals import asset_attach_detach
 
 
 class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
-    customer_asset = serializers.SlugRelatedField(
-        slug_field="external_id",
+    customer_asset = CustomerAssetSlugRelatedField(
+        slug_field='external_id',
         queryset=CustomerAsset.objects.active(),
         required=True,
     )
@@ -26,19 +26,15 @@ class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
         super(ReferencePageCustomerAssetCreateSerializer, self).__init__(
             *args, **kwargs
         )
-        if hasattr(self, "initial_data"):
-            self.fields["customer_asset"].queryset = self.context[
-                "view"
-            ].request.user.company.company_assets.active()
 
 
 class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
-    customer_asset = serializers.SlugRelatedField(
-        slug_field="external_id",
+    customer_asset = CustomerAssetSlugRelatedField(
+        slug_field='external_id',
         queryset=CustomerAsset.objects.active(),
         required=False,
     )
-    reference_page = serializers.SlugRelatedField(
+    reference_page = ReferencePageSlugRelatedField(
         slug_field="external_id",
         queryset=ReferencePage.objects.active(),
         required=False,
@@ -52,15 +48,6 @@ class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
         _ = super(ReferencePageCustomerAssetAttachSerializer, self).__init__(
             *args, **kwargs
         )
-        if hasattr(self, "initial_data"):
-
-            self.fields["customer_asset"].queryset = self.context[
-                "view"
-            ].request.user.company.company_assets.active()
-
-            self.fields["reference_page"].queryset = self.context[
-                "view"
-            ].request.user.company.reference_pages.active()
 
     def create(self, validated_data):
         customer_asset = validated_data.get("customer_asset", None)
@@ -71,7 +58,8 @@ class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
         ) = ReferencePageCustomerAsset.objects.update_or_create(
             customer_asset=customer_asset,
             reference_page=reference_page,
-            defaults={"sort_order": validated_data.get("sort_order")},
+            created_by=self.context['request'].user,
+            defaults={"sort_order": validated_data.get("sort_order"), "updated_by": self.context['request'].user},
         )
         asset_attach_detach.send(sender=reference_page)
         return referencepage_customer_asset
@@ -164,7 +152,7 @@ class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
 
     class Meta:
         model = ReferencePageCustomerAsset
-        fields = ("customer_asset", "sort_order")
+        fields = ("external_id", "customer_asset", "sort_order")
 
 
 class ReferencePageDetailSerializer(BaseModelSerializer):

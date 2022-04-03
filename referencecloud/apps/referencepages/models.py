@@ -3,7 +3,7 @@ from django.db import models
 from django.utils.translation import gettext as _
 
 from phonenumber_field.modelfields import PhoneNumberField
-from safedelete.models import HARD_DELETE, SOFT_DELETE, SOFT_DELETE_CASCADE
+from safedelete.models import HARD_DELETE, SOFT_DELETE_CASCADE
 
 from referencecloud.apps.core.models import BaseModel
 
