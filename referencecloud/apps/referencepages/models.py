@@ -141,6 +141,27 @@ class ReferencePageCustomerAsset(BaseModel):
     __str__ = __repr__
 
 
+class Insights(BaseModel):
+    reference_page = models.OneToOneField(
+        "referencepages.ReferencePage",
+        on_delete=models.CASCADE,
+        help_text=_("ReferencePage these insights belong to"),
+        related_name="insights",
+    )
+    downloads = models.IntegerField(default=0)
+    page_views = models.IntegerField(default=0)
+
+    class Meta:
+        verbose_name = _("reference page insight")
+        verbose_name_plural = _("reference page insights")
+
+    def __repr__(self):
+        """repr() for Insights object."""
+        return f"<ReferencePageInsight: - {self.reference_page.external_id}>"
+
+    __str__ = __repr__
+
+
 class Lead(BaseModel):
     reference_page = models.OneToOneField(
         "referencepages.ReferencePage",
