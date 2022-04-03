@@ -7,10 +7,12 @@ from .views import (
     ReferencePageListCreateView,
     ReferencePageRetrieveUpdateDestroyAPIView,
     ReferencePageShareByEmailAPIView,
+    TemplateListView,
 )
 
 urlpatterns = [
     path("", ReferencePageListCreateView.as_view()),
+    path("templates/", TemplateListView.as_view()),
     path("<uuid:id>/", ReferencePageRetrieveUpdateDestroyAPIView.as_view()),
     path("<uuid:id>/insights/", ReferencePageInsightRetrieveAPIView.as_view()),
     path("<uuid:id>/attach/asset/", ReferencePageAttachAssetAPIView.as_view()),

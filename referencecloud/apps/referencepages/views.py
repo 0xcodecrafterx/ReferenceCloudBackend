@@ -2,6 +2,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import (
     CreateAPIView,
     DestroyAPIView,
+    ListAPIView,
     ListCreateAPIView,
     RetrieveAPIView,
     RetrieveUpdateDestroyAPIView,
@@ -13,7 +14,7 @@ from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .filters import ReferencePageFilter
-from .models import ReferencePage, ReferencePageCustomerAsset
+from .models import ReferencePage, ReferencePageCustomerAsset, Template
 from .serializers import (
     ReferencePageCreateSerializer,
     ReferencePageCustomerAssetAttachSerializer,
@@ -23,6 +24,7 @@ from .serializers import (
     ReferencePageListSerializer,
     ReferencePageShareByEmailSerializer,
     ReferencePageUpdateSerializer,
+    TemplateListSerializer,
 )
 from .signals import asset_attach_detach
 
@@ -150,7 +152,7 @@ class ReferencePageDetachAssetAPIView(DestroyAPIView):
 class ReferencePageShareByEmailAPIView(CompanyMixin, CreateAPIView):
     lookup_url_kwarg = "id"
     lookup_field = "external_id"
-    authentication_classes = (IsAuthenticated,)
+    permission_classes = (IsAuthenticated,)
     serializer_class = ReferencePageShareByEmailSerializer
     queryset = ReferencePage.objects.active()
 
@@ -161,3 +163,9 @@ class ReferencePageShareByEmailAPIView(CompanyMixin, CreateAPIView):
         instance = self.get_object()
         instance.share_by_email(email=email)
         return Response({"message": "E-Mail Sent"}, status=HTTP_201_CREATED)
+
+
+class TemplateListView(ListAPIView):
+    queryset = Template.objects.active()
+    permission_classes = (IsAuthenticated,)
+    serializer_class = TemplateListSerializer

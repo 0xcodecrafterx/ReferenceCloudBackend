@@ -222,3 +222,9 @@ class ReferencePageInsightDetailSerializer(BaseModelSerializer):
 
 class ReferencePageShareByEmailSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
+
+
+class TemplateListSerializer(BaseModelSerializer):
+    class Meta:
+        model = Template
+        fields = ("external_id", "name")
