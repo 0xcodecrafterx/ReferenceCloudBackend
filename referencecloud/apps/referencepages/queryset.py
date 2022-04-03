@@ -7,3 +7,7 @@ class TemplateQuerySet(BaseQuerySet):
 
 class ReferencePageQuerySet(BaseQuerySet):
     pass
+
+
+class ReferencePageCustomerAssetQuerySet(BaseQuerySet):
+    pass

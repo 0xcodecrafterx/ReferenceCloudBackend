@@ -1,10 +1,13 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import (
+    CreateAPIView,
+    DestroyAPIView,
     ListCreateAPIView,
     RetrieveAPIView,
     RetrieveUpdateDestroyAPIView,
 )
 from rest_framework.response import Response
+from rest_framework.status import HTTP_204_NO_CONTENT
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
@@ -13,11 +16,14 @@ from .filters import ReferencePageFilter
 from .models import ReferencePage
 from .serializers import (
     ReferencePageCreateSerializer,
+    ReferencePageCustomerAssetAttachSerializer,
+    ReferencePageCustomerAssetDetachSerializer,
     ReferencePageDetailSerializer,
     ReferencePageInsightDetailSerializer,
     ReferencePageListSerializer,
     ReferencePageUpdateSerializer,
 )
+from .signals import asset_attach_detach
 
 
 class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
@@ -45,6 +51,7 @@ class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
 class ReferencePageRetrieveUpdateDestroyAPIView(
     CompanyMixin, RetrieveUpdateDestroyAPIView
 ):
+
     lookup_url_kwarg = "id"
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
@@ -91,3 +98,41 @@ class ReferencePageRetrieveAPIView(RetrieveAPIView):
         instance.update_insights()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
+
+
+class ReferencePageAttachAssetAPIView(CreateAPIView):
+    queryset = ReferencePage.objects.active()
+    serializer_class = ReferencePageCustomerAssetAttachSerializer
+    lookup_url_kwarg = "id"
+    lookup_field = "external_id"
+
+    def get_serializer(self, *args, **kwargs):
+        """if an array is passed, set serializer to many"""
+        kwargs["many"] = True
+        serializer_class = self.get_serializer_class()
+        kwargs["context"] = self.get_serializer_context()
+        data = self.request.data.copy()
+        if isinstance(data, list):
+            [
+                d.update({"reference_page": str(self.get_object().external_id)})
+                for d in data
+            ]
+        return serializer_class(*args, **kwargs)
+
+
+class ReferencePageDetachAssetAPIView(DestroyAPIView):
+    serializer_class = ReferencePageCustomerAssetDetachSerializer
+
+    def get_queryset(self):
+        return ReferencePageCustomerAsset.objects.active().select_related('reference_page')
+
+    def destroy(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data, many=True)
+        serializer.is_valid(raise_exception=True)
+        external_ids = [d['external_id'] for d in serializer.data]
+        if external_ids:
+            items = self.get_queryset().filter(external_id__in=external_ids).only('external_id', 'reference_page')
+            for item in items:
+                item.delete()
+                asset_attach_detach.send(sender="customer_asset_detach", reference_page=item.reference_page)
+        return Response(status=HTTP_204_NO_CONTENT)

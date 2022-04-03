@@ -7,7 +7,11 @@ from safedelete.models import HARD_DELETE, SOFT_DELETE_CASCADE
 
 from referencecloud.apps.core.models import BaseModel
 
-from .queryset import ReferencePageQuerySet, TemplateQuerySet
+from .queryset import (
+    ReferencePageCustomerAssetQuerySet,
+    ReferencePageQuerySet,
+    TemplateQuerySet,
+)
 from .utils import banner_file_path, lead_image_path
 
 
@@ -46,6 +50,7 @@ class ReferencePage(BaseModel):
         related_name=_("reference_pages"),
         # do not delete ReferencePage when company is deleted, mark them is_active=False
     )
+
     banner_file = models.FileField(
         upload_to=banner_file_path,
         max_length=512,
@@ -90,6 +95,7 @@ class ReferencePage(BaseModel):
         through="ReferencePageCustomerAsset",
     )
     objects = ReferencePageQuerySet.as_manager()
+
     _safedelete_policy = SOFT_DELETE_CASCADE
 
     class Meta:
@@ -135,6 +141,12 @@ class ReferencePageCustomerAsset(BaseModel):
     )
 
     _safedelete_policy = HARD_DELETE
+
+    objects = ReferencePageCustomerAssetQuerySet.as_manager()
+
+    def delete(self, force_policy=None, **kwargs):
+        force_policy = self._safedelete_policy
+        super(ReferencePageCustomerAsset, self).delete(force_policy, **kwargs)
 
     class Meta:
         verbose_name = _("reference page customer asset")
@@ -183,6 +195,7 @@ class Lead(BaseModel):
         null=True,
         validators=[validate_image_file_extension],
     )
+
     email = models.EmailField(_("email address"))
     phone_number = PhoneNumberField(blank=True)
 
