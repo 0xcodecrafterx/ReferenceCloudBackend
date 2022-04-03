@@ -61,7 +61,7 @@ class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
             created_by=self.context['request'].user,
             defaults={"sort_order": validated_data.get("sort_order"), "updated_by": self.context['request'].user},
         )
-        asset_attach_detach.send(sender=reference_page)
+        asset_attach_detach.send(sender="customer_asset_attach", reference_page=reference_page)
         return referencepage_customer_asset
 
 

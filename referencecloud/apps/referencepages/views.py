@@ -145,7 +145,7 @@ class ReferencePageDetachAssetAPIView(DestroyAPIView):
         serializer.is_valid(raise_exception=True)
         instance = self.get_object()
         self.perform_destroy(instance, serializer)
-        asset_attach_detach.send(sender=instance)
+        asset_attach_detach.send(sender="customer_asset_detach", reference_page=instance)
         return Response(status=HTTP_204_NO_CONTENT)
 
     def perform_destroy(self, instance, serializer):
