@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.db.models import Prefetch
+from django.utils import timezone
 
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
@@ -204,3 +207,34 @@ class CustomerAssetSearchView(CompanyMixin, ListAPIView):
         "title",
         "customer__name",
     ]
+
+
+class CustomerAssetInsightsView(APIView):
+    """List of dashboard insights."""
+
+    http_method_names = ("get",)
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, *args, **kwargs):
+        """Get the asset count created in the last 30 days."""
+        previous_30_days = timezone.now() - timedelta(days=30)
+        customer_asset_counts = (
+            CustomerAsset.objects.filter(
+                company=request.user.company_id, created_at__gte=previous_30_days
+            )
+            .insights_by_asset_type()
+            .values_list("asset_type", "total")
+        )
+        # the key is asset_type id and the value is total count
+        customer_asset_counts = dict(customer_asset_counts)
+
+        return Response(
+            data=[
+                {
+                    "asset_type_name": name,
+                    "total": customer_asset_counts.get(asset_type_id, 0),
+                }
+                for asset_type_id, name in CustomerAsset.AssetType.choices
+            ],
+            status=HTTP_200_OK,
+        )

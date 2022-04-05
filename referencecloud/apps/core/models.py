@@ -1,5 +1,3 @@
-import binascii
-import os
 import uuid
 
 from django.conf import settings
@@ -7,9 +5,6 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from rest_framework.authtoken.models import Token
-from safedelete import models as safedelete_models
-from safedelete.config import FIELD_NAME
 from safedelete.models import SafeDeleteModel
 
 
