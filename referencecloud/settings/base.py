@@ -5,6 +5,12 @@ from decouple import Csv, config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# ==============================================================================
+# FIRST-PARTY SETTINGS
+# ==============================================================================
+
+RC_ENVIRONMENT = config("RC_ENVIRONMENT", default="dev")
+
 
 # ==============================================================================
 # CORE SETTINGS
@@ -153,16 +159,7 @@ TEMPLATES = [
     },
 ]
 
-# ==============================================================================
-# STORAGE SETTINGS
-# ==============================================================================
 
-DEFAULT_FILE_STORAGE = 'referencecloud.apps.core.custom_storage.PublicMediaStorage'
-STATICFILES_STORAGE = 'referencecloud.apps.core.custom_storage.StaticStorage'
-AWS_S3_REGION_NAME = config("AWS_S3_REGION_NAME", default="")
-AWS_S3_ENDPOINT_URL = config("AWS_S3_ENDPOINT_URL", default="")
-AWS_ACCESS_KEY_ID = config("AWS_ACCESS_KEY_ID", default="")
-AWS_SECRET_ACCESS_KEY = config("AWS_SECRET_ACCESS_KEY", default="")
 
 # ==============================================================================
 # DATABASES SETTINGS
@@ -231,9 +228,6 @@ CUSTOM_TIME_FORMAT = "%H:%M %Z"
 # STATIC FILES SETTINGS
 # ==============================================================================
 
-STATIC_URL = "/static/"
-
-STATIC_ROOT = BASE_DIR.parent.parent / "static"
 
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
@@ -249,13 +243,26 @@ SOCIALACCOUNT_ADAPTER = (
 
 DOMAIN_PROTOCOL = "http"
 DOMAIN_NAME = "localhost:8000"
+
 # ==============================================================================
-# MEDIA FILES SETTINGS
+# STORAGE SETTINGS, MEDIA FILES SETTINGS
 # ==============================================================================
 
-MEDIA_URL = "/media/"
+if RC_ENVIRONMENT != "dev":
+    AWS_S3_REGION_NAME = config("AWS_S3_REGION_NAME", default="")
+    AWS_S3_ENDPOINT_URL = config("AWS_S3_ENDPOINT_URL", default="")
+    AWS_ACCESS_KEY_ID = config("AWS_ACCESS_KEY_ID", default="")
+    AWS_SECRET_ACCESS_KEY = config("AWS_SECRET_ACCESS_KEY", default="")
+    DEFAULT_FILE_STORAGE = 'referencecloud.apps.core.custom_storage.PublicMediaStorage'
+    STATICFILES_STORAGE = 'referencecloud.apps.core.custom_storage.StaticStorage'
+    STATIC_URL = f'https://{AWS_S3_ENDPOINT_URL}/static/'
+    MEDIA_URL = '{}/{}/'.format(AWS_S3_ENDPOINT_URL, 'media')
+else:
+    MEDIA_URL = "/media/"
+    MEDIA_ROOT = BASE_DIR.parent.parent / "media"
+    STATIC_URL = "static/"
+    STATIC_ROOT = BASE_DIR.parent.parent / "static"
 
-MEDIA_ROOT = BASE_DIR.parent.parent / "media"
 
 # image paths
 USER_PROFILE_BASE_PATH = "user_profile"
@@ -292,8 +299,3 @@ SWAGGER_SETTINGS = {"USE_SESSION_AUTH": True}
 # django safe-delete settings
 SAFE_DELETE_FIELD_NAME = "deleted_on"
 CUSTOM_SAFE_DELETE_FIELD_NAME = "is_active"
-# ==============================================================================
-# FIRST-PARTY SETTINGS
-# ==============================================================================
-
-RC_ENVIRONMENT = config("RC_ENVIRONMENT", default="dev")
