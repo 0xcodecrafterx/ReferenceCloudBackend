@@ -3,12 +3,14 @@ from django.urls import path
 from .views import (
     CompanyCreateView,
     CompanyIndustryListView,
+    CompanyPlanInfoView,
     CompanyRetrieveUpdateView,
     CompanySizeListView,
 )
 
 urlpatterns = [
     path("", CompanyCreateView.as_view()),
+    path("plan/", CompanyPlanInfoView.as_view()),
     path("<uuid:id>/", CompanyRetrieveUpdateView.as_view()),
     # views with static data
     path("industry/", CompanyIndustryListView.as_view()),
