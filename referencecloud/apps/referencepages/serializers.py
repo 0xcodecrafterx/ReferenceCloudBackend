@@ -10,6 +10,7 @@ from referencecloud.apps.core.fields import (
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
+from referencecloud.apps.accounts.serializers import UserDetailSerializer
 
 from .models import Insights, Lead, ReferencePage, ReferencePageCustomerAsset, Template
 from .signals import asset_attach_detach
@@ -174,6 +175,7 @@ class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
 
 class ReferencePageDetailSerializer(BaseModelSerializer):
     lead = LeadSerializer()
+    creator = UserDetailSerializer(source="created_by")
     assets = ReferencePageCustomerAssetListSerializer(
         many=True, source="referencepagecustomerasset_set"
     )
@@ -189,6 +191,7 @@ class ReferencePageDetailSerializer(BaseModelSerializer):
             "custom_data",
             "assets",
             "lead",
+            "creator"
         )
 
 
