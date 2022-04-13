@@ -287,3 +287,6 @@ CUSTOM_SAFE_DELETE_FIELD_NAME = "is_active"
 # ==============================================================================
 
 RC_ENVIRONMENT = config("RC_ENVIRONMENT", default="dev")
+
+# this is for the MVP
+ASSET_COUNT = 1000
