@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "referencecloud.apps.customers",
     "referencecloud.apps.customerassets",
     "referencecloud.apps.referencepages",
+    "referencecloud.apps.notifications",
 ]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

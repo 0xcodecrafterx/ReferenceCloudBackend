@@ -114,6 +114,7 @@ class ReferencePageRetrieveAPIView(RetrieveAPIView):
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         instance.update_insights()
+        instance.create_notification()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
 
