@@ -218,21 +218,32 @@ class CustomerAssetInsightsView(APIView):
     def get(self, request, *args, **kwargs):
         """Get the asset count created in the last 30 days."""
         previous_30_days = timezone.now() - timedelta(days=30)
-        customer_asset_counts = (
-            CustomerAsset.objects.filter(
-                company=request.user.company_id, created_at__gte=previous_30_days
-            )
+        # note that we don't take active assets here
+        # this is because when you calculate the difference
+        customer_asset_counts_earlier = (
+            CustomerAsset.objects
+            .filter(company=request.user.company_id, created_at__gte=previous_30_days)
             .insights_by_asset_type()
             .values_list("asset_type", "total")
         )
         # the key is asset_type id and the value is total count
-        customer_asset_counts = dict(customer_asset_counts)
+        customer_asset_counts_earlier = dict(customer_asset_counts_earlier)
+        customer_asset_counts_today = (
+            CustomerAsset.objects.active()
+            .filter(company=request.user.company_id)
+            .insights_by_asset_type()
+            .values_list("asset_type", "total")
+        )
+        # the key is asset_type id and the value is total count
+        customer_asset_counts_today = dict(customer_asset_counts_today)
 
         return Response(
             data=[
                 {
                     "asset_type_name": name,
-                    "total": customer_asset_counts.get(asset_type_id, 0),
+                    "total": customer_asset_counts_today.get(asset_type_id, 0),
+                    "change": customer_asset_counts_today.get(asset_type_id, 0)
+                    - customer_asset_counts_earlier.get(asset_type_id, 0),
                 }
                 for asset_type_id, name in CustomerAsset.AssetType.choices
             ],
