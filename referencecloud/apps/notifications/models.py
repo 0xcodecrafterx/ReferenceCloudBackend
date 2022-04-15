@@ -1,0 +1,19 @@
+from django.db import models
+from django.utils.translation import gettext as _
+
+# Create your models here.
+from referencecloud.apps.core.models import BaseModel
+
+
+class Notification(BaseModel):
+    class NotiType(models.IntegerChoices):
+        Viewed = 1, _("Viewed")
+
+    reference_page = models.ForeignKey(
+        "referencepages.ReferencePage",
+        on_delete=models.CASCADE,
+        help_text=_("ReferencePage this notification belongs to"),
+        related_name="notifications",
+    )
+    noti_type = models.IntegerField(default=NotiType.Viewed)
+    read = models.BooleanField(default=False)
