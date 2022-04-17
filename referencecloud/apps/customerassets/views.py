@@ -1,8 +1,10 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
+from typing import Dict, List
 
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch, QuerySet
 from django.utils import timezone
 
+from dateutil.relativedelta import relativedelta
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 from rest_framework.generics import (
@@ -221,8 +223,9 @@ class CustomerAssetInsightsView(APIView):
         # note that we don't take active assets here
         # this is because when you calculate the difference
         customer_asset_counts_earlier = (
-            CustomerAsset.objects
-            .filter(company=request.user.company_id, created_at__gte=previous_30_days)
+            CustomerAsset.objects.filter(
+                company=request.user.company_id, created_at__gte=previous_30_days
+            )
             .insights_by_asset_type()
             .values_list("asset_type", "total")
         )
@@ -247,5 +250,57 @@ class CustomerAssetInsightsView(APIView):
                 }
                 for asset_type_id, name in CustomerAsset.AssetType.choices
             ],
+            status=HTTP_200_OK,
+        )
+
+
+class CustomerAssetDashboardSummaryView(APIView):
+    """
+    Dashboard summary for customer assets.
+
+    Get the asset count created in the last 2 years till now grouped by month and year
+    """
+
+    http_method_names = ("get",)
+    permission_classes = (IsAuthenticated,)
+
+    def _form_response(self, from_date: datetime, queryset: QuerySet) -> Dict:
+        response_dict = self._get_response_dict(from_date)
+
+        for item in queryset:
+            response_dict[
+                f"{item['created_at__year']},{item['created_at__month']}"
+            ] = item["total"]
+
+        return response_dict
+
+    def _get_response_dict(self, from_date: datetime) -> Dict:
+        # we need to generate a dict with all years and months from: from_date
+        # Since we're doing it for 2 years, we need a list of 24 items
+        response_data = {}
+        for count in range(25):  # total 24
+            calculated_date = from_date + relativedelta(months=count)
+            response_data[f"{calculated_date.year},{calculated_date.month}"] = 0
+
+        return response_data
+
+    def get(self, request, *args, **kwargs):
+        previous_2_years = (timezone.now() - relativedelta(years=2)).replace(
+            day=1, hour=0, minute=0, second=0, microsecond=0
+        )
+        # not taking active assets since customer would like to see the total assets
+        # that month
+        # TODO: maybe subject to change, ask PM
+        customer_asset_counts = (
+            CustomerAsset.objects.filter(
+                company=request.user.company_id, created_at__gte=previous_2_years
+            )
+            .values("created_at__year", "created_at__month")
+            .annotate(total=Count("id"))
+            .order_by("created_at__month", "created_at__year")
+        )
+
+        return Response(
+            data=self._form_response(previous_2_years, customer_asset_counts),
             status=HTTP_200_OK,
         )
