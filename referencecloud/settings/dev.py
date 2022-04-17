@@ -18,8 +18,13 @@ ALLOWED_HOSTS = ["*"]
 # For demo purposes only. Use a white list in the real world in production.py
 CORS_ORIGIN_ALLOW_ALL = True
 
-SITE_ID = 4
+SITE_ID = 3
 # ==============================================================================
 # EMAIL SETTINGS
 # ==============================================================================
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR.parent.parent / "media"
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR.parent.parent / "static"
