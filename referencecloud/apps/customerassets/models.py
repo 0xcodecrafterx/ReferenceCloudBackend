@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.utils.translation import gettext as _
+from django.core.files.storage import default_storage
 
 from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
@@ -192,7 +193,7 @@ class CustomerAsset(BaseModel):
             return
 
         file_path = self.case_study.asset_file.name
-        file = open(os.path.join(settings.MEDIA_ROOT, file_path), "rb")
+        file = default_storage.open(file_path, "rb")
         # TODO: change to in_memory=settings.DEBUG once ready for production
         file = parse_pdf(file, in_memory=True)
         if file:
