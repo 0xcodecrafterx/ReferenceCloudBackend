@@ -3,7 +3,6 @@ from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
 
-from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .models import Company
@@ -55,5 +54,25 @@ class CompanySizeListView(APIView):
             data=[
                 {"name": name, "value": value} for value, name in Company.Size.choices
             ],
+            status=HTTP_200_OK,
+        )
+
+
+class CompanyPlanInfoView(APIView):
+    """
+    Company plan information GET view.
+    This is used on the dashboard to show allowed and current asset count.
+    """
+
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, *args, **kwargs):
+        company = request.user.company
+
+        return Response(
+            data={
+                "total": company.company_assets.active().count(),
+                "allowed": company.allowed_asset_count,
+            },
             status=HTTP_200_OK,
         )

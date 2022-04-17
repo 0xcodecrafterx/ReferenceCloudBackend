@@ -291,3 +291,12 @@ SWAGGER_SETTINGS = {"USE_SESSION_AUTH": True}
 # django safe-delete settings
 SAFE_DELETE_FIELD_NAME = "deleted_on"
 CUSTOM_SAFE_DELETE_FIELD_NAME = "is_active"
+# ==============================================================================
+# FIRST-PARTY SETTINGS
+# ==============================================================================
+
+RC_ENVIRONMENT = config("RC_ENVIRONMENT", default="dev")
+
+# this is for the MVP
+ASSET_COUNT = 1000
+

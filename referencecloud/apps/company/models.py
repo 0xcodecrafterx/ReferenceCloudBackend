@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext as _
 
@@ -195,6 +196,14 @@ class Company(BaseModel):
     )
 
     objects = CompanyQuerySet.as_manager()
+
+    @property
+    def allowed_asset_count(self):
+        """
+        This can later be replaced by a subscription model latest.
+        :return: int count of customer assets this customer is allowed
+        """
+        return settings.ASSET_COUNT
 
     class Meta:
         verbose_name = _("company")
