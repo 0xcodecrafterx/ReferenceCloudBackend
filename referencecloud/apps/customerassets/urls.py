@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     AssetTypeListView,
+    CustomerAssetDashboardSummaryView,
     CustomerAssetHistoryView,
     CustomerAssetInsightsView,
     CustomerAssetListCreateView,
@@ -15,6 +16,7 @@ from .views import (
 urlpatterns = [
     path("", CustomerAssetListCreateView.as_view()),
     path("insights/", CustomerAssetInsightsView.as_view()),
+    path("summary/", CustomerAssetDashboardSummaryView.as_view()),
     path("search/", CustomerAssetSearchView.as_view()),
     path("search/global", CustomerAssetGlobalSearchView.as_view()),
     path("<uuid:id>/", CustomerAssetRetrieveUpdateDestroyAPIView.as_view()),
