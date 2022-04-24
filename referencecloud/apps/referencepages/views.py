@@ -1,3 +1,5 @@
+from django.db.models import Sum
+
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import (
     CreateAPIView,
@@ -8,13 +10,14 @@ from rest_framework.generics import (
     RetrieveUpdateDestroyAPIView,
 )
 from rest_framework.response import Response
-from rest_framework.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT
+from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT
+from rest_framework.views import APIView
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 from .filters import ReferencePageFilter
-from .models import ReferencePage, ReferencePageCustomerAsset, Template
+from .models import Insights, ReferencePage, ReferencePageCustomerAsset, Template
 from .serializers import (
     ReferencePageCreateSerializer,
     ReferencePageCustomerAssetAttachSerializer,
@@ -76,6 +79,20 @@ class ReferencePageInsightRetrieveAPIView(CompanyMixin, RetrieveAPIView):
     lookup_field = "external_id"
     serializer_class = ReferencePageInsightDetailSerializer
     queryset = ReferencePage.objects.active().select_related("insights")
+
+
+class ReferencePageInsightsAPIView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, *args, **kwargs):
+        queryset = Insights.objects.filter(
+            reference_page__company_id=request.user.company_id
+        ).aggregate(page_views=Sum("page_views"), downloads=Sum("downloads"))
+
+        return Response(
+            data=queryset,
+            status=HTTP_200_OK,
+        )
 
 
 # Public API view
