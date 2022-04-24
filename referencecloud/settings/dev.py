@@ -27,4 +27,4 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR.parent.parent / "static"
 
 DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
-STATICFILES_STORAGE = "django.core.files.storage.FileSystemStorage"
+STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"

@@ -17,3 +17,9 @@ class Notification(BaseModel):
     )
     noti_type = models.IntegerField(default=NotiType.Viewed)
     read = models.BooleanField(default=False)
+
+    def __repr__(self):
+        """repr() for Insights object."""
+        return f"<Notification: - {self.reference_page.external_id}>"
+
+    __str__ = __repr__
