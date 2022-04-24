@@ -94,6 +94,14 @@ class ReferencePage(BaseModel):
         "customerassets.CustomerAsset",
         through="ReferencePageCustomerAsset",
     )
+    customer = models.ForeignKey(
+        "customers.Customer",
+        null=True,
+        blank=True,
+        related_name="created_reference_pages",
+        on_delete=models.CASCADE,
+        help_text=_("Customer for whom the reference page is."),
+    )
     objects = ReferencePageQuerySet.as_manager()
 
     _safedelete_policy = SOFT_DELETE_CASCADE
@@ -179,39 +187,5 @@ class Insights(BaseModel):
     def __repr__(self):
         """repr() for Insights object."""
         return f"<ReferencePageInsight: - {self.reference_page.external_id}>"
-
-    __str__ = __repr__
-
-
-class Lead(BaseModel):
-    reference_page = models.OneToOneField(
-        "referencepages.ReferencePage",
-        on_delete=models.CASCADE,
-        help_text=_("ReferencePage this lead belongs to"),
-        related_name="lead",
-    )
-    first_name = models.CharField(max_length=255, null=True, blank=True)
-    last_name = models.CharField(max_length=255, null=True, blank=True)
-    avatar = models.ImageField(
-        upload_to=lead_image_path,
-        blank=True,
-        null=True,
-        validators=[validate_image_file_extension],
-    )
-
-    email = models.EmailField(_("email address"))
-    phone_number = PhoneNumberField(blank=True)
-
-    class Meta:
-        verbose_name = _("lead")
-        verbose_name_plural = _("leads")
-
-    def __repr__(self):
-        """repr() for customer object."""
-        return f"<Lead: {self.full_name} - {self.external_id}>"
-
-    @property
-    def full_name(self):
-        return f"{self.first_name} {self.last_name}".strip().capitalize()
 
     __str__ = __repr__

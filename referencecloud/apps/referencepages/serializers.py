@@ -11,8 +11,9 @@ from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
 
-from .models import Insights, Lead, ReferencePage, ReferencePageCustomerAsset, Template
+from .models import Insights, ReferencePage, ReferencePageCustomerAsset, Template
 from .signals import asset_attach_detach
+from ..customers.models import Customer
 
 
 class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
@@ -88,23 +89,19 @@ class ReferencePageCustomerAssetDetachSerializer(serializers.ModelSerializer):
         fields = ("external_id",)
 
 
-class LeadSerializer(serializers.ModelSerializer):
-    first_name = serializers.CharField(required=True)
-
-    class Meta:
-        model = Lead
-        fields = ("first_name", "last_name", "avatar", "phone_number", "email")
-
-
 class ReferencePageCreateSerializer(BaseModelSerializer):
     company = serializers.HiddenField(default=CurrentCompanyDefault())
     assets = ReferencePageCustomerAssetCreateSerializer(
         many=True, write_only=True, required=False
     )
-    lead = LeadSerializer(write_only=True, required=False)
     template = serializers.SlugRelatedField(
         slug_field="external_id",
         queryset=Template.objects.active(),
+        required=True,
+    )
+    customer = serializers.SlugRelatedField(
+        slug_field="external_id",
+        queryset=Customer.objects.active(),
         required=True,
     )
     created_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
@@ -119,18 +116,15 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
             "template",
             "custom_data",
             "assets",
-            "lead",
+            "customer",
             "created_by",
         )
 
     def create(self, validated_data):
         assets = validated_data.pop("assets", [])
-        lead = validated_data.pop("lead", {})
         referencepage_instance = super(ReferencePageCreateSerializer, self).create(
             validated_data
         )
-        lead.update({"reference_page": referencepage_instance})
-        Lead.objects.create(**lead)
 
         for asset in assets:
             customer_asset = asset.get("customer_asset")
@@ -150,7 +144,7 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
 
 
 class ReferencePageListSerializer(BaseModelSerializer):
-    prospect = serializers.CharField(source="lead.full_name")
+    customer = serializers.CharField(source="customer.full_name")
     template = serializers.CharField(source="template.external_id")
 
     class Meta:
@@ -159,7 +153,7 @@ class ReferencePageListSerializer(BaseModelSerializer):
             "external_id",
             "name",
             "template",
-            "prospect",
+            "customer",
             "created_at",
         )
 
@@ -173,7 +167,7 @@ class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
 
 
 class ReferencePageDetailSerializer(BaseModelSerializer):
-    lead = LeadSerializer()
+    customer = serializers.CharField(source="customer.full_name")
     assets = ReferencePageCustomerAssetListSerializer(
         many=True, source="referencepagecustomerasset_set"
     )
@@ -188,16 +182,15 @@ class ReferencePageDetailSerializer(BaseModelSerializer):
             "template_id",
             "custom_data",
             "assets",
-            "lead",
+            "customer",
         )
 
 
 class ReferencePageUpdateSerializer(BaseModelSerializer):
-    lead = LeadSerializer(write_only=True, required=False)
 
     class Meta:
         model = ReferencePage
-        fields = ("name", "banner_title", "banner_file", "lead")
+        fields = ("name", "banner_title", "banner_file", "customer")
 
     def update(self, instance, validated_data):
         lead = validated_data.pop("lead", {})
@@ -205,8 +198,6 @@ class ReferencePageUpdateSerializer(BaseModelSerializer):
         referencepage_instance = super(ReferencePageUpdateSerializer, self).update(
             instance, validated_data
         )
-        if lead:
-            Lead.objects.filter(reference_page=referencepage_instance).update(**lead)
 
         return referencepage_instance
 
