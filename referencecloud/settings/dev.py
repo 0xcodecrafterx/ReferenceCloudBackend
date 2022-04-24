@@ -1,11 +1,8 @@
 # flake8: noqa
-import os
 import socket
 
 from .base import *
 
-# debug_toolbar
-# https://django-debug-toolbar.readthedocs.io/en/latest/installation.html#configure-internal-ips
 INSTALLED_APPS += ["debug_toolbar"]
 
 MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
@@ -28,3 +25,6 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR.parent.parent / "media"
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR.parent.parent / "static"
+
+DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
+STATICFILES_STORAGE = "django.core.files.storage.FileSystemStorage"

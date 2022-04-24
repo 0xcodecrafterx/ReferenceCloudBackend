@@ -158,7 +158,6 @@ TEMPLATES = [
 ]
 
 
-
 # ==============================================================================
 # DATABASES SETTINGS
 # ==============================================================================
@@ -250,10 +249,10 @@ AWS_S3_REGION_NAME = config("AWS_S3_REGION_NAME", default="")
 AWS_S3_ENDPOINT_URL = config("AWS_S3_ENDPOINT_URL", default="")
 AWS_ACCESS_KEY_ID = config("AWS_ACCESS_KEY_ID", default="")
 AWS_SECRET_ACCESS_KEY = config("AWS_SECRET_ACCESS_KEY", default="")
-DEFAULT_FILE_STORAGE = 'referencecloud.apps.core.custom_storage.PublicMediaStorage'
-STATICFILES_STORAGE = 'referencecloud.apps.core.custom_storage.StaticStorage'
-STATIC_URL = f'https://{AWS_S3_ENDPOINT_URL}/static/'
-MEDIA_URL = '{}/{}/'.format(AWS_S3_ENDPOINT_URL, 'media')
+DEFAULT_FILE_STORAGE = "referencecloud.apps.core.custom_storage.PublicMediaStorage"
+STATICFILES_STORAGE = "referencecloud.apps.core.custom_storage.StaticStorage"
+STATIC_URL = f"https://{AWS_S3_ENDPOINT_URL}/static/"
+MEDIA_URL = "{}/{}/".format(AWS_S3_ENDPOINT_URL, "media")
 
 
 # image paths
@@ -299,4 +298,3 @@ RC_ENVIRONMENT = config("RC_ENVIRONMENT", default="dev")
 
 # this is for the MVP
 ASSET_COUNT = 1000
-
