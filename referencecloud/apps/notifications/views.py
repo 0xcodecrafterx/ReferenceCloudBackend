@@ -21,6 +21,7 @@ class NotificationMarkReadApiView(CreateAPIView):
     """
     Api End point to mark unread notification as read
     """
+    permission_classes = (IsAuthenticated,)
 
     def post(self, *args, **kwargs):
         Notification.objects.filter(read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id).update(read=True)
