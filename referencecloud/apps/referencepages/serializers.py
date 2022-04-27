@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
+from referencecloud.apps.accounts.serializers import UserDetailSerializer
 from referencecloud.apps.core.fields import (
     CurrentCompanyDefault,
     CustomerAssetSlugRelatedField,
@@ -10,7 +11,6 @@ from referencecloud.apps.core.fields import (
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
-from referencecloud.apps.accounts.serializers import UserDetailSerializer
 
 from .models import Insights, Lead, ReferencePage, ReferencePageCustomerAsset, Template
 from .signals import asset_attach_detach
@@ -191,7 +191,7 @@ class ReferencePageDetailSerializer(BaseModelSerializer):
             "custom_data",
             "assets",
             "lead",
-            "creator"
+            "creator",
         )
 
 
@@ -231,3 +231,11 @@ class TemplateListSerializer(BaseModelSerializer):
     class Meta:
         model = Template
         fields = ("external_id", "name")
+
+
+class ReferencePageHistorySerializer(BaseModelSerializer):
+    created_by = serializers.CharField(source="created_by.get_full_name")
+
+    class Meta:
+        model = ReferencePage
+        fields = ("external_id", "name", "created_by", "created_at")

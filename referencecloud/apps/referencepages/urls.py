@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     ReferencePageAttachAssetAPIView,
     ReferencePageDetachAssetAPIView,
+    ReferencePageHistoryAPIView,
     ReferencePageInsightRetrieveAPIView,
     ReferencePageInsightsAPIView,
     ReferencePageListCreateView,
@@ -14,6 +15,7 @@ from .views import (
 urlpatterns = [
     path("", ReferencePageListCreateView.as_view()),
     path("templates/", TemplateListView.as_view()),
+    path("history/", ReferencePageHistoryAPIView.as_view()),
     path("<uuid:id>/", ReferencePageRetrieveUpdateDestroyAPIView.as_view()),
     path("<uuid:id>/insights/", ReferencePageInsightRetrieveAPIView.as_view()),
     path("insights/", ReferencePageInsightsAPIView.as_view()),

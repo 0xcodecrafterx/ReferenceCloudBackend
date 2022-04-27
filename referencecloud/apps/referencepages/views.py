@@ -23,6 +23,7 @@ from .serializers import (
     ReferencePageCustomerAssetAttachSerializer,
     ReferencePageCustomerAssetDetachSerializer,
     ReferencePageDetailSerializer,
+    ReferencePageHistorySerializer,
     ReferencePageInsightDetailSerializer,
     ReferencePageListSerializer,
     ReferencePageShareByEmailSerializer,
@@ -186,3 +187,9 @@ class TemplateListView(ListAPIView):
     queryset = Template.objects.active()
     permission_classes = (IsAuthenticated,)
     serializer_class = TemplateListSerializer
+
+
+class ReferencePageHistoryAPIView(CompanyMixin, ListAPIView):
+    queryset = ReferencePage.objects.active().order_by("-created_at")
+    serializer_class = ReferencePageHistorySerializer
+    permission_classes = (IsAuthenticated,)
