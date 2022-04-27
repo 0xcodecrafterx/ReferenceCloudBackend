@@ -211,6 +211,18 @@ class CustomerAssetSearchView(CompanyMixin, ListAPIView):
     ]
 
 
+class CustomerAssetGlobalSearchView(CustomerAssetSearchView):
+    """Customer Asset search view.
+
+    Gives the ability to search customer assets using customer name a
+    Returns first company industry and first thumbnail from the list of thumbnails.
+    """
+
+    search_fields = [
+        "customer__name",
+    ]
+
+
 class CustomerAssetInsightsView(APIView):
     """List of dashboard insights."""
 
