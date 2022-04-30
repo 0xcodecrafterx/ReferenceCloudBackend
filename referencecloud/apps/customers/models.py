@@ -18,6 +18,14 @@ class Customer(BaseModel):
         related_name=_("customers"),
         # we'd want to delete the related customers when a company is deleted
     )
+    prospect = models.ForeignKey(
+        "customers.Prospect",
+        null=True,
+        blank=True,
+        help_text=_("Prospect for this customer."),
+        on_delete=models.CASCADE,
+        related_name=_("related_customers"),
+    )
     created_by = models.ForeignKey(
         "accounts.User",
         null=True,
@@ -43,7 +51,7 @@ class Customer(BaseModel):
 
     def __repr__(self):
         """repr() for customer object."""
-        return f"<Customer: {self.external_id} - {self.id} - {self.name}>"
+        return f"<Customer: {self.external_id} - {self.name}>"
 
     __str__ = __repr__
 
