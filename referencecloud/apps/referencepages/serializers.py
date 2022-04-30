@@ -177,7 +177,7 @@ class ReferencePageDetailSerializer(BaseModelSerializer):
             "custom_data",
             "assets",
             "lead",
-            "creator"
+            "creator",
         )
 
     def get_prospect(self, obj):
