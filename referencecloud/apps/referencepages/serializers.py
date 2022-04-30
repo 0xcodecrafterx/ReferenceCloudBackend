@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
+from referencecloud.apps.accounts.serializers import UserDetailSerializer
 from referencecloud.apps.core.fields import (
     CurrentCompanyDefault,
     CustomerAssetSlugRelatedField,
@@ -10,7 +11,6 @@ from referencecloud.apps.core.fields import (
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
-from referencecloud.apps.accounts.serializers import UserDetailSerializer
 
 from .models import Insights, Lead, ReferencePage, ReferencePageCustomerAsset, Template
 from .signals import asset_attach_detach

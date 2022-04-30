@@ -2,7 +2,7 @@ from django.db import models
 from django.utils.translation import gettext as _
 
 from referencecloud.apps.core.models import BaseModel
-from referencecloud.apps.customers.queryset import CustomerQuerySet
+from referencecloud.apps.customers.queryset import CustomerQuerySet, ProspectQuerySet
 
 
 class Customer(BaseModel):
@@ -80,6 +80,8 @@ class Prospect(BaseModel):
     )
     company_size = models.CharField(max_length=64, blank=True, null=True)
     company_industry = models.CharField(max_length=255, blank=True, null=True)
+
+    objects = ProspectQuerySet.as_manager()
 
     class Meta:
         verbose_name = _("prospect")
