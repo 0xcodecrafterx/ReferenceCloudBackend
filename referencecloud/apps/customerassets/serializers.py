@@ -165,6 +165,8 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     def create(self, validated_data):
         asset_type_data = validated_data.pop(self.asset_type_field, None)
         thumbnails = validated_data.pop("thumbnails", None)
+        company_size = validated_data.pop('company_size', None)
+        company_industry = validated_data.pop('company_industry', None)
         customer_asset_instance = super(CustomerAssetCreateSerializer, self).create(
             validated_data
         )
@@ -185,8 +187,8 @@ class CustomerAssetListSerializer(BaseModelSerializer):
     asset_type = serializers.CharField(source="get_asset_type_display")
     asset_data = serializers.SerializerMethodField()
     thumbnails = ThumbnailSerializer(many=True)
-    company_industry = serializers.ReadOnlyField(source="company_industry_display")
-    company_size = serializers.ReadOnlyField(source="get_company_size_display")
+    company_industry = serializers.ReadOnlyField(source="customer.company_industry_display")
+    company_size = serializers.ReadOnlyField(source="customer.get_company_size_display")
 
     class Meta:
         model = CustomerAsset
@@ -288,8 +290,6 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
         model = CustomerAsset
         fields = (
             "customer",
-            "company_industry",
-            "company_size",
             "tags",
             "title",
             "thumbnails",
@@ -325,8 +325,8 @@ class CustomerAssetSearchSerializer(BaseModelSerializer):
     thumbnails = serializers.SerializerMethodField()
 
     def get_company_industry(self, instance):
-        if instance.company_industry_display:
-            return instance.company_industry_display[0]
+        if instance.customer.company_industry_display:
+            return instance.customer.company_industry_display[0]
 
     def get_thumbnails(self, instance):
         return ThumbnailSerializer(instance.thumbnails.first()).data

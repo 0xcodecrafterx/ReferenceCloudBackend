@@ -1,8 +1,10 @@
 from django.db import models
 from django.utils.translation import gettext as _
+from django.contrib.postgres.fields import ArrayField
 
 from referencecloud.apps.core.models import BaseModel
 from referencecloud.apps.customers.queryset import CustomerQuerySet, ProspectQuerySet
+from referencecloud.apps.company.models import Company
 
 
 class Customer(BaseModel):
@@ -26,6 +28,26 @@ class Customer(BaseModel):
         on_delete=models.CASCADE,
         related_name=_("related_customers"),
     )
+
+    company_size = models.CharField(
+        max_length=4,
+        choices=Company.Size.choices,
+        help_text=_("Company size for this asset"),
+        null=True,
+        blank=True,
+    )
+    company_industry = ArrayField(
+        models.PositiveIntegerField(
+            choices=Company.Industry.choices,
+            help_text=_("Which industry do you belong to?"),
+            default=0,
+        ),
+        size=20,  # 20 industry relations at max?
+        help_text=_("Company industries this asset is related to"),
+        blank=True,
+        default=list,
+    )
+
     created_by = models.ForeignKey(
         "accounts.User",
         null=True,
@@ -48,6 +70,12 @@ class Customer(BaseModel):
     class Meta:
         verbose_name = _("customer")
         verbose_name_plural = _("customers")
+
+    @property
+    def company_industry_display(self):
+        print("this is")
+        company_industries_dict = dict(Company.Industry.choices)
+        return [company_industries_dict.get(ci) for ci in self.company_industry]
 
     def __repr__(self):
         """repr() for customer object."""

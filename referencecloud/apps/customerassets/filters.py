@@ -8,7 +8,7 @@ from .models import CustomerAsset, Logo
 class CustomerAssetFilter(django_filters.FilterSet):
     class Meta:
         model = CustomerAsset
-        fields = ["asset_type", "company_industry", "customer", "company_size", "tags"]
+        fields = ["asset_type", "customer",  "tags"]
         filter_overrides = {
             ArrayField: {
                 "filter_class": django_filters.CharFilter,
