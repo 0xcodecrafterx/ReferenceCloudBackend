@@ -39,24 +39,7 @@ class CustomerAsset(BaseModel):
         choices=AssetType.choices,
         help_text=_("Asset type for this asset i.e Logo or User Review etc."),
     )
-    company_size = models.CharField(
-        max_length=4,
-        choices=Company.Size.choices,
-        help_text=_("Company size for this asset"),
-        null=True,
-        blank=True,
-    )
-    company_industry = ArrayField(
-        models.PositiveIntegerField(
-            choices=Company.Industry.choices,
-            help_text=_("Which industry do you belong to?"),
-            default=0,
-        ),
-        size=20,  # 20 industry relations at max?
-        help_text=_("Company industries this asset is related to"),
-        blank=True,
-        default=list,
-    )
+
     customer = models.ForeignKey(
         "customers.Customer",
         on_delete=models.CASCADE,
