@@ -54,3 +54,26 @@ Authorization: Token <the value of key>
 - We deploy `uwsgi` as the application server running behind `nginx`
 - `uwsgi` is handled using `supervisor`
 - The respective configuration files are in [uwsgi](referencecloud/uwsgi), [supervisor](referencecloud/supervisor) and [nginx](referencecloud/nginx) directories.
+- In order to deploy the backend follow the below steps:
+  - Login to the server on Digital Ocean (ask for file from Daniel)
+  - ```ssh -i ~/.ssh/referenceCloud/privateKey david@dev1.referencecloud.com```
+  - You'll land on ```david@dev1:~```
+  - cd to the project directory `cd source/ReferenceCloudBackend/`
+  - Checkout the branch that you want to deploy or pull master
+  - In order to deploy run:
+    - ```sudo supervisorctl restart```
+    - Output
+    ```
+        david@dev1:~/source/ReferenceCloudBackend$ sudo supervisorctl restart all
+        [sudo] password for david:
+        staging_backend                  RUNNING   pid 1032434, uptime 6 days, 0:29:21
+      ```
+  - In case there are any migrations that you want to run then use (in the project directory) and virtualenvironment activated
+    - `source /home/david/environments/rc_env_staging/bin/activate`
+  - `./manage.py migrate --settings="referencecloud.settings.staging"`
+  - In order to see all the migrations use
+  - `./manage.py showmigrations --settings="referencecloud.settings.staging"`
+  - In order to view the errors on the uwsgi server, cd to project directory and tail the err file
+    - `tail -n 10 uwsgi.err.log`
+  - In order to create a superuser for the application use:
+    - `./manage.py createsuperuser --settings="referencecloud.settings.staging"`
