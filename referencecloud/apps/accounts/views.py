@@ -1,8 +1,9 @@
+from xmlrpc.client import Server
 from django.conf import settings
 from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
-
+from django.db.models import Q
 import allauth
 from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount import signals
@@ -14,11 +15,12 @@ from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.linkedin_oauth2.views import LinkedInOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from allauth.socialaccount.providers.twitter.views import TwitterOAuthAdapter
-from rest_framework import serializers
+from rest_framework import serializers, generics
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 
 from referencecloud.apps.accounts.models import User
+from .serializers import UserListSerializer
 
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
@@ -62,7 +64,7 @@ allauth.socialaccount.helpers.complete_social_login = complete_social_login
 
 from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
 
-from .serializers import CustomVerifyEmailSerializer, VerifyEmailUserDetailSerializer
+from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer
 
 
 class CustomSocialLoginView(SocialLoginView):
@@ -176,3 +178,7 @@ class ConfirmUserView(VerifyEmailView):
 
 class GoogleOauthTestView(TemplateView):
     template_name = "accounts/tests/google_oauth_test_template.html"
+
+class UserListView(generics.ListAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserListSerializer

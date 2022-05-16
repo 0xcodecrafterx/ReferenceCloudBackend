@@ -92,3 +92,17 @@ class CustomVerifyEmailSerializer(RegisterSerializer):
         user = adapter.save_user(request, user, self, commit=False)
         user.save()
         return user
+
+class UserListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            "id",
+            "first_name",
+            "email",
+            "last_name",
+            "profile_picture",
+            "groups",
+            "role",
+            "date_joined",
+        )
