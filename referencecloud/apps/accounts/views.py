@@ -195,7 +195,7 @@ class UserEditView(generics.UpdateAPIView, UpdateModelMixin):
     lookup_field = "pk"
 
     def get_queryset(self):
-        return User.objects.get(id=self.request.id)
+        return User.objects.get(id=self.request.user.id)
 
     def patch(self, request, *args, **kwargs):
         return self.partial_update(request, *args, **kwargs)
