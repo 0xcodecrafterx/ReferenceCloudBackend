@@ -18,7 +18,7 @@ from allauth.socialaccount.providers.twitter.views import TwitterOAuthAdapter
 from rest_framework import serializers, generics
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
-
+from rest_framework.permissions import IsAuthenticated
 from referencecloud.apps.accounts.models import User
 from .serializers import UserListSerializer
 
@@ -182,3 +182,6 @@ class GoogleOauthTestView(TemplateView):
 class UserListView(generics.ListAPIView):
     queryset = User.objects.all()
     serializer_class = UserListSerializer
+    permission_classes = [
+        IsAuthenticated,
+    ]
