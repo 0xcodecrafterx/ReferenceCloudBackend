@@ -20,6 +20,7 @@ from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.mixins import UpdateModelMixin
+from rest_framework import status
 from referencecloud.apps.accounts.models import User
 from .serializers import UserListSerializer, UserEditSerializer
 
@@ -181,21 +182,29 @@ class GoogleOauthTestView(TemplateView):
     template_name = "accounts/tests/google_oauth_test_template.html"
 
 class UserListView(generics.ListAPIView):
-    queryset = User.objects.all()
     serializer_class = UserListSerializer
     permission_classes = [
         IsAuthenticated,
     ]
 
-class UserEditView(generics.UpdateAPIView, UpdateModelMixin):
-    serializer_class = UserEditSerializer
+    def get_queryset(self):
+        return User.objects.filter(
+            company=self.request.user.company
+        )
+
+
+class UserEditView(generics.GenericAPIView):
     permission_classes = [
         IsAuthenticated,
     ]
-    lookup_field = "pk"
+    serializer_class = UserEditSerializer
 
-    def get_queryset(self):
-        return User.objects.get(id=self.request.user.id)
-
-    def patch(self, request, *args, **kwargs):
-        return self.partial_update(request, *args, **kwargs)
+    def patch(self, request):
+        user = User.objects.get(id=request.user.id)
+        serializer = UserEditSerializer(
+            user, data=request.data, context={"request": request}
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
