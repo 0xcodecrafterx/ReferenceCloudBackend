@@ -93,6 +93,7 @@ class CustomVerifyEmailSerializer(RegisterSerializer):
         user.save()
         return user
 
+
 class UserListSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
@@ -106,3 +107,9 @@ class UserListSerializer(serializers.ModelSerializer):
             "role",
             "date_joined",
         )
+
+class UserEditSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("first_name","email","phone_number","groups","role","date_joined")
+        read_only_fields = ("date_joined",)

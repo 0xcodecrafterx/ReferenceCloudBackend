@@ -19,8 +19,9 @@ from rest_framework import serializers, generics
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.mixins import UpdateModelMixin
 from referencecloud.apps.accounts.models import User
-from .serializers import UserListSerializer
+from .serializers import UserListSerializer, UserEditSerializer
 
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
@@ -185,3 +186,16 @@ class UserListView(generics.ListAPIView):
     permission_classes = [
         IsAuthenticated,
     ]
+
+class UserEditView(generics.UpdateAPIView, UpdateModelMixin):
+    serializer_class = UserEditSerializer
+    permission_classes = [
+        IsAuthenticated,
+    ]
+    lookup_field = "pk"
+
+    def get_queryset(self):
+        return User.objects.get(id=self.request.id)
+
+    def patch(self, request, *args, **kwargs):
+        return self.partial_update(request, *args, **kwargs)
