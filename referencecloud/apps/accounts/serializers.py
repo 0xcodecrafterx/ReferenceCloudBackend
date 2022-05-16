@@ -109,6 +109,7 @@ class UserListSerializer(serializers.ModelSerializer):
         )
 
 class UserEditSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField(required=False)
     class Meta:
         model = User
         fields = ("first_name","email","phone_number","groups","role","date_joined")
