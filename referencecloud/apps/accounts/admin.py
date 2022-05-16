@@ -21,6 +21,7 @@ class MyUserAdmin(UserAdmin, BaseAdmin):
                     "is_superuser",
                     "groups",
                     "user_permissions",
+                    "role",
                 ),
             },
         ),
@@ -47,6 +48,7 @@ class MyUserAdmin(UserAdmin, BaseAdmin):
         "is_staff",
         "company",
         "is_active",
+        "role",
     )
     list_filter = ("is_staff", "is_superuser", "is_active", "groups", "company")
     search_fields = ("username", "first_name", "last_name", "email", "external_id")
