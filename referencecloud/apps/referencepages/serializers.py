@@ -99,10 +99,6 @@ class LeadSerializer(serializers.ModelSerializer):
 
 class ReferencePageCreateSerializer(BaseModelSerializer):
     company = serializers.HiddenField(default=CurrentCompanyDefault())
-    assets = ReferencePageCustomerAssetCreateSerializer(
-        many=True, write_only=True, required=False
-    )
-    lead = LeadSerializer(write_only=True, required=False)
     template = serializers.SlugRelatedField(
         slug_field="external_id",
         queryset=Template.objects.active(),
@@ -113,41 +109,17 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
     class Meta:
         model = ReferencePage
         fields = (
-            "name",
-            "banner_title",
-            "company",
-            "banner_file",
+            "id",
             "template",
-            "custom_data",
-            "assets",
-            "lead",
+            "customer",
+            "company",
             "created_by",
         )
-
-    def create(self, validated_data):
-        assets = validated_data.pop("assets", [])
-        lead = validated_data.pop("lead", {})
-        referencepage_instance = super(ReferencePageCreateSerializer, self).create(
-            validated_data
-        )
-        lead.update({"reference_page": referencepage_instance})
-        Lead.objects.create(**lead)
-
-        for asset in assets:
-            customer_asset = asset.get("customer_asset")
-            if not customer_asset:
-                continue
-            sort_order = asset.get("sort_order")
-            ReferencePageCustomerAsset.objects.create(
-                reference_page=referencepage_instance,
-                customer_asset=customer_asset,
-                sort_order=sort_order,
-                created_by=self.context["request"].user,
-            )
-        # create insight object here, so even on first access the counts can be
-        # incremented
-        Insights.objects.create(reference_page=referencepage_instance)
-        return referencepage_instance
+        read_only_fields = ("id","company","created_by",)
+    
+    def create(self, validated_data):   
+        validated_data['name'] = "null"
+        return super(ReferencePageCreateSerializer, self).create(validated_data)
 
 
 class ReferencePageListSerializer(BaseModelSerializer):
@@ -231,3 +203,8 @@ class TemplateListSerializer(BaseModelSerializer):
     class Meta:
         model = Template
         fields = ("external_id", "name")
+
+class ReferencePagePublishSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ReferencePage
+        fields = ("__all__")

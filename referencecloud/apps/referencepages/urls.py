@@ -9,6 +9,7 @@ from .views import (
     ReferencePageRetrieveUpdateDestroyAPIView,
     ReferencePageShareByEmailAPIView,
     TemplateListView,
+    ReferencePagePublishView
 )
 
 urlpatterns = [
@@ -20,4 +21,5 @@ urlpatterns = [
     path("<uuid:id>/attach/asset/", ReferencePageAttachAssetAPIView.as_view()),
     path("detach/asset/", ReferencePageDetachAssetAPIView.as_view()),
     path("<uuid:id>/share/email/", ReferencePageShareByEmailAPIView.as_view()),
+    path("<uuid:id>/publish/", ReferencePagePublishView.as_view()),
 ]
