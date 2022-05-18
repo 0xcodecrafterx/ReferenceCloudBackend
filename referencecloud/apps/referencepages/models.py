@@ -50,6 +50,15 @@ class ReferencePage(BaseModel):
         related_name=_("reference_pages"),
         # do not delete ReferencePage when company is deleted, mark them is_active=False
     )
+    customer = models.ForeignKey(
+        "customers.Customer",
+        help_text=_("Prospect for the reference page"),
+        on_delete=models.SET_NULL,
+        related_name=_("reference_pages"),
+        blank=True,
+        null=True,
+        # do not delete ReferencePage when company is deleted, mark them is_active=False
+    )
 
     banner_file = models.FileField(
         upload_to=banner_file_path,
