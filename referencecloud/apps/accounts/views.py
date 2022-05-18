@@ -188,7 +188,7 @@ class UserListView(generics.ListAPIView):
     ]
 
     def get_queryset(self):
-        return User.objects.filter(
+        return User.objects.exclude(id=self.request.user.id).filter(
             company=self.request.user.company
         )
 
