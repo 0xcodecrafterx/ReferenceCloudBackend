@@ -193,18 +193,13 @@ class UserListView(generics.ListAPIView):
         )
 
 
-class UserEditView(generics.GenericAPIView):
+class UserEditView(generics.GenericAPIView, UpdateModelMixin):
     permission_classes = [
         IsAuthenticated,
     ]
     serializer_class = UserEditSerializer
+    lookup_field = "pk"
+    queryset = User.objects.all()
 
-    def patch(self, request):
-        user = User.objects.get(id=request.user.id)
-        serializer = UserEditSerializer(
-            user, data=request.data, context={"request": request}
-        )
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    def patch(self, request, *args, **kwargs):
+        return self.partial_update(request, *args, **kwargs)
