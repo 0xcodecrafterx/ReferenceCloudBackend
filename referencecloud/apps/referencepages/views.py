@@ -8,6 +8,7 @@ from rest_framework.generics import (
     ListCreateAPIView,
     RetrieveAPIView,
     RetrieveUpdateDestroyAPIView,
+    GenericAPIView
 )
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT
@@ -28,6 +29,7 @@ from .serializers import (
     ReferencePageShareByEmailSerializer,
     ReferencePageUpdateSerializer,
     TemplateListSerializer,
+    ReferencePagePublishSerializer
 )
 from .signals import asset_attach_detach
 
@@ -36,16 +38,12 @@ class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
     queryset = ReferencePage.objects.active()
     filter_backends = [DjangoFilterBackend]
     filterset_class = ReferencePageFilter
-    permission_classes = (IsAuthenticated,)
+    permission_classes = [IsAuthenticated,]
 
     def get_queryset(self):
         return (
             super()
             .get_queryset()
-            .select_related(
-                "lead",
-                "template",
-            )
         )
 
     def get_serializer_class(self):
@@ -186,3 +184,14 @@ class TemplateListView(ListAPIView):
     queryset = Template.objects.active()
     permission_classes = (IsAuthenticated,)
     serializer_class = TemplateListSerializer
+
+class ReferencePagePublishView(GenericAPIView):
+    serializer_class = ReferencePagePublishSerializer
+    permission_classes = [IsAuthenticated,]
+
+    def patch(self,request, id ,*args, **kwargs):
+        instance = ReferencePage.objects.filter(external_id=id)
+        instance.update(
+            status = "published"
+        )
+        return Response(status=HTTP_200_OK)
