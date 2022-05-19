@@ -14,6 +14,16 @@ class Notification(BaseModel):
         on_delete=models.CASCADE,
         help_text=_("ReferencePage this notification belongs to"),
         related_name="notifications",
+        null=True,
+        blank=True
+    )
+    customer_asset = models.ForeignKey(
+        "customerassets.CustomerAsset",
+        on_delete=models.CASCADE,
+        help_text=_("CustomerAsset this notification belongs to"),
+        related_name="notifications",
+        null=True,
+        blank=True
     )
     noti_type = models.IntegerField(default=NotiType.Viewed)
     read = models.BooleanField(default=False)

@@ -112,5 +112,5 @@ class UserEditSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(required=False)
     class Meta:
         model = User
-        fields = ("first_name","email","phone_number","groups","role","date_joined")
+        fields = ("first_name","email","phone_number","profile_picture","groups","role","date_joined")
         read_only_fields = ("date_joined",)
