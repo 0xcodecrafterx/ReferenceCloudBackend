@@ -8,6 +8,7 @@ from referencecloud.apps.core.fields import (
     ReferencePageSlugRelatedField,
 )
 from referencecloud.apps.core.serializers import BaseModelSerializer
+from referencecloud.apps.notifications.models import Notification
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
 
@@ -146,6 +147,7 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
         # create insight object here, so even on first access the counts can be
         # incremented
         Insights.objects.create(reference_page=referencepage_instance)
+        Notification.objects.create(reference_page=referencepage_instance)
         return referencepage_instance
 
 
