@@ -1,6 +1,7 @@
-from rest_framework.generics import ListAPIView, CreateAPIView
+from rest_framework.generics import ListAPIView
 from rest_framework.status import HTTP_204_NO_CONTENT
 from rest_framework.response import Response
+from rest_framework import generics
 
 # Create your views here.
 
@@ -17,12 +18,15 @@ class NotificationListApiView(ListAPIView):
         return Notification.objects.filter(read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id)
 
 
-class NotificationMarkReadApiView(CreateAPIView):
+class NotificationMarkReadApiView(generics.UpdateAPIView):
     """
     Api End point to mark unread notification as read
     """
     permission_classes = (IsAuthenticated,)
 
-    def post(self, *args, **kwargs):
-        Notification.objects.filter(read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id).update(read=True)
+    def put(self,request, id ,*args, **kwargs):
+        instance = Notification.objects.filter(external_id=id, read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id)
+        instance.update(
+            read = True
+        )
         return Response(status=HTTP_204_NO_CONTENT)

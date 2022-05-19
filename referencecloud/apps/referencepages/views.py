@@ -64,13 +64,19 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
     http_method_names = ["get", "patch", "options", "delete"]
 
     def get_queryset(self):
-        return super().get_queryset().select_related("lead")
+        return super().get_queryset().select_related("lead","insights")
 
     def get_serializer_class(self):
         if self.request.method == "PATCH":
             return ReferencePageUpdateSerializer
         return ReferencePageDetailSerializer
 
+    def get(self, request, *args, **kwargs):
+        instance = self.get_object()
+        instance.update_insights()
+        instance.create_notifications()
+        serializer = ReferencePageDetailSerializer(instance)
+        return Response(serializer.data)    
 
 class ReferencePageInsightRetrieveAPIView(CompanyMixin, RetrieveAPIView):
     lookup_url_kwarg = "id"
@@ -111,10 +117,10 @@ class ReferencePageRetrieveAPIView(RetrieveAPIView):
     def get_queryset(self):
         return super().get_queryset().select_related("lead", "insights")
 
-    def retrieve(self, request, *args, **kwargs):
+    def get(self, request, *args, **kwargs):
         instance = self.get_object()
         instance.update_insights()
-        instance.create_notification()
+        instance.create_notifications()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
 
