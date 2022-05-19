@@ -14,6 +14,7 @@ from referencecloud.apps.accounts.serializers import UserDetailSerializer
 
 from .models import Insights, Lead, ReferencePage, ReferencePageCustomerAsset, Template
 from .signals import asset_attach_detach
+from referencecloud.apps.customers.models import Customer
 
 
 class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
@@ -102,6 +103,11 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
     template = serializers.SlugRelatedField(
         slug_field="external_id",
         queryset=Template.objects.active(),
+        required=True,
+    )
+    customer = serializers.SlugRelatedField(
+        slug_field="external_id",
+        queryset=Customer.objects.active(),
         required=True,
     )
     created_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
