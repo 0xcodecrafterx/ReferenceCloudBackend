@@ -286,7 +286,18 @@ REST_AUTH_REGISTER_SERIALIZERS = {
 REST_AUTH_REGISTER_PERMISSION_CLASSES = ("rest_framework.permissions.IsAuthenticated",)
 
 
-SWAGGER_SETTINGS = {"USE_SESSION_AUTH": True}
+SWAGGER_SETTINGS = {
+    "USE_SESSION_AUTH": True,
+    "DOC_EXPANSION": "list",
+    "APIS_SORTER": "alpha",
+    "SECURITY_DEFINITIONS": {
+        "API": {
+            "in": "header",
+            "name": "Authorization",
+            "type": "apiKey",
+        },
+    },
+}
 
 # django safe-delete settings
 SAFE_DELETE_FIELD_NAME = "deleted_on"

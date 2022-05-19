@@ -6,23 +6,24 @@ from rest_framework import generics
 # Create your views here.
 
 from .models import Notification
-from .serializers import NotificationListSerializer
+from .serializers import NotificationSerializer
 from referencecloud.apps.core.permissions import IsAuthenticated
 
 class NotificationListApiView(ListAPIView):
 
-    serializer_class = NotificationListSerializer
+    serializer_class = NotificationSerializer
     permission_classes = (IsAuthenticated,)
 
     def get_queryset(self):
-        return Notification.objects.filter(read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id)
+        return Notification.objects.filter(read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id).order_by('-created_at')
 
 
-class NotificationMarkReadApiView(generics.UpdateAPIView):
+class NotificationReadApiView(generics.GenericAPIView):
     """
     Api End point to mark unread notification as read
     """
     permission_classes = (IsAuthenticated,)
+    serializer_class = NotificationSerializer
 
     def put(self,request, id ,*args, **kwargs):
         instance = Notification.objects.filter(external_id=id, read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id)

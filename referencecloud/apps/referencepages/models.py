@@ -124,9 +124,6 @@ class ReferencePage(BaseModel):
         self.insights.page_views += 1
         self.insights.save(update_fields=["page_views"])
 
-    def create_notifications(self):
-        self.notifications.create(reference_page=self.external_id)
-
     __str__ = __repr__
 
 

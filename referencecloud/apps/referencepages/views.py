@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
+from referencecloud.apps.notifications.models import Notification
 
 from .filters import ReferencePageFilter
 from .models import Insights, ReferencePage, ReferencePageCustomerAsset, Template
@@ -74,7 +75,10 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
     def get(self, request, *args, **kwargs):
         instance = self.get_object()
         instance.update_insights()
-        instance.create_notifications()
+        Notification.objects.create(
+            reference_page=instance,
+            description = f'{self.request.user.company.name} viewed your {instance.name}' if not instance.name == 'null' else f'{self.request.user.company.name} viewed your Reference page' 
+        )
         serializer = ReferencePageDetailSerializer(instance)
         return Response(serializer.data)    
 

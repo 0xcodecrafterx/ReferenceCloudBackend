@@ -8,7 +8,6 @@ from referencecloud.apps.core.fields import (
     ReferencePageSlugRelatedField,
 )
 from referencecloud.apps.core.serializers import BaseModelSerializer
-from referencecloud.apps.notifications.models import Notification
 from referencecloud.apps.customerassets.models import CustomerAsset
 from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSerializer
 from referencecloud.apps.accounts.serializers import UserDetailSerializer
@@ -130,7 +129,6 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
             validated_data
         )
         Insights.objects.create(reference_page=referencepage_instance)
-        Notification.objects.create(reference_page=referencepage_instance)
         return referencepage_instance
 
 

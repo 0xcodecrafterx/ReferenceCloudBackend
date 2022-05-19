@@ -17,6 +17,7 @@ class Notification(BaseModel):
     )
     noti_type = models.IntegerField(default=NotiType.Viewed)
     read = models.BooleanField(default=False)
+    description = models.CharField(verbose_name='Description', max_length=255, null=True, blank=True)
 
     def __repr__(self):
         """repr() for Insights object."""

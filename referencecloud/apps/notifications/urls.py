@@ -2,10 +2,10 @@ from django.urls import path
 
 from .views import (
     NotificationListApiView,
-    NotificationMarkReadApiView
+    NotificationReadApiView
 )
 
 urlpatterns = [
     path("", NotificationListApiView.as_view()),
-    path("<uuid:id>/mark-read/", NotificationMarkReadApiView.as_view()),
+    path("<uuid:id>/read/", NotificationReadApiView.as_view()),
 ]
