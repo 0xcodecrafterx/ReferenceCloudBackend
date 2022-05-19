@@ -125,7 +125,11 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
     
     def create(self, validated_data):   
         validated_data['name'] = "null"
-        return super(ReferencePageCreateSerializer, self).create(validated_data)
+        referencepage_instance = super(ReferencePageCreateSerializer, self).create(
+            validated_data
+        )
+        Insights.objects.create(reference_page=referencepage_instance)
+        return referencepage_instance
 
 
 class ReferencePageListSerializer(BaseModelSerializer):
