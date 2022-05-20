@@ -272,8 +272,7 @@ class CustomerUploadedAssetsCount(APIView):
 
     def get(self, request, *args, **kwargs):
         customer_asset_uploaded_counts = (
-            CustomerAsset.objects.active()
-            .filter(company=request.user.company_id)
+            CustomerAsset.objects.filter(company=request.user.company_id)
             .insights_by_asset_type()
             .values_list("total")
             .aggregate(Sum('total'))
