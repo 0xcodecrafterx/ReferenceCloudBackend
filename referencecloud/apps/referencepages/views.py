@@ -1,5 +1,6 @@
 from django.db.models import Sum
-
+import uuid
+from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import (
     CreateAPIView,
@@ -207,3 +208,15 @@ class ReferencePagePublishView(GenericAPIView):
             status = "published"
         )
         return Response(status=HTTP_200_OK)
+
+class DuplicateReferencePageCreateView(CompanyMixin, GenericAPIView):
+    permission_classes = [IsAuthenticated,]
+    queryset = ReferencePage.objects.all()
+    
+    def post(self, request, id, *args, **kwargs):
+        instance = get_object_or_404(ReferencePage, external_id=id)
+        instance.external_id = uuid.uuid4()
+        instance.id = None
+        instance.save()
+        serializer = ReferencePageDetailSerializer(instance=instance)
+        return Response(serializer.data, status=HTTP_201_CREATED)
