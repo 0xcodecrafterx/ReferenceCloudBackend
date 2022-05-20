@@ -125,6 +125,7 @@ class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
             "testimonial",
             "video",
         )
+        .order_by('-created_at')
         .prefetch_related("logo")
         .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
     )
