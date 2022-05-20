@@ -94,7 +94,7 @@ class CustomVerifyEmailSerializer(RegisterSerializer):
         return user
 
 
-class UserListSerializer(serializers.ModelSerializer):
+class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = (
