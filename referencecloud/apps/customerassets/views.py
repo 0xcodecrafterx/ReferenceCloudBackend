@@ -15,7 +15,7 @@ from rest_framework.generics import (
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK
 from rest_framework.views import APIView
-
+from django.db.models import Sum
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 from referencecloud.apps.customerassets.models import Logo, UserReview
@@ -266,6 +266,23 @@ class CustomerAssetInsightsView(APIView):
             status=HTTP_200_OK,
         )
 
+class CustomerUploadedAssetsCount(APIView):
+    http_method_names = ("get",)
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, *args, **kwargs):
+        customer_asset_uploaded_counts = (
+            CustomerAsset.objects.active()
+            .filter(company=request.user.company_id)
+            .insights_by_asset_type()
+            .values_list("total")
+            .aggregate(Sum('total'))
+        )
+        customer_asset_uploaded_counts = dict(customer_asset_uploaded_counts)
+        response = {
+            'total' : customer_asset_uploaded_counts.get('total__sum') if customer_asset_uploaded_counts.get('total__sum') else 0,
+        }
+        return Response(response,status=HTTP_200_OK,)
 
 class CustomerAssetDashboardSummaryView(APIView):
     """
