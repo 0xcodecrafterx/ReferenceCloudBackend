@@ -11,11 +11,13 @@ from .views import (
     CustomerAssetGlobalSearchView,
     LogoSearchApiView,
     RatingListView,
+    CustomerUploadedAssetsCount
 )
 
 urlpatterns = [
     path("", CustomerAssetListCreateView.as_view()),
     path("insights/", CustomerAssetInsightsView.as_view()),
+    path("totalcount/", CustomerUploadedAssetsCount.as_view()),
     path("summary/", CustomerAssetDashboardSummaryView.as_view()),
     path("search/", CustomerAssetSearchView.as_view()),
     path("search/global/", CustomerAssetGlobalSearchView.as_view()),
