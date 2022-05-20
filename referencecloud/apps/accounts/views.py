@@ -22,7 +22,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.mixins import UpdateModelMixin
 from rest_framework import status
 from referencecloud.apps.accounts.models import User
-from .serializers import UserListSerializer, UserEditSerializer
+from .serializers import UserSerializer, UserEditSerializer
 
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
@@ -182,7 +182,7 @@ class GoogleOauthTestView(TemplateView):
     template_name = "accounts/tests/google_oauth_test_template.html"
 
 class UserListView(generics.ListAPIView):
-    serializer_class = UserListSerializer
+    serializer_class = UserSerializer
     permission_classes = [
         IsAuthenticated,
     ]
@@ -203,3 +203,11 @@ class UserEditView(generics.GenericAPIView, UpdateModelMixin):
 
     def patch(self, request, *args, **kwargs):
         return self.partial_update(request, *args, **kwargs)
+
+class UserDetailView(generics.RetrieveAPIView):
+    permission_classes = [
+        IsAuthenticated,
+    ]
+    serializer_class = UserSerializer
+    lookup_field = "pk"
+    queryset = User.objects.all()

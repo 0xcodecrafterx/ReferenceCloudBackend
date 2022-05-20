@@ -12,6 +12,7 @@ from .views import (
     VerifyUserView,
     UserListView,
     UserEditView,
+    UserDetailView,
 )
 
 urlpatterns = [
@@ -26,6 +27,7 @@ urlpatterns = [
     path("linkedin/", LinkedinLoginView.as_view(), name="linkedin_login"),
     path("twitter/", TwitterLoginView.as_view(), name="twitter_login"),
     path("google/oauth/test", GoogleOauthTestView.as_view(), name="google_oauth_test"),
+    path("<int:pk>/user/", UserDetailView.as_view(), name="user_info_view"),
     path("users/", UserListView.as_view(), name="user_list_view"),
     path("user/<int:pk>/edit/", UserEditView.as_view(), name="user_edit_view"),
     # social login views
