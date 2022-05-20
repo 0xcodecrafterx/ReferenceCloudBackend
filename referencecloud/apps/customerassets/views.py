@@ -281,31 +281,29 @@ class CustomerAssetDashboardSummaryView(APIView):
 
         for item in queryset:
             response_dict[
-                f"{item['created_at__year']},{item['created_at__month']}"
+                f"{item['created_at__month']}"
             ] = item["total"]
 
         return response_dict
 
     def _get_response_dict(self, from_date: datetime) -> Dict:
         # we need to generate a dict with all years and months from: from_date
-        # Since we're doing it for 2 years, we need a list of 24 items
         response_data = {}
-        for count in range(25):  # total 24
-            calculated_date = from_date + relativedelta(months=count)
-            response_data[f"{calculated_date.year},{calculated_date.month}"] = 0
+        for count in range(13):  # total 13
+            calculated_Date = from_date + relativedelta(month=count)
+            response_data[f"{calculated_Date.month}"] = 0
 
         return response_data
 
     def get(self, request, *args, **kwargs):
-        previous_2_years = (timezone.now() - relativedelta(years=2)).replace(
-            day=1, hour=0, minute=0, second=0, microsecond=0
-        )
+        year_wise_data = timezone.now()
+        year = year_wise_data.strftime('%Y')
         # not taking active assets since customer would like to see the total assets
         # that month
         # TODO: maybe subject to change, ask PM
         customer_asset_counts = (
             CustomerAsset.objects.filter(
-                company=request.user.company_id, created_at__gte=previous_2_years
+                company=request.user.company_id, created_at__year=year
             )
             .values("created_at__year", "created_at__month")
             .annotate(total=Count("id"))
@@ -313,6 +311,6 @@ class CustomerAssetDashboardSummaryView(APIView):
         )
 
         return Response(
-            data=self._form_response(previous_2_years, customer_asset_counts),
+            data=self._form_response(year_wise_data, customer_asset_counts),
             status=HTTP_200_OK,
         )
