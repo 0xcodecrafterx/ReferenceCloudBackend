@@ -45,7 +45,6 @@ class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
         return (
             super()
             .get_queryset()
-            .order_by('-created_at')
         )
 
     def get_serializer_class(self):
