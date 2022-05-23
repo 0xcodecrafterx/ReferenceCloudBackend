@@ -9,11 +9,13 @@ from .views import (
     ReferencePageRetrieveUpdateDestroyAPIView,
     ReferencePageShareByEmailAPIView,
     TemplateListView,
-    ReferencePagePublishView
+    ReferencePagePublishView,
+    DuplicateReferencePageCreateView
 )
 
 urlpatterns = [
     path("", ReferencePageListCreateView.as_view()),
+    path("duplicate/<uuid:id>/", DuplicateReferencePageCreateView.as_view()),
     path("templates/", TemplateListView.as_view()),
     path("<uuid:id>/", ReferencePageRetrieveUpdateDestroyAPIView.as_view()),
     path("<uuid:id>/insights/", ReferencePageInsightRetrieveAPIView.as_view()),
