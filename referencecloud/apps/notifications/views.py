@@ -25,8 +25,8 @@ class NotificationReadApiView(generics.GenericAPIView):
     permission_classes = (IsAuthenticated,)
     serializer_class = NotificationSerializer
 
-    def put(self,request, id ,*args, **kwargs):
-        instance = Notification.objects.filter(external_id=id, read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id)
+    def put(self,request, notification_id ,*args, **kwargs):
+        instance = Notification.objects.filter(external_id=notification_id, read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id)
         instance.update(
             read = True
         )

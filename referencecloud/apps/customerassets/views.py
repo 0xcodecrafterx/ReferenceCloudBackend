@@ -154,7 +154,7 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(
     Allows to view to delete a customer asset instance using uuid.
     """
 
-    lookup_url_kwarg = "id"
+    lookup_url_kwarg = "customerasset_id"
     lookup_field = "external_id"
     queryset = (
         CustomerAsset.objects.active()

@@ -39,7 +39,7 @@ urlpatterns = [
     path("api/v1/customerassets/", include(customer_assets_urls)),
     path("api/v1/referencepages/", include(referencepages_urls)),
     path("api/v1/notifications/", include(notifications_urls)),
-    path("api/v1/page/<uuid:id>/", ReferencePageRetrieveAPIView.as_view()),
+    path("api/v1/page/<str:referencepage_id>/", ReferencePageRetrieveAPIView.as_view()),
 ]
 
 schema_view = get_schema_view(
