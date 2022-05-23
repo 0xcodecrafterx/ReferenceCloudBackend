@@ -22,7 +22,7 @@ class CompanyRetrieveUpdateView(RetrieveUpdateAPIView):
     TODO: Needs a permission class when we have one!
     """
 
-    lookup_url_kwarg = "id"
+    lookup_url_kwarg = "company_id"
     lookup_field = "external_id"
     queryset = Company.objects.active()
     serializer_class = CompanyRetrieveUpdateSerializer

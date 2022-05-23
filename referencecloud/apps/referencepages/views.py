@@ -59,7 +59,7 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
     CompanyMixin, RetrieveUpdateDestroyAPIView
 ):
 
-    lookup_url_kwarg = "id"
+    lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
     serializer_class = ReferencePageDetailSerializer
@@ -85,7 +85,7 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
         return Response(serializer.data)    
 
 class ReferencePageInsightRetrieveAPIView(CompanyMixin, RetrieveAPIView):
-    lookup_url_kwarg = "id"
+    lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
     serializer_class = ReferencePageInsightDetailSerializer
     queryset = ReferencePage.objects.active().select_related("insights")
@@ -114,7 +114,7 @@ class ReferencePageRetrieveAPIView(RetrieveAPIView):
     Increments the page view count everytime a page is accessed.
     """
 
-    lookup_url_kwarg = "id"
+    lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
     serializer_class = ReferencePageDetailSerializer
     queryset = ReferencePage.objects.active()
@@ -126,7 +126,10 @@ class ReferencePageRetrieveAPIView(RetrieveAPIView):
     def get(self, request, *args, **kwargs):
         instance = self.get_object()
         instance.update_insights()
-        instance.create_notifications()
+        Notification.objects.create(
+            reference_page=instance,
+            description = f'{self.request.user.company.name} viewed your {instance.name}' if not instance.name == 'null' else f'{self.request.user.company.name} viewed your Reference page' 
+        )
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
 
@@ -134,7 +137,7 @@ class ReferencePageRetrieveAPIView(RetrieveAPIView):
 class ReferencePageAttachAssetAPIView(CreateAPIView):
     queryset = ReferencePage.objects.active()
     serializer_class = ReferencePageCustomerAssetAttachSerializer
-    lookup_url_kwarg = "id"
+    lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
 
     def get_serializer(self, *args, **kwargs):
@@ -178,7 +181,7 @@ class ReferencePageDetachAssetAPIView(DestroyAPIView):
 
 
 class ReferencePageShareByEmailAPIView(CompanyMixin, CreateAPIView):
-    lookup_url_kwarg = "id"
+    lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
     serializer_class = ReferencePageShareByEmailSerializer
@@ -202,8 +205,8 @@ class ReferencePagePublishView(GenericAPIView):
     serializer_class = ReferencePagePublishSerializer
     permission_classes = [IsAuthenticated,]
 
-    def patch(self,request, id ,*args, **kwargs):
-        instance = ReferencePage.objects.filter(external_id=id)
+    def patch(self,request, referencepage_id,*args, **kwargs):
+        instance = ReferencePage.objects.filter(external_id=referencepage_id)
         instance.update(
             status = "published"
         )
@@ -213,10 +216,11 @@ class DuplicateReferencePageCreateView(CompanyMixin, GenericAPIView):
     permission_classes = [IsAuthenticated,]
     queryset = ReferencePage.objects.all()
     
-    def post(self, request, id, *args, **kwargs):
-        instance = get_object_or_404(ReferencePage, external_id=id)
+    def post(self, request, referencepage_id, *args, **kwargs):
+        instance = get_object_or_404(ReferencePage, external_id=referencepage_id)
         instance.external_id = uuid.uuid4()
         instance.id = None
         instance.save()
+        Insights.objects.create(reference_page=instance)
         serializer = ReferencePageDetailSerializer(instance=instance)
         return Response(serializer.data, status=HTTP_201_CREATED)

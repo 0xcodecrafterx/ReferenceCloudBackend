@@ -11,7 +11,7 @@ from .views import (
 urlpatterns = [
     path("", CompanyCreateView.as_view()),
     path("plan/", CompanyPlanInfoView.as_view()),
-    path("<uuid:id>/", CompanyRetrieveUpdateView.as_view()),
+    path("<str:company_id>/", CompanyRetrieveUpdateView.as_view()),
     # views with static data
     path("industry/", CompanyIndustryListView.as_view()),
     path("size/", CompanySizeListView.as_view()),

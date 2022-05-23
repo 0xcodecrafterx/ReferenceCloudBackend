@@ -7,5 +7,5 @@ from .views import (
 
 urlpatterns = [
     path("", NotificationListApiView.as_view()),
-    path("<uuid:id>/read/", NotificationReadApiView.as_view()),
+    path("<str:notification_id>/read/", NotificationReadApiView.as_view()),
 ]
