@@ -133,7 +133,7 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
 
 
 class ReferencePageListSerializer(BaseModelSerializer):
-    prospect = serializers.CharField(source="lead.full_name")
+    prospect = serializers.SerializerMethodField()
     template = serializers.CharField(source="template.external_id")
 
     class Meta:
@@ -146,6 +146,8 @@ class ReferencePageListSerializer(BaseModelSerializer):
             "created_at",
         )
 
+    def get_prospect(self, obj):
+        return obj.customer.name if obj.customer else None
 
 class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
     customer_asset = CustomerAssetDetailSerializer()
@@ -156,6 +158,7 @@ class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
 
 
 class ReferencePageDetailSerializer(BaseModelSerializer):
+    prospect = serializers.SerializerMethodField()
     lead = LeadSerializer()
     creator = UserDetailSerializer(source="created_by")
     assets = ReferencePageCustomerAssetListSerializer(
@@ -170,12 +173,15 @@ class ReferencePageDetailSerializer(BaseModelSerializer):
             "banner_title",
             "banner_file",
             "template_id",
+            "prospect",
             "custom_data",
             "assets",
             "lead",
             "creator"
         )
 
+    def get_prospect(self, obj):
+        return obj.customer.name if obj.customer else None
 
 class ReferencePageUpdateSerializer(BaseModelSerializer):
     lead = LeadSerializer(write_only=True, required=False)
