@@ -34,7 +34,7 @@ class LogoSearchSerializer(LogoSerializer):
     name = serializers.CharField(source="customer_asset.title", read_only=True)
 
     class Meta(LogoSerializer.Meta):
-        fields = ("logo_file", "external_id", "name")
+        fields = ("logo_file", "external_id", "name","is_default")
 
 
 class VideoSerializer(BaseModelSerializer):
@@ -305,6 +305,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
             instance, validated_data
         )
         user = self.context["request"].user
+        logo_id = self.context["request"].GET.get('logo_id')
 
         if thumbnails:
             instance.thumbnails.delete(user=user)
@@ -313,7 +314,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
                 Thumbnail.objects.create(**thumbnail)
                 # till this point all serializer validations have already been run
         if asset_type_data:
-            customer_asset_instance.update_asset_type_instance(asset_type_data)
+            customer_asset_instance.update_asset_type_instance(asset_type_data, logo_id)
         return instance
 
 
