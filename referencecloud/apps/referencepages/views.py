@@ -217,8 +217,9 @@ class DuplicateReferencePageCreateView(CompanyMixin, GenericAPIView):
     queryset = ReferencePage.objects.all()
     
     def post(self, request, referencepage_id, *args, **kwargs):
-        instance = get_object_or_404(ReferencePage, external_id=referencepage_id)
+        instance = get_object_or_404(ReferencePage, external_id__iexact=referencepage_id)
         instance.external_id = uuid.uuid4()
+        instance.name = f'Copy from {instance.name}'
         instance.id = None
         instance.save()
         Insights.objects.create(reference_page=instance)
