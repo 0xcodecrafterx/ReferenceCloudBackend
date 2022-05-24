@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from typing import Dict, List
+from typing import Dict
 
 from django.db.models import Count, Prefetch, QuerySet
 from django.utils import timezone
@@ -13,8 +13,9 @@ from rest_framework.generics import (
     RetrieveUpdateDestroyAPIView,
 )
 from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK
+from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT
 from rest_framework.views import APIView
+from rest_framework import generics
 from django.db.models import Sum
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
@@ -331,3 +332,20 @@ class CustomerAssetDashboardSummaryView(APIView):
             data=self._form_response(year_wise_data, customer_asset_counts),
             status=HTTP_200_OK,
         )
+
+class LogoMakeDefault(CompanyMixin,generics.GenericAPIView):
+    permission_classes = [IsAuthenticated,]
+    queryset = Logo.objects.all()
+
+    def patch(self, request, customerasset_id, logo_id, *args, **kwargs):
+        ca_instance = CustomerAsset.objects.filter(external_id=customerasset_id)
+        if ca_instance:
+            logo_instance = self.queryset.filter(customer_asset__external_id=customerasset_id,external_id=logo_id)
+            if logo_instance:
+                logo_instance.filter(customer_asset__external_id=customerasset_id).update(is_default=False)
+                logo_instance.update(is_default=True)
+                return Response(status=HTTP_204_NO_CONTENT)
+            else:
+                return Response(data={'default':'logo not exists'})
+        else:
+            return Response(data={'default':'customer asset not exists'})

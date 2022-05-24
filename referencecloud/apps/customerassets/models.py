@@ -110,7 +110,7 @@ class CustomerAsset(BaseModel):
         company_industries_dict = dict(Company.Industry.choices)
         return [company_industries_dict.get(ci) for ci in self.company_industry]
 
-    def create_asset_type_instance(self, asset_data):
+    def create_asset_type_instance(self, asset_data, is_default=None):
         if self.asset_type == CustomerAsset.AssetType.LOGO:
             for logo_data in asset_data:
                 logo_data.update({"customer_asset": self})
@@ -120,7 +120,7 @@ class CustomerAsset(BaseModel):
             asset_data.update({"customer_asset": self})
             asset_type_model_cls.objects.create(**asset_data)
 
-    def update_asset_type_instance(self, asset_data):
+    def update_asset_type_instance(self, asset_data, logo_id=None):
         # Do not update for logo and case study , beacuse both have only files.
         if self.asset_type not in [
             CustomerAsset.AssetType.LOGO,
@@ -132,9 +132,14 @@ class CustomerAsset(BaseModel):
             asset_type_field = self.get_asset_model(
                 self.asset_type
             ).customer_asset.field.related_query_name()
-            update_method = getattr(self, f"update_{asset_type_field}_instance", None)
-            if update_method:
-                update_method(asset_data)
+            if asset_type_field == "logo":
+                update_method = getattr(self, f"update_{asset_type_field}_instance", None)
+                if logo_id:
+                    update_method(asset_data, logo_id)
+            else:
+                update_method = getattr(self, f"update_{asset_type_field}_instance", None)
+                if update_method:
+                    update_method(asset_data)
 
     def update_common_data(self, asset_data):
         asset_data_instance = self.get_asset_instance()
@@ -149,6 +154,12 @@ class CustomerAsset(BaseModel):
         elif "video_file" in asset_data:
             asset_data["video_url"] = None
         self.update_common_data(asset_data)
+
+    def update_logo_instance(self, asset_data, logo_id=None):
+        instance = self.logo.filter(external_id=logo_id)
+        if instance:
+            filename = str(asset_data[0]['logo_file'])
+            instance.update(logo_file  = asset_file_path(instance.first(), filename))
 
     def __repr__(self):
         """repr() for customer asset object."""
@@ -250,6 +261,7 @@ class Logo(models.Model):
         max_length=512,
         validators=[AssetTypeValidator(CustomerAsset.AssetType.LOGO)],
     )
+    is_default = models.BooleanField(default=False)
     objects = LogoQuerySet.as_manager()
 
     class Meta:

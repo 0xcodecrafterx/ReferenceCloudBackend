@@ -11,7 +11,8 @@ from .views import (
     CustomerAssetGlobalSearchView,
     LogoSearchApiView,
     RatingListView,
-    CustomerUploadedAssetsCount
+    CustomerUploadedAssetsCount,
+    LogoMakeDefault
 )
 
 urlpatterns = [
@@ -26,4 +27,5 @@ urlpatterns = [
     path("asset-type/", AssetTypeListView.as_view()),
     path("rating/", RatingListView.as_view()),
     path("logo/search/", LogoSearchApiView.as_view()),
+    path("logo/<str:customerasset_id>/<str:logo_id>/makedefault/",LogoMakeDefault.as_view()),
 ]
