@@ -14,6 +14,7 @@ from rest_framework.generics import (
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT
 from rest_framework.views import APIView
+from rest_framework import pagination
 
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
@@ -35,12 +36,17 @@ from .serializers import (
 )
 from .signals import asset_attach_detach
 
+class CustomPagination(pagination.PageNumberPagination):
+    page_size = 10
+    page_size_query_param = "page_size"
+    page_query_param = "p"
 
 class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
     queryset = ReferencePage.objects.active()
     filter_backends = [DjangoFilterBackend]
     filterset_class = ReferencePageFilter
     permission_classes = [IsAuthenticated,]
+    pagination_class = CustomPagination
 
     def get_queryset(self):
         return (
