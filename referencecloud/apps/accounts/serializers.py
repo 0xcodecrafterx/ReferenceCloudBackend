@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.core.serializers import BaseModelSerializer
+from django.core.validators import EmailValidator
 
 
 class UserDetailSerializer(BaseModelSerializer):
@@ -114,3 +115,33 @@ class UserEditSerializer(serializers.ModelSerializer):
         model = User
         fields = ("id","first_name","last_name","email","phone_number","profile_picture","groups","role","date_joined")
         read_only_fields = ("id","date_joined",)
+
+class SocialMediaAuthSerializer(serializers.ModelSerializer):
+    access_token = serializers.CharField(required=True)
+    class Meta:
+        model = User
+        fields = ("access_token","first_name","email","password","provider_user_id","provider_type")
+        extra_kwargs = {
+            "email": {
+                'validators': [
+                    EmailValidator
+                ],
+                'required' : True
+            },
+            "provider_user_id":{
+                'required' : True
+            },
+            "password": {'write_only': False},
+        }
+    
+    def validate_provider_type(self, attrs):
+        if attrs == "Referencecloud":
+            raise serializers.ValidationError(
+            "Please Pass right provider type"
+            )
+        return super(SocialMediaAuthSerializer, self).validate(attrs)
+    
+    def create(self, validated_data):
+        validated_data.pop("access_token")
+        data =super(SocialMediaAuthSerializer, self).create(validated_data)
+        return data

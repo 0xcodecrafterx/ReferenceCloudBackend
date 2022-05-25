@@ -25,6 +25,13 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
         MARKETING = "Marketing", _("MARKETING")
         SALES = "Sales", _("SALES")
 
+    class ProviderTypes(models.TextChoices):
+        REFERENCECLOUD = "Referencecloud", _("REFERENCECLOUD")
+        GOOGLE = "Google", _("GOOGLE")
+        FACEBOOK = "Facebook", _("FACEBOOK")
+        TWITTER = "Twitter", _("TWITTER")
+        LINKEDIN = "Linkedin", _("LINKEDIN")
+
     username_validator = UnicodeUsernameValidator()
 
     username = models.CharField(
@@ -50,6 +57,8 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
     last_name = models.CharField(_("last name"), max_length=150, blank=True)
     email = models.EmailField(_("email address"), unique=True)
     phone_number = PhoneNumberField(blank=True)
+    provider_user_id = models.CharField(max_length=255, null=True, blank=True)
+    provider_type = models.CharField(max_length=255, null=True, blank=True, choices=ProviderTypes.choices, default=ProviderTypes.REFERENCECLOUD)
     is_staff = models.BooleanField(
         _("staff status"),
         default=False,

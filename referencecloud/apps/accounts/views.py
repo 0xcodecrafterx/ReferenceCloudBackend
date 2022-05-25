@@ -1,9 +1,7 @@
-from xmlrpc.client import Server
 from django.conf import settings
 from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
-from django.db.models import Q
 import allauth
 from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount import signals
@@ -22,7 +20,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.mixins import UpdateModelMixin
 from rest_framework import status
 from referencecloud.apps.accounts.models import User
-from .serializers import UserSerializer, UserEditSerializer
+from rest_framework.authtoken.models import Token
 
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
@@ -66,7 +64,7 @@ allauth.socialaccount.helpers.complete_social_login = complete_social_login
 
 from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
 
-from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer
+from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer
 
 
 class CustomSocialLoginView(SocialLoginView):
@@ -78,7 +76,6 @@ class CustomSocialLoginView(SocialLoginView):
             super(CustomSocialLoginView, self).login()
 
     def get_response(self):
-        from .serializers import UserDetailSerializer
 
         self.user = self.serializer.validated_data["user"]
         if self.user.id is None:
@@ -211,3 +208,41 @@ class UserDetailView(generics.RetrieveAPIView):
     serializer_class = UserSerializer
     lookup_field = "pk"
     queryset = User.objects.all()
+
+
+def user_access_token(user, context_data):
+    token = Token.objects.get_or_create(user=user)
+    response = {
+        "access": str(token[0]),
+        "user": UserSerializer(user, context=context_data).data,
+    }
+    return Response(response)
+
+
+def check_user_and_provider_type(user,data):
+    if user.provider_type == data['provider_type']:
+        return user_access_token(user, data)
+    else:
+        response = {'datail':f'Please continue your login using {user.provider_type}'}
+        return Response(response)
+
+class SocialMediaAuthView(generics.GenericAPIView):
+    serializer_class = SocialMediaAuthSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = SocialMediaAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer_data = serializer.validated_data
+        user = User.objects.filter(email__iexact=serializer_data['email'])
+        if user.exists():
+            return check_user_and_provider_type(user.first(),serializer_data)
+        else:
+            serializer.save()
+            user = User.objects.filter(email__iexact=serializer_data['email'],provider_user_id__iexact=serializer_data['provider_user_id']).first()
+            data = {
+                'first_name' : serializer_data['first_name'],
+                'email' : serializer_data['email'],
+                'provider_user_id' : serializer_data['provider_user_id'],
+                'provider_type' : serializer_data['provider_type'],
+            }
+            return user_access_token(user, data)
