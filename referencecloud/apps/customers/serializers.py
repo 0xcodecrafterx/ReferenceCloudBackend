@@ -4,7 +4,8 @@ from rest_framework.fields import CurrentUserDefault
 from referencecloud.apps.core.fields import CurrentCompanyDefault
 from referencecloud.apps.core.serializers import BaseModelSerializer
 
-from .models import Customer
+from .models import Customer, Prospect
+from .utils import get_linkedin_data_from_rapid_api
 
 
 class CustomerCreateSerializer(BaseModelSerializer):
@@ -15,9 +16,18 @@ class CustomerCreateSerializer(BaseModelSerializer):
     class Meta:
         model = Customer
         fields = (
-            "id",
+            "id", 
             "name",
             "company",
             "created_by",
             "updated_by",
         )
+
+class ProspectCreateSerializer(BaseModelSerializer):
+    
+    class Meta:
+        model = Prospect
+        fields = ("id","name","universal_id","logo_url","company_size","company_industry")
+    
+    def create(self, validated_data):
+        return super(ProspectCreateSerializer, self).create(validated_data)
