@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from referencecloud.apps.core.admin import BaseAdmin
 
-from .models import Customer
+from .models import Customer, Prospect
 
 
 @admin.register(Customer)
@@ -20,3 +20,5 @@ class CustomerAdmin(BaseAdmin):
     date_hierarchy_drilldown = False
     search_fields = ("name", "external_id")
     readonly_fields = ("id", "external_id", "created_at", "updated_at", "deleted_on")
+
+admin.site.register(Prospect)
