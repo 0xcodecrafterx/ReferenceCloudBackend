@@ -5,7 +5,6 @@ from referencecloud.apps.core.fields import CurrentCompanyDefault
 from referencecloud.apps.core.serializers import BaseModelSerializer
 
 from .models import Customer, Prospect
-from .utils import get_linkedin_data_from_rapid_api
 
 
 class CustomerCreateSerializer(BaseModelSerializer):
