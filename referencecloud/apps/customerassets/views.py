@@ -11,6 +11,8 @@ from rest_framework.generics import (
     ListAPIView,
     ListCreateAPIView,
     RetrieveUpdateDestroyAPIView,
+    CreateAPIView,
+    DestroyAPIView
 )
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT
@@ -20,7 +22,7 @@ from django.db.models import Sum
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 from referencecloud.apps.customerassets.models import Logo, UserReview
-
+from rest_framework.parsers import MultiPartParser
 from .filters import CustomerAssetFilter
 from .models import CustomerAsset, Thumbnail
 from .serializers import (
@@ -31,6 +33,7 @@ from .serializers import (
     CustomerAssetSearchSerializer,
     CustomerAssetUpdateSerializer,
     LogoSearchSerializer,
+    LogoSerializer,
 )
 
 
@@ -338,14 +341,38 @@ class LogoMakeDefault(CompanyMixin,generics.GenericAPIView):
     queryset = Logo.objects.all()
 
     def patch(self, request, customerasset_id, logo_id, *args, **kwargs):
-        ca_instance = CustomerAsset.objects.filter(external_id=customerasset_id)
+        ca_instance = CustomerAsset.objects.filter(external_id__iexact=customerasset_id)
         if ca_instance:
-            logo_instance = self.queryset.filter(customer_asset__external_id=customerasset_id,external_id=logo_id)
+            logo_instance = self.queryset.filter(customer_asset__external_id__iexact=customerasset_id,external_id__iexact=logo_id)
             if logo_instance:
-                logo_instance.filter(customer_asset__external_id=customerasset_id).update(is_default=False)
+                logo_instance.filter(customer_asset__external_id__iexact=customerasset_id).update(is_default=False)
                 logo_instance.update(is_default=True)
                 return Response(status=HTTP_204_NO_CONTENT)
             else:
                 return Response(data={'default':'logo not exists'})
         else:
             return Response(data={'default':'customer asset not exists'})
+
+class AdditionLogoCreateView(CreateAPIView):
+    parser_classes = (MultiPartParser,)
+    serializer_class = LogoSearchSerializer
+    permission_classes = (IsAuthenticated,)
+
+    def post(self, request, customerasset_id, *args, **kwargs):
+        instance = CustomerAsset.objects.filter(external_id__iexact=customerasset_id).first()
+        if instance:
+            data = Logo.objects.create(
+                customer_asset = instance,
+                logo_file = request.data['logo_file']
+            )
+            serilaizer = LogoSearchSerializer(data, context={"request": request})
+            return Response(serilaizer.data)
+        else:
+            return Response(status=HTTP_204_NO_CONTENT)
+
+class AdditionLogoDeleteView(DestroyAPIView):
+    lookup_url_kwarg = 'logo_id'
+    lookup_field = 'external_id'
+    permission_classes = (IsAuthenticated,)
+    serializer_class = LogoSerializer
+    queryset = Logo.objects.active()
