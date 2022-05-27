@@ -12,7 +12,7 @@ from rest_framework.generics import (
     GenericAPIView
 )
 from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT
+from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_404_NOT_FOUND
 from rest_framework.views import APIView
 from rest_framework import pagination
 
@@ -212,11 +212,14 @@ class ReferencePagePublishView(GenericAPIView):
     permission_classes = [IsAuthenticated,]
 
     def patch(self,request, referencepage_id,*args, **kwargs):
-        instance = ReferencePage.objects.filter(external_id=referencepage_id)
-        instance.update(
-            status = "published"
-        )
-        return Response(status=HTTP_200_OK)
+        instance = ReferencePage.objects.filter(external_id__iexact=referencepage_id)
+        if instance.exists():
+            instance.update(
+                status = "published"
+            )
+            return Response(status=HTTP_204_NO_CONTENT)
+        else:
+            return Response(status=HTTP_404_NOT_FOUND)
 
 class DuplicateReferencePageCreateView(CompanyMixin, GenericAPIView):
     permission_classes = [IsAuthenticated,]

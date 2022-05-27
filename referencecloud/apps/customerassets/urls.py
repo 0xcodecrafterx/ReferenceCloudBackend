@@ -12,7 +12,9 @@ from .views import (
     LogoSearchApiView,
     RatingListView,
     CustomerUploadedAssetsCount,
-    LogoMakeDefault
+    LogoMakeDefault, 
+    AdditionLogoCreateView,
+    AdditionLogoDeleteView
 )
 
 urlpatterns = [
@@ -28,4 +30,6 @@ urlpatterns = [
     path("rating/", RatingListView.as_view()),
     path("logo/search/", LogoSearchApiView.as_view()),
     path("logo/<str:customerasset_id>/<str:logo_id>/makedefault/",LogoMakeDefault.as_view()),
+    path("logo/<str:customerasset_id>/Additional/",AdditionLogoCreateView.as_view()),
+    path("logo/<str:logo_id>/delete/",AdditionLogoDeleteView.as_view()),
 ]

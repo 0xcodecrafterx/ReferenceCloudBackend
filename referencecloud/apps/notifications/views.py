@@ -1,5 +1,5 @@
 from rest_framework.generics import ListAPIView
-from rest_framework.status import HTTP_204_NO_CONTENT
+from rest_framework.status import HTTP_204_NO_CONTENT, HTTP_404_NOT_FOUND
 from rest_framework.response import Response
 from rest_framework import generics
 
@@ -26,8 +26,11 @@ class NotificationReadApiView(generics.GenericAPIView):
     serializer_class = NotificationSerializer
 
     def put(self,request, notification_id ,*args, **kwargs):
-        instance = Notification.objects.filter(external_id=notification_id, read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id)
-        instance.update(
-            read = True
-        )
-        return Response(status=HTTP_204_NO_CONTENT)
+        instance = Notification.objects.filter(external_id__iexact=notification_id, read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id)
+        if instance.exists():
+            instance.update(
+                read = True
+            )
+            return Response(status=HTTP_204_NO_CONTENT)
+        else:
+            return Response(status=HTTP_404_NOT_FOUND)
