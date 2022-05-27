@@ -6,6 +6,9 @@ from .views import (
     CompanyPlanInfoView,
     CompanyRetrieveUpdateView,
     CompanySizeListView,
+    CompanyListView,
+    CompnayDataview
+
 )
 
 urlpatterns = [
@@ -15,4 +18,6 @@ urlpatterns = [
     # views with static data
     path("industry/", CompanyIndustryListView.as_view()),
     path("size/", CompanySizeListView.as_view()),
+    path("scaping/listdata/", CompanyListView.as_view()),
+    path("scaping/data/", CompnayDataview.as_view()),
 ]
