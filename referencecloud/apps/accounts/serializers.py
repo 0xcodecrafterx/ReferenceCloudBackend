@@ -128,6 +128,12 @@ class SocialMediaAuthSerializer(serializers.ModelSerializer):
                 ],
                 'required' : True
             },
+            "first_name":{
+                'required' : True
+            },
+            "provider_type":{
+                'required' : True
+            },
             "provider_user_id":{
                 'required' : True
             },
