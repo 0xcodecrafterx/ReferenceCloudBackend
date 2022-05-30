@@ -17,7 +17,7 @@ urlpatterns = [
     # views with static data
     path("industry/", CompanyIndustryListView.as_view()),
     path("size/", CompanySizeListView.as_view()),
-    path("scaping/listdata/", CompanyListView.as_view()),
+    path("list/", CompanyListView.as_view()),
     path("info/", CompnayDataview.as_view()),
     path("<str:company_id>/", CompanyRetrieveUpdateView.as_view()),
 ]
