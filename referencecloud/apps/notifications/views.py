@@ -15,7 +15,7 @@ class NotificationListApiView(ListAPIView):
     permission_classes = (IsAuthenticated,)
 
     def get_queryset(self):
-        return Notification.objects.filter(read=False, reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id).order_by('-created_at')
+        return Notification.objects.filter(reference_page__company_id=self.request.user.company_id, reference_page__created_by_id=self.request.user.id).order_by('-created_at')
 
 
 class NotificationReadApiView(generics.GenericAPIView):
