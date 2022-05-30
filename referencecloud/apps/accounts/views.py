@@ -21,6 +21,7 @@ from rest_framework.mixins import UpdateModelMixin
 from rest_framework import status
 from referencecloud.apps.accounts.models import User
 from rest_framework.authtoken.models import Token
+from dj_rest_auth.views import LoginView, LogoutView
 
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
@@ -246,3 +247,16 @@ class SocialMediaAuthView(generics.GenericAPIView):
                 'provider_type' : serializer_data['provider_type'],
             }
             return user_access_token(user, data)
+
+class Loginview(LoginView):
+    queryset = User.objects.all()
+
+    def get_response(self):
+        orginal_response = super(Loginview, self).get_response()
+        instance = self.queryset.filter(email=self.request.user).first()
+        serializer = UserSerializer(instance)
+        orginal_response.data.update(serializer.data)
+        return orginal_response
+
+class LogoutView(LogoutView):
+    pass

@@ -106,6 +106,7 @@ class UserSerializer(serializers.ModelSerializer):
             "profile_picture",
             "groups",
             "role",
+            "company",
             "date_joined",
         )
 

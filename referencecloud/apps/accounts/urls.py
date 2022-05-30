@@ -14,13 +14,16 @@ from .views import (
     UserEditView,
     UserDetailView,
     SocialMediaAuthView,
+    Loginview,
+    LogoutView
 )
 
 urlpatterns = [
-    path("", include("dj_rest_auth.urls")),
     path("registration/", include("dj_rest_auth.registration.urls")),
     path("registration/confirm-user/", ConfirmUserView.as_view()),
     path("registration/verify-user/", VerifyUserView.as_view()),
+    path("login/", Loginview.as_view(), name="login"),
+    path("logout/", LogoutView.as_view(), name="logout"),
     # social login views
     path("auth0/", Auth0Login.as_view(), name="auth0_login"),
     path("facebook/", FacebookLoginView.as_view(), name="facebook_login"),
