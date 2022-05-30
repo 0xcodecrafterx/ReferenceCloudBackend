@@ -27,7 +27,7 @@ class CaseStudySerializer(BaseModelSerializer):
 class LogoSerializer(BaseModelSerializer):
     class Meta:
         model = Logo
-        fields = ("logo_file",)
+        fields = ("logo_file","is_default",)
 
 
 class LogoSearchSerializer(LogoSerializer):
