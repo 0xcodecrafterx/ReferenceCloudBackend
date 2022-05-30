@@ -25,9 +25,14 @@ class CaseStudySerializer(BaseModelSerializer):
 
 
 class LogoSerializer(BaseModelSerializer):
+    logo_id = serializers.SerializerMethodField()
     class Meta:
         model = Logo
-        fields = ("logo_file","is_default",)
+        fields = ("logo_id","logo_file","is_default",)
+        read_only_fields = ("logo_id",)
+    
+    def get_logo_id(self, obj):
+        return obj.external_id
 
 
 class LogoSearchSerializer(LogoSerializer):
