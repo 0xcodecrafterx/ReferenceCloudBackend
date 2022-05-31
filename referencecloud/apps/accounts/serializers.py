@@ -168,7 +168,7 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
     company_name = serializers.CharField(required=True)
     company_size = serializers.CharField(required=True)
     company_industry = serializers.CharField(required=True)
-    password2 = serializers.CharField(required=True)
+    password2 = serializers.CharField(required=True, write_only=True)
 
     class Meta:
         model = User
@@ -177,7 +177,6 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
             "first_name": {'required': True},
             "last_name": {'required': True},
             "password": {'write_only': True,'required' : True,'validators': [validate_password],},
-            "password2": {'write_only': True},
         }
 
     def validate(sef, data):
