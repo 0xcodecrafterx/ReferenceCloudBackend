@@ -110,6 +110,7 @@ class UserSerializer(serializers.ModelSerializer):
             "role",
             "company",
             "date_joined",
+            "is_profile_complete",
         )
 
 class UserEditSerializer(serializers.ModelSerializer):
@@ -172,7 +173,7 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("id", "first_name", "last_name", "email", "password", "password2","company_name","company_size","company_industry")
+        fields = ("id", "first_name", "last_name", "email", "password", "password2","is_profile_complete","company_name","company_size","company_industry")
         extra_kwargs = {
             "first_name": {'required': True},
             "last_name": {'required': True},
@@ -197,4 +198,5 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
         company_data = Company.objects.filter(external_id__iexact=company_serializer.data['id']).first()
         validated_data['company'] = company_data
         validated_data['password'] = make_password(validated_data['password'])
+        validated_data['is_profile_complete'] = True
         return super(UserProfileEditSerializer, self).update(instance, validated_data)

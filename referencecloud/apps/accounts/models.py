@@ -105,6 +105,7 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
         help_text=_("User who updated this user."),
         on_delete=models.CASCADE,
     )
+    is_profile_complete = models.BooleanField(default=False)
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
