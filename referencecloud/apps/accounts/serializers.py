@@ -169,21 +169,14 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
     company_name = serializers.CharField(required=True)
     company_size = serializers.CharField(required=True)
     company_industry = serializers.CharField(required=True)
-    password2 = serializers.CharField(required=True, write_only=True)
 
     class Meta:
         model = User
-        fields = ("id", "first_name", "last_name", "email", "password", "password2","is_profile_complete","company_name","company_size","company_industry")
+        fields = ("id", "first_name", "last_name","is_profile_complete","company_name","company_size","company_industry")
         extra_kwargs = {
             "first_name": {'required': True},
             "last_name": {'required': True},
-            "password": {'write_only': True,'required' : True,'validators': [validate_password],},
         }
-
-    def validate(sef, data):
-        if data.get('password') != data.get('password2'):
-            raise serializers.ValidationError("The two password fields didn't match.")
-        return data
 
     def update(self, instance, validated_data):
         company_context_data = self.context
@@ -197,6 +190,5 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
         company_serializer.save()
         company_data = Company.objects.filter(external_id__iexact=company_serializer.data['id']).first()
         validated_data['company'] = company_data
-        validated_data['password'] = make_password(validated_data['password'])
         validated_data['is_profile_complete'] = True
         return super(UserProfileEditSerializer, self).update(instance, validated_data)
