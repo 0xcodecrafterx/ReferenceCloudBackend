@@ -98,6 +98,7 @@ class CustomVerifyEmailSerializer(RegisterSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
+    company = serializers.SerializerMethodField()
     class Meta:
         model = User
         fields = (
@@ -112,6 +113,17 @@ class UserSerializer(serializers.ModelSerializer):
             "date_joined",
             "is_profile_complete",
         )
+    
+    def get_company(self, obj):
+        company = {}
+        if obj.company:
+            company['id'] = obj.company.external_id
+            company['name'] = obj.company.name if obj.company.name else None
+            company['size'] = obj.company.size if obj.company.size else None
+            company['industry'] = obj.company.industry if obj.company.industry else None
+            return company
+        else:
+            None
 
 class UserEditSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(required=False)
