@@ -7,7 +7,9 @@ from rest_framework import serializers
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from django.core.validators import EmailValidator
-
+from referencecloud.apps.company.models import Company
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth.password_validation import validate_password
 
 class UserDetailSerializer(BaseModelSerializer):
     class Meta:
@@ -152,3 +154,48 @@ class SocialMediaAuthSerializer(serializers.ModelSerializer):
         validated_data.pop("access_token")
         data =super(SocialMediaAuthSerializer, self).create(validated_data)
         return data
+
+class CompanyCreateSerializer(BaseModelSerializer):
+
+    class Meta:
+        model = Company
+        fields = ("id", "name", "size", "industry",)
+
+    def create(self, validated_data):
+        return super(CompanyCreateSerializer, self).create(validated_data)
+
+class UserProfileEditSerializer(serializers.ModelSerializer):
+    company_name = serializers.CharField(required=True)
+    company_size = serializers.CharField(required=True)
+    company_industry = serializers.CharField(required=True)
+    password2 = serializers.CharField(required=True)
+
+    class Meta:
+        model = User
+        fields = ("id", "first_name", "last_name", "email", "password", "password2","company_name","company_size","company_industry")
+        extra_kwargs = {
+            "first_name": {'required': True},
+            "last_name": {'required': True},
+            "password": {'write_only': True,'required' : True,'validators': [validate_password],},
+            "password2": {'write_only': True},
+        }
+
+    def validate(sef, data):
+        if data.get('password') != data.get('password2'):
+            raise serializers.ValidationError("The two password fields didn't match.")
+        return data
+
+    def update(self, instance, validated_data):
+        company_context_data = self.context
+        data={
+            "name" : company_context_data['company_name'],
+            "size" : company_context_data['company_size'],
+            "industry" : company_context_data['company_industry']
+        }
+        company_serializer = CompanyCreateSerializer(data=data)
+        company_serializer.is_valid(raise_exception=True)
+        company_serializer.save()
+        company_data = Company.objects.filter(external_id__iexact=company_serializer.data['id']).first()
+        validated_data['company'] = company_data
+        validated_data['password'] = make_password(validated_data['password'])
+        return super(UserProfileEditSerializer, self).update(instance, validated_data)

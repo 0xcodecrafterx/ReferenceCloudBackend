@@ -73,7 +73,6 @@ class Customer(BaseModel):
 
     @property
     def company_industry_display(self):
-        print("this is")
         company_industries_dict = dict(Company.Industry.choices)
         return [company_industries_dict.get(ci) for ci in self.company_industry]
 
