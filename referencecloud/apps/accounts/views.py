@@ -65,7 +65,7 @@ allauth.socialaccount.helpers.complete_social_login = complete_social_login
 
 from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
 
-from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer
+from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer, UserProfileEditSerializer
 
 
 class CustomSocialLoginView(SocialLoginView):
@@ -260,3 +260,19 @@ class Loginview(LoginView):
 
 class LogoutView(LogoutView):
     pass
+
+class UserProfileEditView(generics.GenericAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = UserProfileEditSerializer
+    queryset = User.objects.all()
+
+    def patch(self, request, *args, **kwargs):
+        instance = self.queryset.filter(id=request.user.id).first()
+        serializer = UserProfileEditSerializer(instance, request.data, context={
+            'company_name' : request.data.get('company_name',''),
+            'company_size' : request.data.get('company_size',''),
+            'company_industry' : request.data.get('company_industry','')
+        })
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
