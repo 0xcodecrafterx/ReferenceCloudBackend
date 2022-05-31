@@ -23,19 +23,19 @@ from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 from referencecloud.apps.customerassets.models import Logo, UserReview
 from rest_framework.parsers import MultiPartParser
-from .filters import CustomerAssetFilter
+from .filters import CustomerAssetFilter, CustomerAssetCompanyFieldWiseFilter
 from .models import CustomerAsset, Thumbnail
 from .serializers import (
     CustomerAssetCreateSerializer,
     CustomerAssetDetailSerializer,
     CustomerAssetHistorySerializer,
     CustomerAssetListSerializer,
-    CustomerAssetSearchSerializer,
     CustomerAssetUpdateSerializer,
     LogoSearchSerializer,
     LogoSerializer,
 )
 
+from referencecloud.apps.core.pagination import CustomPagination
 
 class AssetTypeListView(APIView):
     """Asset Type list view."""
@@ -208,11 +208,15 @@ class CustomerAssetSearchView(CompanyMixin, ListAPIView):
     )
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend, SearchFilter]
-    serializer_class = CustomerAssetSearchSerializer
+    filterset_class = CustomerAssetCompanyFieldWiseFilter
+    serializer_class = CustomerAssetListSerializer
+    pagination_class = CustomPagination
     filterset_fields = ["asset_type"]
     search_fields = [
         "title",
         "customer__name",
+        "company__size",
+        "company__industry",
     ]
 
 

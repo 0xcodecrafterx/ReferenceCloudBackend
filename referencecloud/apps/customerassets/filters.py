@@ -1,8 +1,10 @@
 from django.contrib.postgres.fields import ArrayField
 
+from django_filters import rest_framework as filters
+
 import django_filters
 
-from .models import CustomerAsset, Logo
+from .models import CustomerAsset
 
 
 class CustomerAssetFilter(django_filters.FilterSet):
@@ -17,3 +19,10 @@ class CustomerAssetFilter(django_filters.FilterSet):
                 },
             }
         }
+
+class CustomerAssetCompanyFieldWiseFilter(django_filters.FilterSet):
+    company_size = filters.CharFilter(field_name="company__size", lookup_expr="icontains")
+    company_industry = filters.CharFilter(field_name="company__industry", lookup_expr="icontains")
+    class Meta:
+        model = CustomerAsset
+        fields = ('company_size','company_industry')
