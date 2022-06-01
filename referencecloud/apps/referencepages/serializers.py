@@ -15,6 +15,7 @@ from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSe
 from .models import Insights, Lead, ReferencePage, ReferencePageCustomerAsset, Template
 from .signals import asset_attach_detach
 from referencecloud.apps.customers.models import Customer
+from django.db.models import Q
 
 
 class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
@@ -128,6 +129,15 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
         referencepage_instance = super(ReferencePageCreateSerializer, self).create(
             validated_data
         )
+        customer_data = Customer.objects.filter(external_id=referencepage_instance.customer.external_id).first()
+        customerassets_data = CustomerAsset.objects.filter(Q(company__size=customer_data.company.size) & Q(company__industry=customer_data.company.industry)).order_by('-created_at')
+        for asset in customerassets_data:
+            ReferencePageCustomerAsset.objects.create(
+                customer_asset=asset,
+                reference_page=referencepage_instance,
+                created_by=self.context["request"].user,
+                sort_order = self.context["request"].GET.get('sort_order') if self.context["request"].GET.get('sort_order') else 1
+            )
         Insights.objects.create(reference_page=referencepage_instance)
         return referencepage_instance
 
