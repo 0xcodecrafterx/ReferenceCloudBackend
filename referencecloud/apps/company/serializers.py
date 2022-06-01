@@ -33,6 +33,7 @@ class CompanyCreateSerializer(BaseModelSerializer):
         password2 = user_data.pop("password2")
         user_data.update({"password": password2})
         user = User.objects.create(**user_data)
+        user.is_profile_complete = True
         user.set_password(password2)
         user.save()
         admin_group = Group.objects.get(name=User.UserGroups.ADMIN.label)

@@ -61,6 +61,7 @@ class CustomRegistrationSerializer(RegisterSerializer):
         group = request.data.get("group")
         admin_group = Group.objects.get(name=dict(User.UserGroups.choices).get(group))
         admin_group.user_set.add(user)
+        user.is_profile_complete = True
         user.save()
 
 
