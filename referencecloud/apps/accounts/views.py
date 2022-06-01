@@ -202,13 +202,25 @@ class UserEditView(generics.GenericAPIView, UpdateModelMixin):
     def patch(self, request, *args, **kwargs):
         return self.partial_update(request, *args, **kwargs)
 
-class UserDetailView(generics.RetrieveAPIView):
+class UserDetailByIdView(generics.RetrieveAPIView):
     permission_classes = [
         IsAuthenticated,
     ]
     serializer_class = UserSerializer
     lookup_field = "pk"
     queryset = User.objects.all()
+
+class UserDetailView(generics.GenericAPIView):
+    permission_classes = [
+        IsAuthenticated,
+    ]
+    serializer_class = UserSerializer
+    queryset = User.objects.all()
+
+    def get(self, request , *args, **kwargs):
+        instance = self.queryset.filter(id=request.user.id).first()
+        serializer = UserSerializer(instance)
+        return Response(serializer.data)
 
 
 def user_access_token(user, context_data):
