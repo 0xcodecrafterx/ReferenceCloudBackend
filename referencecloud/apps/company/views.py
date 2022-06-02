@@ -9,6 +9,7 @@ from .models import Company
 from .serializers import CompanyCreateSerializer, CompanyRetrieveUpdateSerializer
 from .utils import get_linkedin_company_list_data_from_rapid_api, get_linkedin_company_data_from_rapid_api
 from .filters import LinkedinScapingCompnayDataFilter, LinkedinScapingCompnayListDataFilter
+from referencecloud.apps.company.company_list import company_list
 
 
 class CompanyCreateView(CreateAPIView):
@@ -91,8 +92,9 @@ class CompanyListView(GenericAPIView):
             if not data['status'] == 200:
                 return Response(json_data,status=data['status'])
             else:
-                list_data = json.loads(json_data)
-                return Response(list_data,status=data['status'])
+                # list_data = json.loads(json_data)
+                # return Response(list_data,status=data['status'])
+                return Response(company_list)
         else:
             return Response(status=HTTP_204_NO_CONTENT)
 
