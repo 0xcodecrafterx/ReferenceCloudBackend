@@ -72,7 +72,7 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
             "Unselect this instead of deleting accounts."
         ),
     )
-    role = models.CharField(max_length=255, null=True, blank=True, choices=UserRole.choices)
+    role = models.CharField(max_length=255, null=True, blank=True, choices=UserRole.choices, default=UserRole.MARKETING)
     date_joined = models.DateTimeField(_("date joined"), default=timezone.now)
     updated_at = models.DateTimeField(
         null=True, blank=True, help_text=_("The time this user instance was updated.")

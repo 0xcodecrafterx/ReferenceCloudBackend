@@ -185,11 +185,12 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("id", "first_name", "last_name","is_profile_complete","company_name","company_size","company_industry")
+        fields = ("id", "first_name", "last_name","role","is_profile_complete","company_name","company_size","company_industry")
         extra_kwargs = {
             "first_name": {'required': True},
             "last_name": {'required': True},
         }
+        read_only_fields = ('role',)
 
     def update(self, instance, validated_data):
         company_context_data = self.context
