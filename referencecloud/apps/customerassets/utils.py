@@ -10,6 +10,7 @@ import fitz
 import magic
 from PIL import Image
 from rest_framework import serializers
+from django import forms
 
 
 def asset_base_path(customer_asset_instance):
@@ -36,16 +37,16 @@ class AssetTypeValidator:
         ext = os.path.splitext(file.name.lower())[1]
         if ext not in self.ALLOWED_EXTENSIONS:
             message = "Files with `%s` extension is not supported" % (ext)
-            raise serializers.ValidationError(message)
+            raise forms.ValidationError(message) or serializers.ValidationError(message)
         mime_type = magic.from_buffer(file.read(), mime=True)
         if mime_type not in self.ALLOWED_MIME_TYPES:
             message = "%s is not supported" % file.content_type
-            raise serializers.ValidationError(message)
+            raise forms.ValidationError(message) or serializers.ValidationError(message)
         if file.size > self.ALLOWED_SIZE:
             message = "The size of file should be less than {} MB".format(
                 self.ALLOWED_SIZE // (1024 * 1024)
             )
-            raise serializers.ValidationError(message)
+            raise forms.ValidationError(message) or serializers.ValidationError(message)
 
 
 def get_asset_type_allowed_extension(asset_type):
