@@ -5,7 +5,7 @@ def get_linkedin_company_data_from_rapid_api(data):
     headers = {
         "Content-Type": "application/json",
         "x-rapidapi-host": "linkedin-company-data.p.rapidapi.com",
-        "x-rapidapi-key": config("RAPIDAPI_KEY", default=''),
+        "x-rapidapi-key": config("RAPIDAPI_KEY_INFO", default=''),
     }
     payload = {
         'liUrls' : [
@@ -29,7 +29,7 @@ def get_linkedin_company_list_data_from_rapid_api(compnay_name):
     headers = {
         "content-type": "application/json",
         "X-RapidAPI-Host": "linkedin-profiles-and-company-data.p.rapidapi.com",
-        "X-RapidAPI-Key": config("RAPIDAPI_KEY", default='')
+        "X-RapidAPI-Key": config("RAPIDAPI_KEY_LIST", default='')
     }
 
     payload = {
