@@ -87,14 +87,14 @@ class CompanyListView(GenericAPIView):
     def get(self, request , *args, **kwargs):
         company_name = request.GET.get('company_name')
         if company_name:
-            data = get_linkedin_company_list_data_from_rapid_api(company_name)
-            json_data = data['content'].decode('utf-8')
-            if not data['status'] == 200:
-                return Response(json_data,status=data['status'])
-            else:
+            # data = get_linkedin_company_list_data_from_rapid_api(company_name)
+            # json_data = data['content'].decode('utf-8')
+            # if not data['status'] == 200:
+            #     return Response(json_data,status=data['status'])
+            # else:
                 # list_data = json.loads(json_data)
                 # return Response(list_data,status=data['status'])
-                return Response(company_list)
+            return Response(company_list)
         else:
             return Response(status=HTTP_204_NO_CONTENT)
 
