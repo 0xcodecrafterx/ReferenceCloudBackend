@@ -316,7 +316,7 @@ class Testimonial(models.Model):
         max_length=255, null=True, blank=True, help_text=_("Name of the Reviewer.")
     )
     display_logo = models.ForeignKey(
-        Logo, on_delete=models.PROTECT, null=True, blank=True
+        Logo, on_delete=models.SET_NULL, null=True, blank=True
     )
 
     class Meta:
