@@ -40,7 +40,7 @@ class AssetTypeValidator:
             raise forms.ValidationError(message) or serializers.ValidationError(message)
         mime_type = magic.from_buffer(file.read(), mime=True)
         if mime_type not in self.ALLOWED_MIME_TYPES:
-            message = "%s is not supported" % file.content_type
+            message = "File is not supported"
             raise forms.ValidationError(message) or serializers.ValidationError(message)
         if file.size > self.ALLOWED_SIZE:
             message = "The size of file should be less than {} MB".format(
