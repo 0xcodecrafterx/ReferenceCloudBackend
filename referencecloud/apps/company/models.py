@@ -8,6 +8,10 @@ from referencecloud.apps.company.queryset import CompanyQuerySet
 from referencecloud.apps.core.models import BaseModel
 
 
+class CompanyIndustry(BaseModel):
+    name = models.CharField(max_length=255, unique=True)
+
+
 class Company(BaseModel):
     """Top level company model."""
 
@@ -182,9 +186,10 @@ class Company(BaseModel):
     size = models.CharField(
         max_length=4, choices=Size.choices, help_text=_("What size is your company?")
     )
-    industry = models.PositiveIntegerField(
-        choices=Industry.choices,
+    industry = models.ForeignKey(
+        CompanyIndustry,
         help_text=_("Which industry do you belong to?"),
+        on_delete=models.PROTECT
     )
     updated_by = models.ForeignKey(
         "accounts.User",
