@@ -91,6 +91,10 @@ class CustomerAsset(BaseModel):
         return self.company.get_size_display()
     
     @property
+    def universal_id(self):
+        return self.company.universal_id
+    
+    @property
     def company_industry(self):
         return self.company.industry.name
 
