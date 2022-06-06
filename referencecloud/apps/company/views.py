@@ -80,7 +80,6 @@ class CompanyPlanInfoView(APIView):
         )
 
 class CompanyListView(GenericAPIView):
-    permission_classes = (IsAuthenticated,)
     filterset_class = LinkedinScapingCompnayListDataFilter
 
     def get(self, request , *args, **kwargs):
@@ -97,7 +96,6 @@ class CompanyListView(GenericAPIView):
             return Response(status=HTTP_204_NO_CONTENT)
 
 class CompnayDataview(GenericAPIView):
-    permission_classes = (IsAuthenticated,)
     filterset_class = LinkedinScapingCompnayDataFilter
 
     def get(self, request , *args, **kwargs):
