@@ -79,40 +79,50 @@ class CompanyPlanInfoView(APIView):
             status=HTTP_200_OK,
         )
 
+
 class CompanyListView(GenericAPIView):
     filterset_class = LinkedinScapingCompnayListDataFilter
 
-    def get(self, request , *args, **kwargs):
+    def get(self, request, *args, **kwargs):
         company_name = request.GET.get('company_name')
         if company_name:
             data = get_linkedin_company_list_data_from_rapid_api(company_name)
             json_data = data['content'].decode('utf-8')
             if not data['status'] == 200:
-                return Response(json_data,status=data['status'])
+                return Response(json_data, status=data['status'])
             else:
                 list_data = json.loads(json_data)
-                return Response(list_data,status=data['status'])
+                return Response(list_data, status=data['status'])
         else:
             return Response(status=HTTP_204_NO_CONTENT)
+
 
 class CompnayDataview(GenericAPIView):
     filterset_class = LinkedinScapingCompnayDataFilter
 
-    def get(self, request , *args, **kwargs):
+    def get(self, request, *args, **kwargs):
         universal_id = request.GET.get('universal_id')
         if universal_id:
-            data = get_linkedin_company_data_from_rapid_api(universal_id)
-            json_data = data['content'].decode('utf-8')
-            if not data['status'] == 200:
-                response = {
-                    json_data
-                }
-                return Response(response, status=data['status'])
+            company = Company.objects.filter(universal_id=universal_id).first()
+            if not company:
+                data = get_linkedin_company_data_from_rapid_api(universal_id)
+                json_data = data['content'].decode('utf-8')
+                if not data['status'] == 200:
+                    response = {
+                        json_data
+                    }
+                    return Response(response, status=data['status'])
+                else:
+                    company_data = json.loads(json_data)
+                    response = {
+                        'company_industry': company_data[0]['Industries'] if company_data[0]['Industries'] else None,
+                        'company_size': company_data[0]['CompanySize'] if company_data[0]['CompanySize'] else None
+                    }
+                    return Response(response, status=data['status'])
             else:
-                company_data = json.loads(json_data)
                 response = {
-                    'company_industry' : company_data[0]['Industries'] if company_data[0]['Industries'] else None,
-                    'company_size' : company_data[0]['CompanySize'] if company_data[0]['CompanySize'] else None
+                    'company_industry': company.industry,
+                    'company_size': company.get_size_display()
                 }
                 return Response(response, status=data['status'])
         else:
