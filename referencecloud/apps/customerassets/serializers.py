@@ -180,7 +180,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
         customer_asset_instance = CustomerAsset.objects.create(
             company=company, title=validated_data["title"],
             asset_type=validated_data["asset_type"],
-            customer=validated_data["customer"] if validated_data["customer"] else None,
+            customer=validated_data["customer"] if "customer" in validated_data else None,
             uploaded_by=self.context['request'].user)
 
         if thumbnails:
