@@ -18,13 +18,15 @@ class CompanyCreateSerializer(BaseModelSerializer):
     class Meta:
         model = Company
 
-        fields = ("id", "name", "size", "industry", "user")
+        fields = ("id", "name", "size", "industry", "universal_id", "user")
 
     def create(self, validated_data):
         validated_data["industry"] = CompanyIndustry.objects.get_or_create(name=validated_data["industry"])[0]
         validated_data["size"] = {value: key for key, value in Company.Size.choices}[validated_data["size"]]
         user_data = validated_data.pop("user")
-        instance = super(CompanyCreateSerializer, self).create(validated_data)
+        instance = Company.objects.filter(universal_id=validated_data["universal_id"]).first()
+        if not instance:
+            instance = super(CompanyCreateSerializer, self).create(validated_data)
         user_data.update({"company": instance})
         self.create_user(user_data)
         return instance

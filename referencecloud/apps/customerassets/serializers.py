@@ -114,6 +114,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     company_name = serializers.CharField()
     company_size = serializers.CharField()
     company_industry = serializers.CharField()
+    universal_id = serializers.CharField()
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
     thumbnails = ThumbnailSerializer(many=True, required=False)
     customer = serializers.SlugRelatedField(
@@ -161,6 +162,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             "company_name",
             "company_size",
             "company_industry",
+            "universal_id",
             "uploaded_by",
             "thumbnails",
             "tags",
@@ -172,11 +174,14 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
         company_size = validated_data.pop('company_size')
         company_name = validated_data.pop('company_name')
         company_industry = validated_data.pop('company_industry')
+        universal_id = validated_data.pop('universal_id')
         company_industry = CompanyIndustry.objects.get_or_create(name=company_industry)[
             0]
         company_size = {value: key for key, value in Company.Size.choices}[company_size]
-        company = Company.objects.create(
-            name=company_name, size=company_size, industry=company_industry)
+        company = Company.objects.filter(universal_id=universal_id).first()
+        if not company:
+            company = Company.objects.create(
+                name=company_name, size=company_size, industry=company_industry, universal_id=universal_id)
         customer_asset_instance = CustomerAsset.objects.create(
             company=company, title=validated_data["title"],
             asset_type=validated_data["asset_type"],

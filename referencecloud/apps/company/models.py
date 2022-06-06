@@ -41,6 +41,15 @@ class Company(BaseModel):
         help_text=_("Which industry do you belong to?"),
         on_delete=models.PROTECT
     )
+    universal_id = models.CharField(
+        max_length=255,
+        help_text=_(
+            "Universal id for the company. "
+            "Helps to get company size and industry using LinkedIn API"
+        ),
+        null=True,
+        blank=True
+    )
     updated_by = models.ForeignKey(
         "accounts.User",
         null=True,
