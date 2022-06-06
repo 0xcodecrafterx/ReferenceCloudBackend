@@ -4,7 +4,7 @@ from django.contrib.postgres.fields import ArrayField
 
 from referencecloud.apps.core.models import BaseModel
 from referencecloud.apps.customers.queryset import CustomerQuerySet, ProspectQuerySet
-from referencecloud.apps.company.models import Company
+from referencecloud.apps.company.models import Company, CompanyIndustry
 
 
 class Customer(BaseModel):
@@ -36,17 +36,12 @@ class Customer(BaseModel):
         null=True,
         blank=True,
     )
-    company_industry = ArrayField(
-        models.PositiveIntegerField(
-            choices=Company.Industry.choices,
+    company_industry = models.ForeignKey(
+            CompanyIndustry,
             help_text=_("Which industry do you belong to?"),
-            default=0,
-        ),
-        size=20,  # 20 industry relations at max?
-        help_text=_("Company industries this asset is related to"),
-        blank=True,
-        default=list,
-    )
+            on_delete=models.PROTECT,
+            default=1
+        )
 
     created_by = models.ForeignKey(
         "accounts.User",
@@ -71,11 +66,6 @@ class Customer(BaseModel):
         verbose_name = _("customer")
         verbose_name_plural = _("customers")
 
-    @property
-    def company_industry_display(self):
-        company_industries_dict = dict(Company.Industry.choices)
-        return [company_industries_dict.get(ci) for ci in self.company_industry]
-
     def __repr__(self):
         """repr() for customer object."""
         return f"<Customer: {self.external_id} - {self.name}>"
@@ -90,6 +80,7 @@ class Customer(BaseModel):
     def _clean_name(self):
         """Capitalize the customer name to keep it UI friendly."""
         self.name = " ".join(item.capitalize() for item in self.name.split(" "))
+
 
 class Prospect(BaseModel):
     name = models.CharField(max_length=255, help_text=_("Customer name, max 255 chars"))

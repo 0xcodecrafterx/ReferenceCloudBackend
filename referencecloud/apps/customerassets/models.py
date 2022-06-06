@@ -1,4 +1,3 @@
-import os
 import uuid
 
 from django.conf import settings
@@ -7,7 +6,6 @@ from django.core.files.storage import default_storage
 from django.db import models
 from django.utils.translation import gettext as _
 
-from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.models import BaseModel
 
 from .queryset import CustomerAssetQuerySet, LogoQuerySet, ThumbnailQuerySet
@@ -83,15 +81,22 @@ class CustomerAsset(BaseModel):
     @property
     def created_date(self):
         return self.created_at.strftime(settings.CUSTOM_DATE_FORMAT)
+    
+    @property
+    def company_name(self):
+        return self.company.name
+    
+    @property
+    def company_size(self):
+        return self.company.get_size_display()
+    
+    @property
+    def company_industry(self):
+        return self.company.industry.name
 
     @property
     def created_time(self):
         return self.created_at.strftime(settings.CUSTOM_TIME_FORMAT)
-
-    @property
-    def company_industry_display(self):
-        company_industries_dict = dict(Company.Industry.choices)
-        return [company_industries_dict.get(ci) for ci in self.company_industry]
 
     def create_asset_type_instance(self, asset_data, is_default=None):
         if self.asset_type == CustomerAsset.AssetType.LOGO:

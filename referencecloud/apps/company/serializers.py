@@ -7,10 +7,12 @@ from referencecloud.apps.accounts.models import User
 from referencecloud.apps.accounts.serializers import UserCreateSerializer
 from referencecloud.apps.core.serializers import BaseModelSerializer
 
-from .models import Company
-
+from .models import Company, CompanyIndustry
+from rest_framework import serializers
 
 class CompanyCreateSerializer(BaseModelSerializer):
+    industry = serializers.CharField()
+    size = serializers.CharField()
     user = UserCreateSerializer(write_only=True)
 
     class Meta:
@@ -19,6 +21,8 @@ class CompanyCreateSerializer(BaseModelSerializer):
         fields = ("id", "name", "size", "industry", "user")
 
     def create(self, validated_data):
+        validated_data["industry"] = CompanyIndustry.objects.get_or_create(name=validated_data["industry"])[0]
+        validated_data["size"] = {value: key for key, value in Company.Size.choices}[validated_data["size"]]
         user_data = validated_data.pop("user")
         instance = super(CompanyCreateSerializer, self).create(validated_data)
         user_data.update({"company": instance})
