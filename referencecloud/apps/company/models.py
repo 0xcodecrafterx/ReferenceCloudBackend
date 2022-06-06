@@ -22,6 +22,7 @@ class Company(BaseModel):
 
     class Size(models.TextChoices):
         SELF = "SELF", _("Myself Only")
+        SMALL_10 = "S1", _("1-10 employees")
         SMALL_50 = "S5", _("11-50 employees")
         SMALL_200 = "S2", _("51-200 employees")
         MEDIUM_500 = "M5", _("201-500 employees")
