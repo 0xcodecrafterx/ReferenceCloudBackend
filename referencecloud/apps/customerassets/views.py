@@ -364,15 +364,14 @@ class AdditionLogoCreateView(CreateAPIView):
 
     def post(self, request, customerasset_id, *args, **kwargs):
         instance = CustomerAsset.objects.filter(external_id__iexact=customerasset_id).first()
-        if instance:
-            data = Logo.objects.create(
-                customer_asset = instance,
-                logo_file = request.data['logo_file']
-            )
-            serilaizer = LogoSearchSerializer(data, context={"request": request})
+        if instance.get_asset_type_display() == 'Logo':
+            request.data['customer_asset'] = instance.id
+            serilaizer = LogoSearchSerializer(data=request.data, context={'request':request})
+            serilaizer.is_valid(raise_exception=True)
+            serilaizer.save()
             return Response(serilaizer.data)
         else:
-            return Response(status=HTTP_204_NO_CONTENT)
+            return Response(data={'default':'customer asset not exists'}, status=HTTP_204_NO_CONTENT)
 
 class AdditionLogoDeleteView(DestroyAPIView):
     lookup_url_kwarg = 'logo_id'

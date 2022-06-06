@@ -30,18 +30,22 @@ class LogoSerializer(BaseModelSerializer):
 
     class Meta:
         model = Logo
-        fields = ("logo_id", "logo_file", "is_default",)
+        fields = ("logo_id","logo_file","is_default",)
         read_only_fields = ("logo_id",)
-
+    
     def get_logo_id(self, obj):
         return obj.external_id
-
 
 class LogoSearchSerializer(LogoSerializer):
     name = serializers.CharField(source="customer_asset.title", read_only=True)
 
     class Meta(LogoSerializer.Meta):
-        fields = ("logo_file", "external_id", "name", "is_default")
+        fields = ("logo_file", "customer_asset", "external_id", "name", "is_default")
+        extra_kwargs = {
+            "customer_asset": {
+                'required' : False
+        }
+        }
 
 
 class VideoSerializer(BaseModelSerializer):
