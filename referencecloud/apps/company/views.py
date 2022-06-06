@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 import json
 from referencecloud.apps.core.permissions import IsAuthenticated
 
-from .models import Company
+from .models import Company, CompanyIndustry
 from .serializers import CompanyCreateSerializer, CompanyRetrieveUpdateSerializer
 from .utils import get_linkedin_company_list_data_from_rapid_api, get_linkedin_company_data_from_rapid_api
 from .filters import LinkedinScapingCompnayDataFilter, LinkedinScapingCompnayListDataFilter
@@ -39,8 +39,8 @@ class CompanyIndustryListView(APIView):
     def get(self, request, *args, **kwargs):
         return Response(
             data=[
-                {"name": name, "value": value}
-                for value, name in Company.Industry.choices
+                {"name": industry.name, "value": industry.id}
+                for industry in CompanyIndustry.objects.all()
             ],
             status=HTTP_200_OK,
         )

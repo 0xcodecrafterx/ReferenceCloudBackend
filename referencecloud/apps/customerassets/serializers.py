@@ -1,8 +1,9 @@
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
-from referencecloud.apps.company.models import Company
+from referencecloud.apps.company.models import Company, CompanyIndustry
 from referencecloud.apps.core.fields import CurrentCompanyDefault
+from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customers.models import Customer
 
@@ -26,11 +27,12 @@ class CaseStudySerializer(BaseModelSerializer):
 
 class LogoSerializer(BaseModelSerializer):
     logo_id = serializers.SerializerMethodField()
+
     class Meta:
         model = Logo
-        fields = ("logo_id","logo_file","is_default",)
+        fields = ("logo_id", "logo_file", "is_default",)
         read_only_fields = ("logo_id",)
-    
+
     def get_logo_id(self, obj):
         return obj.external_id
 
@@ -39,7 +41,7 @@ class LogoSearchSerializer(LogoSerializer):
     name = serializers.CharField(source="customer_asset.title", read_only=True)
 
     class Meta(LogoSerializer.Meta):
-        fields = ("logo_file", "external_id", "name","is_default")
+        fields = ("logo_file", "external_id", "name", "is_default")
 
 
 class VideoSerializer(BaseModelSerializer):
@@ -109,13 +111,9 @@ def get_asset_type_serializer(asset_type: CustomerAsset.AssetType.choices):
 
 
 class CustomerAssetCreateSerializer(BaseModelSerializer):
-    company = serializers.HiddenField(default=CurrentCompanyDefault())
-    company_industry = serializers.ListField(
-        child=serializers.ChoiceField(choices=Company.Industry.choices),
-        required=False,
-        allow_null=True,
-    )
-    company_size = serializers.ChoiceField(choices=Company.Size.choices, required=False)
+    company_name = serializers.CharField()
+    company_size = serializers.CharField()
+    company_industry = serializers.CharField()
     uploaded_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
     thumbnails = ThumbnailSerializer(many=True, required=False)
     customer = serializers.SlugRelatedField(
@@ -160,6 +158,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             "title",
             "asset_type",
             "customer",
+            "company_name",
             "company_size",
             "company_industry",
             "uploaded_by",
@@ -170,11 +169,20 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     def create(self, validated_data):
         asset_type_data = validated_data.pop(self.asset_type_field, None)
         thumbnails = validated_data.pop("thumbnails", None)
-        company_size = validated_data.pop('company_size', None)
-        company_industry = validated_data.pop('company_industry', None)
-        customer_asset_instance = super(CustomerAssetCreateSerializer, self).create(
-            validated_data
-        )
+        company_size = validated_data.pop('company_size')
+        company_name = validated_data.pop('company_name')
+        company_industry = validated_data.pop('company_industry')
+        company_industry = CompanyIndustry.objects.get_or_create(name=company_industry)[
+            0]
+        company_size = {value: key for key, value in Company.Size.choices}[company_size]
+        company = Company.objects.create(
+            name=company_name, size=company_size, industry=company_industry)
+        customer_asset_instance = CustomerAsset.objects.create(
+            company=company, title=validated_data["title"],
+            asset_type=validated_data["asset_type"],
+            customer=validated_data["customer"] if validated_data["customer"] else None,
+            uploaded_by=self.context['request'].user)
+
         if thumbnails:
             for thumbnail in thumbnails:
                 thumbnail.update({"customer_asset": customer_asset_instance})
@@ -192,8 +200,8 @@ class CustomerAssetListSerializer(BaseModelSerializer):
     asset_type = serializers.CharField(source="get_asset_type_display")
     asset_data = serializers.SerializerMethodField()
     thumbnails = ThumbnailSerializer(many=True)
-    company_industry = serializers.ReadOnlyField(source="customer.company_industry_display")
     company_size = serializers.ReadOnlyField(source="customer.get_company_size_display")
+    company_industry = serializers.ReadOnlyField(source="company.industry")
 
     class Meta:
         model = CustomerAsset
@@ -326,12 +334,8 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
 class CustomerAssetSearchSerializer(BaseModelSerializer):
     customer = serializers.CharField(source="customer.name", default="")
     company_size = serializers.CharField(source="company.size")
-    company_industry = serializers.SerializerMethodField()
+    company_industry = serializers.CharField(source="company.industry")
     thumbnails = serializers.SerializerMethodField()
-
-    def get_company_industry(self, instance):
-        if instance.customer.company_industry_display:
-            return instance.customer.company_industry_display[0]
 
     def get_thumbnails(self, instance):
         return ThumbnailSerializer(instance.thumbnails.first()).data

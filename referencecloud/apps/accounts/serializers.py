@@ -7,7 +7,7 @@ from rest_framework import serializers
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from django.core.validators import EmailValidator
-from referencecloud.apps.company.models import Company
+from referencecloud.apps.company.models import Company, CompanyIndustry
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
 
@@ -121,7 +121,7 @@ class UserSerializer(serializers.ModelSerializer):
             company['id'] = obj.company.external_id
             company['name'] = obj.company.name if obj.company.name else None
             company['size'] = obj.company.size if obj.company.size else None
-            company['industry'] = obj.company.industry if obj.company.industry else None
+            company['industry'] = obj.company.industry.name if obj.company.industry.name else None
             return company
         else:
             None
@@ -170,12 +170,16 @@ class SocialMediaAuthSerializer(serializers.ModelSerializer):
         return data
 
 class CompanyCreateSerializer(BaseModelSerializer):
+    industry = serializers.CharField()
+    size = serializers.CharField()
 
     class Meta:
         model = Company
         fields = ("id", "name", "size", "industry",)
 
     def create(self, validated_data):
+        validated_data["industry"] = CompanyIndustry.objects.get_or_create(name=validated_data["industry"])[0]
+        validated_data["size"] = {value: key for key, value in Company.Size.choices}[validated_data["size"]]
         return super(CompanyCreateSerializer, self).create(validated_data)
 
 class UserProfileEditSerializer(serializers.ModelSerializer):
