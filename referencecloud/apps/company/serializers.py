@@ -51,7 +51,7 @@ class CompanyCreateSerializer(BaseModelSerializer):
             False,
             None,
         )
-        EmailAddress.objects.create(email=user.email, verified=True, primary=True)
+        EmailAddress.objects.create(email=user.email, verified=True, primary=True, user=user)
 
 
 class CompanyRetrieveUpdateSerializer(BaseModelSerializer):
