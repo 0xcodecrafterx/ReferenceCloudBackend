@@ -2,7 +2,7 @@ from django.contrib.auth.models import Group
 
 from allauth.account import app_settings as allauth_settings
 from allauth.account.utils import complete_signup
-
+from allauth.account.models import EmailAddress
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.accounts.serializers import UserCreateSerializer
 from referencecloud.apps.core.serializers import BaseModelSerializer
@@ -51,6 +51,7 @@ class CompanyCreateSerializer(BaseModelSerializer):
             False,
             None,
         )
+        EmailAddress.objects.create(email=user.email, verified=True, primary=True)
 
 
 class CompanyRetrieveUpdateSerializer(BaseModelSerializer):
