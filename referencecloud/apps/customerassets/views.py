@@ -15,7 +15,7 @@ from rest_framework.generics import (
     DestroyAPIView
 )
 from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT
+from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT, HTTP_400_BAD_REQUEST
 from rest_framework.views import APIView
 from rest_framework import generics
 from django.db.models import Sum
@@ -359,19 +359,21 @@ class LogoMakeDefault(CompanyMixin,generics.GenericAPIView):
 
 class AdditionLogoCreateView(CreateAPIView):
     parser_classes = (MultiPartParser,)
-    serializer_class = LogoSearchSerializer
+    serializer_class = LogoSerializer
     permission_classes = (IsAuthenticated,)
 
     def post(self, request, customerasset_id, *args, **kwargs):
         instance = CustomerAsset.objects.filter(external_id__iexact=customerasset_id).first()
-        if instance.get_asset_type_display() == 'Logo':
-            request.data['customer_asset'] = instance.id
-            serilaizer = LogoSearchSerializer(data=request.data, context={'request':request})
+        if instance and instance.get_asset_type_display() == 'Logo':
+            serilaizer = LogoSerializer(data=request.data, context={'request':request})
+
             serilaizer.is_valid(raise_exception=True)
-            serilaizer.save()
-            return Response(serilaizer.data)
+            data = request.data.dict()
+            data["is_default"] = bool(data["is_default"])
+            logos = instance.create_asset_type_instance([data])
+            return Response(LogoSerializer(instance=logos[0]).data)
         else:
-            return Response(data={'default':'customer asset not exists'}, status=HTTP_204_NO_CONTENT)
+            return Response(data={'default':'customer asset is not valid'}, status=HTTP_400_BAD_REQUEST)
 
 class AdditionLogoDeleteView(DestroyAPIView):
     lookup_url_kwarg = 'logo_id'

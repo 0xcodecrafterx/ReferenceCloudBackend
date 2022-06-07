@@ -104,9 +104,12 @@ class CustomerAsset(BaseModel):
 
     def create_asset_type_instance(self, asset_data, is_default=None):
         if self.asset_type == CustomerAsset.AssetType.LOGO:
+            logos = []
             for logo_data in asset_data:
                 logo_data.update({"customer_asset": self})
-                Logo.objects.create(**logo_data)
+                logo = Logo.objects.create(**logo_data)
+                logos.append(logo)
+            return logos    
         else:
             asset_type_model_cls = CustomerAsset.get_asset_model(self.asset_type)
             asset_data.update({"customer_asset": self})

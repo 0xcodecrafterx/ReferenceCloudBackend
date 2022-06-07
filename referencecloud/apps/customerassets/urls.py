@@ -30,6 +30,6 @@ urlpatterns = [
     path("<str:customerasset_id>/", CustomerAssetRetrieveUpdateDestroyAPIView.as_view()),
     path("logo/search/", LogoSearchApiView.as_view()),
     path("logo/<str:customerasset_id>/<str:logo_id>/makedefault/",LogoMakeDefault.as_view()),
-    path("logo/<str:customerasset_id>/Additional/",AdditionLogoCreateView.as_view()),
+    path("logo/<str:customerasset_id>/additional/",AdditionLogoCreateView.as_view()),
     path("logo/<str:logo_id>/delete/",AdditionLogoDeleteView.as_view()),
 ]

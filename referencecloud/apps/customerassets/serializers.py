@@ -40,12 +40,7 @@ class LogoSearchSerializer(LogoSerializer):
     name = serializers.CharField(source="customer_asset.title", read_only=True)
 
     class Meta(LogoSerializer.Meta):
-        fields = ("logo_file", "customer_asset", "external_id", "name", "is_default")
-        extra_kwargs = {
-            "customer_asset": {
-                'required' : False
-        }
-        }
+        fields = ("logo_file", "external_id", "name", "is_default")
 
 
 class VideoSerializer(BaseModelSerializer):
