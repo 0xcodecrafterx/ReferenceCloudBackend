@@ -277,6 +277,10 @@ class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
 
 
 class CustomerAssetUpdateSerializer(BaseModelSerializer):
+    company_name = serializers.CharField()
+    company_size = serializers.CharField()
+    company_industry = serializers.CharField()
+    universal_id = serializers.CharField()
     customer = serializers.SlugRelatedField(
         slug_field="external_id", queryset=Customer.objects.active(), required=False
     )
@@ -310,12 +314,31 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
             "tags",
             "title",
             "thumbnails",
+            "company_name",
+            "company_size",
+            "company_industry",
+            "universal_id"
         )
 
     def update(self, instance, validated_data):
         thumbnails = validated_data.pop("thumbnails", None)
         # Currently this logic assumes we only have single thumbnail and it replaces that thumbbail
         # with the new one.
+        company_size = validated_data.pop('company_size', None)
+        company_name = validated_data.pop('company_name', None)
+        company_industry = validated_data.pop('company_industry', None)
+        universal_id = validated_data.pop('universal_id', None)
+        if company_industry:
+            company_industry = CompanyIndustry.objects.get_or_create(name=company_industry)[0]
+        if company_size:
+            company_size = {value: key for key, value in Company.Size.choices}[company_size]
+        company = Company.objects.filter(external_id=instance.company.external_id).first()
+        if company:
+            company.name = company_name if company_name else company.name
+            company.size = company_size if company_size else company.size
+            company.industry = company_industry if company_industry else company.industry
+            company.universal_id = universal_id if universal_id else company.universal_id
+            company.save()
 
         asset_type_data = validated_data.pop(self.asset_type_field, None)
         customer_asset_instance = super(CustomerAssetUpdateSerializer, self).update(
@@ -332,7 +355,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
                 # till this point all serializer validations have already been run
         if asset_type_data:
             customer_asset_instance.update_asset_type_instance(asset_type_data, logo_id)
-        return instance
+        return CustomerAsset.objects.get(id=instance.id)
 
 
 class CustomerAssetSearchSerializer(BaseModelSerializer):
