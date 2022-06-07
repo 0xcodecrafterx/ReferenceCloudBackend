@@ -338,8 +338,8 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
 
 class CustomerAssetSearchSerializer(BaseModelSerializer):
     customer = serializers.CharField(source="customer.name", default="")
-    company_size = serializers.CharField(source="company.size")
-    company_industry = serializers.CharField(source="company.industry")
+    company_size = serializers.CharField()
+    company_industry = serializers.CharField()
     thumbnails = serializers.SerializerMethodField()
 
     def get_thumbnails(self, instance):

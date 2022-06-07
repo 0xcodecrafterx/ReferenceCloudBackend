@@ -216,7 +216,7 @@ class CustomerAssetSearchView(CompanyMixin, ListAPIView):
         "title",
         "customer__name",
         "company__size",
-        "company__industry",
+        "company__industry__name",
     ]
 
 
