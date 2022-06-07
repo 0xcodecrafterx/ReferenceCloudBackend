@@ -205,8 +205,6 @@ class CustomerAssetListSerializer(BaseModelSerializer):
     asset_type = serializers.CharField(source="get_asset_type_display")
     asset_data = serializers.SerializerMethodField()
     thumbnails = ThumbnailSerializer(many=True)
-    company_size = serializers.ReadOnlyField(source="customer.get_company_size_display")
-    company_industry = serializers.ReadOnlyField(source="company.industry")
 
     class Meta:
         model = CustomerAsset
@@ -250,7 +248,7 @@ class CustomerAssetListSerializer(BaseModelSerializer):
 class CustomerAssetHistorySerializer(BaseModelSerializer):
     upload_date = serializers.CharField(source="created_date")
     upload_time = serializers.CharField(source="created_time")
-    customer = serializers.CharField(source="customer.name")
+    customer = serializers.SerializerMethodField()
     uploaded_by = serializers.CharField(source="uploaded_by.get_full_name")
     asset_type = serializers.CharField(source="get_asset_type_display")
 
@@ -258,7 +256,9 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
         model = CustomerAsset
         fields = ("customer", "asset_type", "uploaded_by", "upload_date", "upload_time")
         read_only_fields = fields
-
+    
+    def get_customer(self, obj):
+        return obj.customer.name if obj.customer else None
 
 class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
     class Meta:
