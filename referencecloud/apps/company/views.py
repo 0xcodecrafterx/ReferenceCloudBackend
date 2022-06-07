@@ -121,9 +121,9 @@ class CompnayDataview(GenericAPIView):
                     return Response(response, status=data['status'])
             else:
                 response = {
-                    'company_industry': company.industry,
+                    'company_industry': company.industry.name,
                     'company_size': company.get_size_display()
                 }
-                return Response(response, status=data['status'])
+                return Response(response, status=HTTP_200_OK)
         else:
             return Response(status=HTTP_204_NO_CONTENT)
