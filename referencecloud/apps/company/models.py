@@ -49,7 +49,8 @@ class Company(BaseModel):
             "Helps to get company size and industry using LinkedIn API"
         ),
         null=True,
-        blank=True
+        blank=True,
+        unique=True
     )
     updated_by = models.ForeignKey(
         "accounts.User",

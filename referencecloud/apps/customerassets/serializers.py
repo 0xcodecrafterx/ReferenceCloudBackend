@@ -332,7 +332,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
             company_industry = CompanyIndustry.objects.get_or_create(name=company_industry)[0]
         if company_size:
             company_size = {value: key for key, value in Company.Size.choices}[company_size]
-        company = Company.objects.filter(external_id=instance.company.external_id).first()
+        company = Company.objects.filter(universal_id=universal_id).first()
         if company:
             company.name = company_name if company_name else company.name
             company.size = company_size if company_size else company.size
