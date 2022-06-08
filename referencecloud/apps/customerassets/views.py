@@ -94,7 +94,7 @@ class LogoSearchApiView(ListAPIView):
         )
 
 
-class CustomerAssetListCreateView(CompanyMixin, ListCreateAPIView):
+class CustomerAssetListCreateView(ListCreateAPIView):
     """Customer Asset create view.
 
     The `asset_type` that gets sent to this view decides what validations and fields
@@ -151,8 +151,7 @@ class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
     filterset_fields = ["asset_type"]
 
 
-class CustomerAssetRetrieveUpdateDestroyAPIView(
-    CompanyMixin, RetrieveUpdateDestroyAPIView
+class CustomerAssetRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView
 ):
     """
     Allows to view to delete a customer asset instance using uuid.
