@@ -94,7 +94,9 @@ class CompanyListView(GenericAPIView):
                 list_data = json.loads(json_data)
                 return Response(list_data, status=data['status'])
         else:
-            return Response(status=HTTP_204_NO_CONTENT)
+            companies = Company.objects.all()
+            serializer = CompanyRetrieveUpdateSerializer(companies, many=True)
+            return Response(serializer.data, status=HTTP_200_OK)
 
 
 class CompnayDataview(GenericAPIView):

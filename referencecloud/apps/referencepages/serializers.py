@@ -1,3 +1,4 @@
+from referencecloud.apps.company.models import Company
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
@@ -100,15 +101,14 @@ class LeadSerializer(serializers.ModelSerializer):
 
 
 class ReferencePageCreateSerializer(BaseModelSerializer):
-    company = serializers.HiddenField(default=CurrentCompanyDefault())
     template = serializers.SlugRelatedField(
         slug_field="external_id",
         queryset=Template.objects.active(),
         required=True,
     )
-    customer = serializers.SlugRelatedField(
+    company = serializers.SlugRelatedField(
         slug_field="external_id",
-        queryset=Customer.objects.active(),
+        queryset=Company.objects.active(),
         required=True,
     )
     created_by = serializers.HiddenField(write_only=True, default=CurrentUserDefault())
@@ -118,19 +118,18 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
         fields = (
             "id",
             "template",
-            "customer",
             "company",
             "created_by",
         )
-        read_only_fields = ("id","company","created_by",)
+        read_only_fields = ("id","created_by")
     
     def create(self, validated_data):   
         validated_data['name'] = "null"
         referencepage_instance = super(ReferencePageCreateSerializer, self).create(
             validated_data
         )
-        customer_data = Customer.objects.filter(external_id=referencepage_instance.customer.external_id).first()
-        customerassets_data = CustomerAsset.objects.filter(Q(company__size=customer_data.company.size) & Q(company__industry=customer_data.company.industry)).order_by('-created_at')
+        company = Company.objects.filter(id=validated_data['company']).first()
+        customerassets_data = CustomerAsset.objects.filter(Q(company__size=company.size) & Q(company__industry=company.industry)).order_by('-created_at')
         for asset in customerassets_data:
             ReferencePageCustomerAsset.objects.create(
                 customer_asset=asset,
