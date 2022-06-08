@@ -7,7 +7,7 @@ from .models import Customer, Prospect
 from .serializers import CustomerCreateSerializer, ProspectCreateSerializer
 
 
-class CustomerListCreateView(CompanyMixin, ListCreateAPIView):
+class CustomerListCreateView(ListCreateAPIView):
     """
     Company create/list/search view.
 

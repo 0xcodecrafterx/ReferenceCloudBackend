@@ -36,7 +36,7 @@ from .serializers import (
 )
 from .signals import asset_attach_detach
 
-class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
+class ReferencePageListCreateView(ListCreateAPIView):
     queryset = ReferencePage.objects.active()
     filter_backends = [DjangoFilterBackend]
     filterset_class = ReferencePageFilter
@@ -57,7 +57,7 @@ class ReferencePageListCreateView(CompanyMixin, ListCreateAPIView):
 
 
 class ReferencePageRetrieveUpdateDestroyAPIView(
-    CompanyMixin, RetrieveUpdateDestroyAPIView
+    RetrieveUpdateDestroyAPIView
 ):
 
     lookup_url_kwarg = "referencepage_id"
@@ -85,7 +85,7 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
         serializer = ReferencePageDetailSerializer(instance)
         return Response(serializer.data)    
 
-class ReferencePageInsightRetrieveAPIView(CompanyMixin, RetrieveAPIView):
+class ReferencePageInsightRetrieveAPIView(RetrieveAPIView):
     lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
     serializer_class = ReferencePageInsightDetailSerializer
@@ -181,7 +181,7 @@ class ReferencePageDetachAssetAPIView(DestroyAPIView):
         return Response(status=HTTP_204_NO_CONTENT)
 
 
-class ReferencePageShareByEmailAPIView(CompanyMixin, CreateAPIView):
+class ReferencePageShareByEmailAPIView(CreateAPIView):
     lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
@@ -216,7 +216,7 @@ class ReferencePagePublishView(GenericAPIView):
         else:
             return Response(status=HTTP_404_NOT_FOUND)
 
-class DuplicateReferencePageCreateView(CompanyMixin, GenericAPIView):
+class DuplicateReferencePageCreateView(GenericAPIView):
     permission_classes = [IsAuthenticated,]
     queryset = ReferencePage.objects.all()
     

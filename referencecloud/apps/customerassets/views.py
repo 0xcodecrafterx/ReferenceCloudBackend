@@ -143,7 +143,7 @@ class CustomerAssetListCreateView(ListCreateAPIView):
         return CustomerAssetListSerializer
 
 
-class CustomerAssetHistoryView(CompanyMixin, ListAPIView):
+class CustomerAssetHistoryView(ListAPIView):
     queryset = CustomerAsset.objects.active().exclude_tags()
     serializer_class = CustomerAssetHistorySerializer
     permission_classes = (IsAuthenticated,)
@@ -184,7 +184,7 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView
         return CustomerAssetDetailSerializer
 
 
-class CustomerAssetSearchView(CompanyMixin, ListAPIView):
+class CustomerAssetSearchView(ListAPIView):
     """Customer Asset search view.
 
     Gives the ability to search customer assets using customer name and customer asset
@@ -339,7 +339,7 @@ class CustomerAssetDashboardSummaryView(APIView):
             status=HTTP_200_OK,
         )
 
-class LogoMakeDefault(CompanyMixin,generics.GenericAPIView):
+class LogoMakeDefault(generics.GenericAPIView):
     permission_classes = [IsAuthenticated,]
     queryset = Logo.objects.all()
 
