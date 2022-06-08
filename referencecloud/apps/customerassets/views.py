@@ -344,11 +344,12 @@ class LogoMakeDefault(generics.GenericAPIView):
     queryset = Logo.objects.all()
 
     def patch(self, request, customerasset_id, logo_id, *args, **kwargs):
-        ca_instance = CustomerAsset.objects.filter(external_id__iexact=customerasset_id)
+        ca_instance = CustomerAsset.objects.filter(external_id=customerasset_id)
         if ca_instance:
-            logo_instance = self.queryset.filter(customer_asset__external_id__iexact=customerasset_id,external_id__iexact=logo_id)
+            all_logos =  self.queryset.filter(customer_asset__external_id=customerasset_id)
+            all_logos.update(default=False)
+            logo_instance = all_logos.filter(customer_asset__external_id=customerasset_id,external_id=logo_id)
             if logo_instance:
-                logo_instance.filter(customer_asset__external_id__iexact=customerasset_id).update(is_default=False)
                 logo_instance.update(is_default=True)
                 return Response(status=HTTP_204_NO_CONTENT)
             else:
