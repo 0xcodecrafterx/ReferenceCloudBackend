@@ -57,4 +57,4 @@ class CompanyCreateSerializer(BaseModelSerializer):
 class CompanyRetrieveUpdateSerializer(BaseModelSerializer):
     class Meta:
         model = Company
-        fields = ("id", "external_id", "name", "size", "industry")
+        fields = ("id", "name", "size", "industry")
