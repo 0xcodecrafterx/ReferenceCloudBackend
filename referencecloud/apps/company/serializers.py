@@ -41,17 +41,15 @@ class CompanyCreateSerializer(BaseModelSerializer):
         user = User.objects.create(**user_data)
         user.is_profile_complete = True
         user.set_password(password2)
-        user.is_active = True
         user.save()
         admin_group = Group.objects.get(name=User.UserGroups.ADMIN.label)
         admin_group.user_set.add(user)
         complete_signup(
             self.context["request"],
             user,
-            False,
+            allauth_settings.EMAIL_VERIFICATION,
             None,
         )
-        EmailAddress.objects.create(email=user.email, verified=True, primary=True, user=user)
 
 
 class CompanyRetrieveUpdateSerializer(BaseModelSerializer):

@@ -1,0 +1,16 @@
+<html>
+    <head>
+        <title>
+            Email Confirmation
+        </title>
+    </head>
+    <body>
+        {% if expired %}
+        <p>Link is expired.</p>
+        {% elif invalid %}
+        <p>Link is invalid.</p>
+        {% else %}
+        <p>Your email address verified successfully. You can continue to login.</p>
+        {% endif %}
+    </body>
+</html>

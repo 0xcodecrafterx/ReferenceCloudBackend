@@ -1,8 +1,13 @@
+from dj_rest_auth.social_serializers import TwitterLoginSerializer
+from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer, UserProfileEditSerializer
+from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
 from django.conf import settings
 from django.http import Http404
+from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
 import allauth
+from allauth.account.models import EmailConfirmation
 from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount import signals
 from allauth.socialaccount.adapter import get_adapter
@@ -63,11 +68,6 @@ def complete_social_login(request, sociallogin):
 allauth.socialaccount.helpers.complete_social_login = complete_social_login
 
 
-from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
-
-from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer, UserProfileEditSerializer
-
-
 class CustomSocialLoginView(SocialLoginView):
     def login(self):
         self.user = self.serializer.validated_data["user"]
@@ -110,7 +110,6 @@ class LinkedinLoginView(CustomSocialLoginView):
 
 
 # This needs to
-from dj_rest_auth.social_serializers import TwitterLoginSerializer
 
 
 class TwitterLoginView(CustomSocialLoginView):
@@ -142,7 +141,27 @@ class VerifyUserView(VerifyEmailView):
         return Response(serializer.data, status=HTTP_200_OK)
 
 
-class ConfirmUserView(VerifyEmailView):
+def confirm_user(request, key):
+    confirmation = EmailConfirmation.objects.filter(key=key).first()
+    if not confirmation:
+        return render(request, "confirm_email.html", {
+            "invalid": True,
+            "expired": False,
+        })
+    if confirmation.key_expired():
+        return render(request, "confirm_email.html", {
+            "invalid": False,
+            "expired": True,
+        })
+    print("User is confirmed")
+    confirmation.confirm(request)
+    return render(request, "confirm_email.html", {
+        "invalid": False,
+        "expired": False,
+    })
+
+
+class ConfirmUserView2(VerifyEmailView):
     """
     The view is used to confirm user details for both company creator or invited user.
 
@@ -179,6 +198,7 @@ class ConfirmUserView(VerifyEmailView):
 class GoogleOauthTestView(TemplateView):
     template_name = "accounts/tests/google_oauth_test_template.html"
 
+
 class UserListView(generics.ListAPIView):
     serializer_class = UserSerializer
     permission_classes = [
@@ -202,6 +222,7 @@ class UserEditView(generics.GenericAPIView, UpdateModelMixin):
     def patch(self, request, *args, **kwargs):
         return self.partial_update(request, *args, **kwargs)
 
+
 class UserDetailByIdView(generics.RetrieveAPIView):
     permission_classes = [
         IsAuthenticated,
@@ -210,6 +231,7 @@ class UserDetailByIdView(generics.RetrieveAPIView):
     lookup_field = "pk"
     queryset = User.objects.all()
 
+
 class UserDetailView(generics.GenericAPIView):
     permission_classes = [
         IsAuthenticated,
@@ -217,7 +239,7 @@ class UserDetailView(generics.GenericAPIView):
     serializer_class = UserSerializer
     queryset = User.objects.all()
 
-    def get(self, request , *args, **kwargs):
+    def get(self, request, *args, **kwargs):
         instance = self.queryset.filter(id=request.user.id).first()
         serializer = UserSerializer(instance)
         return Response(serializer.data)
@@ -232,12 +254,13 @@ def user_access_token(user, context_data):
     return Response(response)
 
 
-def check_user_and_provider_type(user,data):
+def check_user_and_provider_type(user, data):
     if user.provider_type == data['provider_type']:
         return user_access_token(user, data)
     else:
-        response = {'datail':f'Please continue your login using {user.provider_type}'}
+        response = {'datail': f'Please continue your login using {user.provider_type}'}
         return Response(response)
+
 
 class SocialMediaAuthView(generics.GenericAPIView):
     serializer_class = SocialMediaAuthSerializer
@@ -248,17 +271,19 @@ class SocialMediaAuthView(generics.GenericAPIView):
         serializer_data = serializer.validated_data
         user = User.objects.filter(email__iexact=serializer_data['email'])
         if user.exists():
-            return check_user_and_provider_type(user.first(),serializer_data)
+            return check_user_and_provider_type(user.first(), serializer_data)
         else:
             serializer.save()
-            user = User.objects.filter(email__iexact=serializer_data['email'],provider_user_id__iexact=serializer_data['provider_user_id']).first()
+            user = User.objects.filter(
+                email__iexact=serializer_data['email'], provider_user_id__iexact=serializer_data['provider_user_id']).first()
             data = {
-                'first_name' : serializer_data['first_name'],
-                'email' : serializer_data['email'],
-                'provider_user_id' : serializer_data['provider_user_id'],
-                'provider_type' : serializer_data['provider_type'],
+                'first_name': serializer_data['first_name'],
+                'email': serializer_data['email'],
+                'provider_user_id': serializer_data['provider_user_id'],
+                'provider_type': serializer_data['provider_type'],
             }
             return user_access_token(user, data)
+
 
 class Loginview(LoginView):
     queryset = User.objects.all()
@@ -270,8 +295,10 @@ class Loginview(LoginView):
         orginal_response.data.update(serializer.data)
         return orginal_response
 
+
 class LogoutView(LogoutView):
     pass
+
 
 class UserProfileEditView(generics.GenericAPIView):
     permission_classes = (IsAuthenticated,)
@@ -281,9 +308,9 @@ class UserProfileEditView(generics.GenericAPIView):
     def patch(self, request, *args, **kwargs):
         instance = self.queryset.filter(id=request.user.id).first()
         serializer = UserProfileEditSerializer(instance, request.data, context={
-            'company_name' : request.data.get('company_name',''),
-            'company_size' : request.data.get('company_size',''),
-            'company_industry' : request.data.get('company_industry','')
+            'company_name': request.data.get('company_name', ''),
+            'company_size': request.data.get('company_size', ''),
+            'company_industry': request.data.get('company_industry', '')
         })
         serializer.is_valid(raise_exception=True)
         serializer.save()

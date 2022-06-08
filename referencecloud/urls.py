@@ -20,6 +20,7 @@ from django.urls import include, path
 
 from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
+from referencecloud.apps.accounts.views import confirm_user
 from rest_framework import permissions
 
 from referencecloud.apps.accounts import urls as account_urls
@@ -33,6 +34,7 @@ from referencecloud.apps.referencepages.views import ReferencePageRetrieveAPIVie
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("registration/confirm-user/<str:key>/", confirm_user),
     path("api/v1/accounts/", include(account_urls)),
     path("api/v1/company/", include(company_urls)),
     path("api/v1/customers/", include(customer_urls)),

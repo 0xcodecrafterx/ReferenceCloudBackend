@@ -3,7 +3,6 @@ from django.urls import include, path
 
 from .views import (
     Auth0Login,
-    ConfirmUserView,
     FacebookLoginView,
     GoogleLoginView,
     GoogleOauthTestView,
@@ -22,7 +21,6 @@ from .views import (
 
 urlpatterns = [
     path("registration/", include("dj_rest_auth.registration.urls")),
-    path("registration/confirm-user/", ConfirmUserView.as_view()),
     path("registration/verify-user/", VerifyUserView.as_view()),
     path("login/", Loginview.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
