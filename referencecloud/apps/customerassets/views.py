@@ -365,10 +365,11 @@ class AdditionLogoCreateView(CreateAPIView):
         instance = CustomerAsset.objects.filter(external_id__iexact=customerasset_id).first()
         if instance and instance.get_asset_type_display() == 'Logo':
             serilaizer = LogoSerializer(data=request.data, context={'request':request})
-
             serilaizer.is_valid(raise_exception=True)
             data = request.data.dict()
-            data["is_default"] = bool(data["is_default"])
+            data['is_default'] = True if data['is_default'] == 'true' else False
+            if data['is_default']:
+                Logo.objects.filter(customer_asset=instance).update(is_default=False)
             logos = instance.create_asset_type_instance([data])
             return Response(LogoSerializer(instance=logos[0]).data)
         else:
