@@ -128,7 +128,7 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
         referencepage_instance = super(ReferencePageCreateSerializer, self).create(
             validated_data
         )
-        company = Company.objects.filter(id=validated_data['company']).first()
+        company = validated_data['company']
         customerassets_data = CustomerAsset.objects.filter(Q(company__size=company.size) & Q(company__industry=company.industry)).order_by('-created_at')
         for asset in customerassets_data:
             ReferencePageCustomerAsset.objects.create(
