@@ -2,8 +2,6 @@ from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
 from referencecloud.apps.company.models import Company, CompanyIndustry
-from referencecloud.apps.core.fields import CurrentCompanyDefault
-from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customers.models import Customer
 
@@ -339,8 +337,12 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
             company.industry = company_industry if company_industry else company.industry
             company.universal_id = universal_id if universal_id else company.universal_id
             company.save()
-
+        else:
+            company = Company.objects.create(
+                name=company_name, size=company_size, industry=company_industry, universal_id=universal_id)
+                
         asset_type_data = validated_data.pop(self.asset_type_field, None)
+        validated_data.update({"company":company})
         customer_asset_instance = super(CustomerAssetUpdateSerializer, self).update(
             instance, validated_data
         )
@@ -355,7 +357,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
                 # till this point all serializer validations have already been run
         if asset_type_data:
             customer_asset_instance.update_asset_type_instance(asset_type_data, logo_id)
-        return CustomerAsset.objects.get(id=instance.id)
+        return customer_asset_instance
 
 
 class CustomerAssetSearchSerializer(BaseModelSerializer):
