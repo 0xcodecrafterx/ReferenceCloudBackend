@@ -210,6 +210,7 @@ class CustomerAssetListSerializer(BaseModelSerializer):
             "title",
             "asset_type",
             "customer",
+            "company_name",
             "company_size",
             "company_industry",
             "asset_data",
