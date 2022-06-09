@@ -211,6 +211,7 @@ class CustomerAssetListSerializer(BaseModelSerializer):
             "asset_type",
             "customer",
             "company_name",
+            "universal_id",
             "company_size",
             "company_industry",
             "asset_data",
@@ -259,20 +260,7 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
         return obj.customer.name if obj.customer else None
 
 class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
-    class Meta:
-        model = CustomerAsset
-        fields = (
-            "id",
-            "customer",
-            "title",
-            "company_industry",
-            "company_size",
-            "asset_type",
-            "asset_data",
-            "thumbnails",
-            "tags",
-        )
-        read_only_fields = fields
+    pass
 
 
 class CustomerAssetUpdateSerializer(BaseModelSerializer):
