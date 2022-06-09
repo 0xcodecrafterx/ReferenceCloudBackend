@@ -308,9 +308,10 @@ class UserProfileEditView(generics.GenericAPIView):
     def patch(self, request, *args, **kwargs):
         instance = self.queryset.filter(id=request.user.id).first()
         serializer = UserProfileEditSerializer(instance, request.data, context={
-            'company_name': request.data.get('company_name', ''),
-            'company_size': request.data.get('company_size', ''),
-            'company_industry': request.data.get('company_industry', '')
+            'company_name': request.data.get('company_name', None),
+            'company_size': request.data.get('company_size', None),
+            'company_industry': request.data.get('company_industry', None),
+            'company_universal_id': request.data.get('universal_id', None)
         })
         serializer.is_valid(raise_exception=True)
         serializer.save()

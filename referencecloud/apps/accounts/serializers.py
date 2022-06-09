@@ -175,7 +175,7 @@ class CompanyCreateSerializer(BaseModelSerializer):
 
     class Meta:
         model = Company
-        fields = ("id", "name", "size", "industry",)
+        fields = ("id", "name", "size", "industry","universal_id")
 
     def create(self, validated_data):
         validated_data["industry"] = CompanyIndustry.objects.get_or_create(name=validated_data["industry"])[0]
@@ -186,10 +186,11 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
     company_name = serializers.CharField(required=True)
     company_size = serializers.CharField(required=True)
     company_industry = serializers.CharField(required=True)
+    universal_id = serializers.CharField(required=True)
 
     class Meta:
         model = User
-        fields = ("id", "first_name", "last_name","role","is_profile_complete","company_name","company_size","company_industry")
+        fields = ("id", "first_name", "last_name","role","is_profile_complete","company_name","company_size","company_industry","universal_id")
         extra_kwargs = {
             "first_name": {'required': True},
             "last_name": {'required': True},
@@ -201,7 +202,8 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
         data={
             "name" : company_context_data['company_name'],
             "size" : company_context_data['company_size'],
-            "industry" : company_context_data['company_industry']
+            "industry" : company_context_data['company_industry'],
+            "universal_id" : company_context_data['company_universal_id'],
         }
         company_serializer = CompanyCreateSerializer(data=data)
         company_serializer.is_valid(raise_exception=True)
