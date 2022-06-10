@@ -8,6 +8,7 @@ from .models import CustomerAsset
 
 
 class CustomerAssetFilter(django_filters.FilterSet):
+    customer = filters.CharFilter(field_name="customer__name", lookup_expr="icontains")
     class Meta:
         model = CustomerAsset
         fields = ["asset_type", "customer",  "tags"]
