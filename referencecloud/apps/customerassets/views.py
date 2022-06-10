@@ -19,7 +19,6 @@ from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT, HTTP_400_BAD
 from rest_framework.views import APIView
 from rest_framework import generics
 from django.db.models import Sum
-from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 from referencecloud.apps.customerassets.models import Logo, UserReview
 from rest_framework.parsers import MultiPartParser
@@ -89,7 +88,7 @@ class LogoSearchApiView(ListAPIView):
     def get_queryset(self):
         return (
             Logo.objects.active()
-            .filter(customer_asset__company_id=self.request.user.company_id)
+            .filter(customer_asset__uploaded_by=self.request.user)
             .select_related("customer_asset", "customer_asset__customer")
         )
 
@@ -120,8 +119,10 @@ class CustomerAssetListCreateView(ListCreateAPIView):
         content - String text type
     """
 
-    queryset = (
+    def get_queryset(self):
+        return ( 
         CustomerAsset.objects.active()
+        .filter(uploaded_by=self.request.user)
         .select_related(
             "customer",
             "case_study",
@@ -144,7 +145,8 @@ class CustomerAssetListCreateView(ListCreateAPIView):
 
 
 class CustomerAssetHistoryView(ListAPIView):
-    queryset = CustomerAsset.objects.active().exclude_tags()
+    def get_queryset(self):
+        return CustomerAsset.objects.filter(uploaded_by=self.request.user).active().exclude_tags()
     serializer_class = CustomerAssetHistorySerializer
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend]
@@ -159,8 +161,10 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView
 
     lookup_url_kwarg = "customerasset_id"
     lookup_field = "external_id"
-    queryset = (
+    def get_queryset(self):
+        return ( 
         CustomerAsset.objects.active()
+        .filter(uploaded_by=self.request.user)
         .select_related(
             "customer",
             "case_study",
@@ -168,6 +172,7 @@ class CustomerAssetRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView
             "testimonial",
             "video",
         )
+        .order_by('-created_at')
         .prefetch_related("logo")
         .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
     )
@@ -193,8 +198,10 @@ class CustomerAssetSearchView(ListAPIView):
     Returns first company industry and first thumbnail from the list of thumbnails.
     """
 
-    queryset = (
+    def get_queryset(self):
+        return ( 
         CustomerAsset.objects.active()
+        .filter(uploaded_by=self.request.user)
         .select_related(
             "customer",
             "case_study",
@@ -202,6 +209,7 @@ class CustomerAssetSearchView(ListAPIView):
             "testimonial",
             "video",
         )
+        .order_by('-created_at')
         .prefetch_related("logo")
         .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
     )
@@ -243,8 +251,8 @@ class CustomerAssetInsightsView(APIView):
         # note that we don't take active assets here
         # this is because when you calculate the difference
         customer_asset_counts_earlier = (
-            CustomerAsset.objects.filter(
-                company=request.user.company_id, created_at__gte=previous_30_days
+            CustomerAsset.objects.filter( 
+            uploaded_by=request.user, created_at__gte=previous_30_days
             )
             .insights_by_asset_type()
             .values_list("asset_type", "total")
@@ -252,8 +260,7 @@ class CustomerAssetInsightsView(APIView):
         # the key is asset_type id and the value is total count
         customer_asset_counts_earlier = dict(customer_asset_counts_earlier)
         customer_asset_counts_today = (
-            CustomerAsset.objects.active()
-            .filter(company=request.user.company_id)
+            CustomerAsset.objects.filter(uploaded_by=request.user)
             .insights_by_asset_type()
             .values_list("asset_type", "total")
         )
@@ -279,7 +286,7 @@ class CustomerUploadedAssetsCount(APIView):
 
     def get(self, request, *args, **kwargs):
         customer_asset_uploaded_counts = (
-            CustomerAsset.objects.filter(company=request.user.company_id)
+            CustomerAsset.objects.filter(uploaded_by=request.user)
             .insights_by_asset_type()
             .values_list("total")
             .aggregate(Sum('total'))
@@ -326,9 +333,7 @@ class CustomerAssetDashboardSummaryView(APIView):
         # that month
         # TODO: maybe subject to change, ask PM
         customer_asset_counts = (
-            CustomerAsset.objects.filter(
-                company=request.user.company_id, created_at__year=year
-            )
+            CustomerAsset.objects.filter(uploaded_by=request.user, created_at__year=year)
             .values("created_at__year", "created_at__month")
             .annotate(total=Count("id"))
             .order_by("created_at__month", "created_at__year")
@@ -381,4 +386,5 @@ class AdditionLogoDeleteView(DestroyAPIView):
     lookup_field = 'external_id'
     permission_classes = (IsAuthenticated,)
     serializer_class = LogoSerializer
-    queryset = Logo.objects.active()
+    def get_queryset(self):
+        return Logo.objects.active().filter(customer_asset__uploaded_by=self.request.user) 
