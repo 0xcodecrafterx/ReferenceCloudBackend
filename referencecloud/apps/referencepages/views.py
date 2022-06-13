@@ -16,7 +16,6 @@ from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CON
 from rest_framework.views import APIView
 from referencecloud.apps.core.pagination import CustomPagination
 
-from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 from referencecloud.apps.notifications.models import Notification
 

@@ -65,9 +65,9 @@ class TestimonialSerializer(BaseModelSerializer):
     def __init__(self, *args, **kwargs):
         _ = super(TestimonialSerializer, self).__init__(*args, **kwargs)
         if hasattr(self, "initial_data"):
-            company = self.context["view"].request.user.company
+            user = self.context["view"].request.user
             self.fields["display_logo"].queryset = Logo.objects.filter(
-                customer_asset__company=company, customer_asset__is_active=True
+                customer_asset__uploaded_by=user, customer_asset__is_active=True
             )
 
     def get_logo(self, obj):
