@@ -41,7 +41,7 @@ class CustomerAssetSlugRelatedField(serializers.SlugRelatedField):
         if not queryset:
             return queryset
 
-        queryset = queryset.filter(company=request.user.company)
+        queryset = queryset.filter(uploaded_by=request.user)
 
         return queryset
 
@@ -55,7 +55,7 @@ class ReferencePageSlugRelatedField(serializers.SlugRelatedField):
         if not queryset:
             return queryset
 
-        queryset = queryset.filter(company=request.user.company)
+        queryset = queryset.filter(created_by=request.user)
 
         return queryset
 
@@ -69,6 +69,6 @@ class ReferencePageCustomerAssetSlugRelatedField(serializers.SlugRelatedField):
         if not queryset:
             return queryset
 
-        queryset = queryset.filter(reference_page__company=request.user.company)
+        queryset = queryset.filter(reference_page__created_by=request.user)
 
         return queryset

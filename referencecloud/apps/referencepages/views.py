@@ -97,7 +97,7 @@ class ReferencePageInsightsAPIView(APIView):
 
     def get(self, request, *args, **kwargs):
         queryset = Insights.objects.filter(
-            reference_page__company_id=request.user.company_id
+            reference_page__created_by=request.user
         ).aggregate(page_views=Sum("page_views"), downloads=Sum("downloads"))
 
         return Response(
