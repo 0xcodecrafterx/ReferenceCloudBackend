@@ -339,7 +339,9 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
         logo_id = self.context["request"].GET.get('logo_id')
 
         if thumbnails:
-            instance.thumbnails.delete(user=user)
+            thumbnail_instance = Thumbnail.objects.filter(customer_asset=instance)
+            if thumbnail_instance.exists():
+                thumbnail_instance.delete()
             for thumbnail in thumbnails:
                 thumbnail.update({"customer_asset": instance})
                 Thumbnail.objects.create(**thumbnail)
