@@ -4,7 +4,6 @@ from rest_framework.fields import CurrentUserDefault
 
 from referencecloud.apps.accounts.serializers import UserDetailSerializer
 from referencecloud.apps.core.fields import (
-    CurrentCompanyDefault,
     CustomerAssetSlugRelatedField,
     ReferencePageCustomerAssetSlugRelatedField,
     ReferencePageSlugRelatedField,
@@ -15,7 +14,6 @@ from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSe
 
 from .models import Insights, Lead, ReferencePage, ReferencePageCustomerAsset, Template
 from .signals import asset_attach_detach
-from referencecloud.apps.customers.models import Customer
 from django.db.models import Q
 
 
@@ -156,7 +154,7 @@ class ReferencePageListSerializer(BaseModelSerializer):
         )
 
     def get_prospect(self, obj):
-        return obj.customer.name if obj.customer else None
+        return obj.company.name if obj.company else None
 
 class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
     customer_asset = CustomerAssetDetailSerializer()
@@ -190,7 +188,7 @@ class ReferencePageDetailSerializer(BaseModelSerializer):
         )
 
     def get_prospect(self, obj):
-        return obj.customer.name if obj.customer else None
+        return obj.company.name if obj.company else None
 
 class ReferencePageUpdateSerializer(BaseModelSerializer):
     lead = LeadSerializer(write_only=True, required=False)
