@@ -137,7 +137,7 @@ class SocialMediaAuthSerializer(serializers.ModelSerializer):
     access_token = serializers.CharField(required=True)
     class Meta:
         model = User
-        fields = ("access_token","first_name","email","password","provider_user_id","provider_type")
+        fields = ("access_token","first_name","last_name","email","password","provider_user_id","provider_type")
         extra_kwargs = {
             "email": {
                 'validators': [
@@ -199,16 +199,18 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         company_context_data = self.context
-        data={
+        company_data ={
             "name" : company_context_data['company_name'],
             "size" : company_context_data['company_size'],
             "industry" : company_context_data['company_industry'],
             "universal_id" : company_context_data['company_universal_id'],
         }
-        company_serializer = CompanyCreateSerializer(data=data)
-        company_serializer.is_valid(raise_exception=True)
-        company_serializer.save()
-        company_data = Company.objects.filter(external_id__iexact=company_serializer.data['id']).first()
-        validated_data['company'] = company_data
+        company_industry = CompanyIndustry.objects.get_or_create(name=company_data['industry'])[
+                0]
+        company_size = {value: key for key, value in Company.Size.choices}[company_data['size']]
+        company = Company.objects.filter(universal_id=company_data['universal_id']).first()
+        if not company:
+            company = Company.objects.create(name = company_data['name'], size=company_size, industry=company_industry, universal_id=company_data['universal_id'])
+        validated_data['company'] = company
         validated_data['is_profile_complete'] = True
         return super(UserProfileEditSerializer, self).update(instance, validated_data)
