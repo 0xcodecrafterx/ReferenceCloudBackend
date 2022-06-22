@@ -22,8 +22,9 @@ class CustomerAssetFilter(django_filters.FilterSet):
         }
 
 class CustomerAssetCompanyFieldWiseFilter(django_filters.FilterSet):
+    company_name = filters.CharFilter(field_name="company__name", lookup_expr="icontains")
     company_size = filters.CharFilter(field_name="company__size", lookup_expr="icontains")
     company_industry = filters.CharFilter(field_name="company__industry__name", lookup_expr="icontains")
     class Meta:
         model = CustomerAsset
-        fields = ('company_size','company_industry')
+        fields = ('company_name','company_size','company_industry')
