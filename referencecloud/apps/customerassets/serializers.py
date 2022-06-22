@@ -71,9 +71,7 @@ class TestimonialSerializer(BaseModelSerializer):
             )
 
     def get_logo(self, obj):
-        if obj.display_logo and obj.display_logo.customer_asset.is_active:
-            return obj.display_logo.logo_file.url
-        return ""
+        return LogoSearchSerializer(obj.display_logo, context={'request': self.context['request']}).data
 
 
 class UserReviewSerializer(BaseModelSerializer):
