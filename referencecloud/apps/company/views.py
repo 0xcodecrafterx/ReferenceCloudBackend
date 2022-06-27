@@ -9,6 +9,7 @@ from .models import Company, CompanyIndustry
 from .serializers import CompanyCreateSerializer, CompanyRetrieveUpdateSerializer
 from .utils import get_linkedin_company_list_data_from_rapid_api, get_linkedin_company_data_from_rapid_api
 from .filters import LinkedinScapingCompnayDataFilter, LinkedinScapingCompnayListDataFilter
+from django.conf import settings
 
 
 class CompanyCreateView(CreateAPIView):
@@ -86,13 +87,18 @@ class CompanyListView(GenericAPIView):
     def get(self, request, *args, **kwargs):
         company_name = request.GET.get('company_name')
         if company_name:
-            data = get_linkedin_company_list_data_from_rapid_api(company_name)
-            json_data = data['content'].decode('utf-8')
-            if not data['status'] == 200:
-                return Response(json_data, status=data['status'])
+            if settings.COMPANY_LIST_FROM_RAPID_API:
+                data = get_linkedin_company_list_data_from_rapid_api(company_name)
+                json_data = data['content'].decode('utf-8')
+                if not data['status'] == 200:
+                    return Response(json_data, status=data['status'])
+                else:
+                    list_data = json.loads(json_data)
+                    return Response(list_data, status=data['status'])
             else:
-                list_data = json.loads(json_data)
-                return Response(list_data, status=data['status'])
+                companies = Company.objects.filter(name__iexact=company_name)
+                serializer = CompanyRetrieveUpdateSerializer(companies, many=True)
+                return Response(serializer.data, status=HTTP_200_OK)
         else:
             companies = Company.objects.active()
             serializer = CompanyRetrieveUpdateSerializer(companies, many=True)
@@ -106,26 +112,26 @@ class CompnayDataview(GenericAPIView):
         universal_id = request.GET.get('universal_id')
         if universal_id:
             company = Company.objects.filter(universal_id=universal_id).first()
-            if not company:
-                data = get_linkedin_company_data_from_rapid_api(universal_id)
-                json_data = data['content'].decode('utf-8')
-                if not data['status'] == 200:
-                    response = {
-                        json_data
-                    }
-                    return Response(response, status=data['status'])
-                else:
-                    company_data = json.loads(json_data)
-                    response = {
-                        'company_industry': company_data[0]['Industries'] if company_data[0]['Industries'] else None,
-                        'company_size': company_data[0]['CompanySize'] if company_data[0]['CompanySize'] else None
-                    }
-                    return Response(response, status=data['status'])
+            if not company and settings.COMPANY_LIST_FROM_RAPID_API:
+                    data = get_linkedin_company_data_from_rapid_api(universal_id)
+                    json_data = data['content'].decode('utf-8')
+                    if not data['status'] == 200:
+                        response = {
+                            json_data
+                        }
+                        return Response(response, status=data['status'])
+                    else:
+                        company_data = json.loads(json_data)
+                        response = {
+                            'company_industry': company_data[0]['Industries'] if company_data[0]['Industries'] else None,
+                            'company_size': company_data[0]['CompanySize'] if company_data[0]['CompanySize'] else None
+                        }
+                        return Response(response, status=data['status'])
             else:
                 response = {
-                    'company_industry': company.industry.name,
-                    'company_size': company.get_size_display()
-                }
+                    'company_industry': company.industry.name if company and company.industry.name else None,
+                    'company_size': company.get_size_display() if company and company.get_size_display() else None
+            } if company else []
                 return Response(response, status=HTTP_200_OK)
         else:
             return Response(status=HTTP_204_NO_CONTENT)

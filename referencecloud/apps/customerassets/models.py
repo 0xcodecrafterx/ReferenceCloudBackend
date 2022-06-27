@@ -138,6 +138,8 @@ class CustomerAsset(BaseModel):
 
     def update_common_data(self, asset_data):
         asset_data_instance = self.get_asset_instance()
+        if not asset_data.get('display_logo',None):
+            asset_data['display_logo'] = None
         for key, val in asset_data.items():
             setattr(asset_data_instance, key, val)
             asset_data_instance.save()

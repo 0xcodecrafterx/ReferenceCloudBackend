@@ -309,3 +309,5 @@ RC_ENVIRONMENT = config("RC_ENVIRONMENT", default="dev")
 
 # this is for the MVP
 ASSET_COUNT = 1000
+
+COMPANY_LIST_FROM_RAPID_API = config("COMPANY_LIST_FROM_RAPID_API", default=True, cast=bool)

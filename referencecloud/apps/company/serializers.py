@@ -55,4 +55,5 @@ class CompanyCreateSerializer(BaseModelSerializer):
 class CompanyRetrieveUpdateSerializer(BaseModelSerializer):
     class Meta:
         model = Company
-        fields = ("id", "name", "size", "industry")
+        fields = ("id", "name", "size", "industry","universal_id")
+        read_only_fields = ("universal_id",)
