@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from safedelete.models import SafeDeleteModel
+from solo.models import SingletonModel
 
 
 class BaseModel(SafeDeleteModel):
@@ -83,3 +84,6 @@ class BaseModel(SafeDeleteModel):
             setattr(self, "updated_by", user)
 
         super(BaseModel, self).save(*args, **kwargs)
+
+class Settings(SingletonModel):
+    is_company_list_from_rapid_api = models.BooleanField(default=False, verbose_name="Company list from rapid api")

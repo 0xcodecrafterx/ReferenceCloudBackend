@@ -4,12 +4,12 @@ from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT
 from rest_framework.views import APIView
 import json
 from referencecloud.apps.core.permissions import IsAuthenticated
+from referencecloud.apps.core.models import Settings
 
 from .models import Company, CompanyIndustry
 from .serializers import CompanyCreateSerializer, CompanyRetrieveUpdateSerializer
 from .utils import get_linkedin_company_list_data_from_rapid_api, get_linkedin_company_data_from_rapid_api
 from .filters import LinkedinScapingCompnayDataFilter, LinkedinScapingCompnayListDataFilter
-from django.conf import settings
 
 
 class CompanyCreateView(CreateAPIView):
@@ -85,9 +85,11 @@ class CompanyListView(GenericAPIView):
     filterset_class = LinkedinScapingCompnayListDataFilter
 
     def get(self, request, *args, **kwargs):
+        settings = Settings.objects.first()
         company_name = request.GET.get('company_name')
         if company_name:
-            if settings.COMPANY_LIST_FROM_RAPID_API:
+            company = Company.objects.filter(name__iexact=company_name)
+            if not company and settings.is_company_list_from_rapid_api:
                 data = get_linkedin_company_list_data_from_rapid_api(company_name)
                 json_data = data['content'].decode('utf-8')
                 if not data['status'] == 200:
@@ -96,8 +98,7 @@ class CompanyListView(GenericAPIView):
                     list_data = json.loads(json_data)
                     return Response(list_data, status=data['status'])
             else:
-                companies = Company.objects.filter(name__iexact=company_name)
-                serializer = CompanyRetrieveUpdateSerializer(companies, many=True)
+                serializer = CompanyRetrieveUpdateSerializer(company, many=True)
                 return Response(serializer.data, status=HTTP_200_OK)
         else:
             companies = Company.objects.active()
@@ -109,10 +110,11 @@ class CompnayDataview(GenericAPIView):
     filterset_class = LinkedinScapingCompnayDataFilter
 
     def get(self, request, *args, **kwargs):
+        settings = Settings.objects.first()
         universal_id = request.GET.get('universal_id')
         if universal_id:
             company = Company.objects.filter(universal_id=universal_id).first()
-            if not company and settings.COMPANY_LIST_FROM_RAPID_API:
+            if not company and settings.is_company_list_from_rapid_api:
                     data = get_linkedin_company_data_from_rapid_api(universal_id)
                     json_data = data['content'].decode('utf-8')
                     if not data['status'] == 200:
