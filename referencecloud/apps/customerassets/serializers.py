@@ -4,6 +4,7 @@ from rest_framework.fields import CurrentUserDefault
 from referencecloud.apps.company.models import Company, CompanyIndustry
 from referencecloud.apps.core.serializers import BaseModelSerializer
 from referencecloud.apps.customers.models import Customer
+from referencecloud.apps.core.utils import get_company_size
 
 from .models import (
     CaseStudy,
@@ -172,7 +173,7 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
         universal_id = validated_data.pop('universal_id')
         company_industry = CompanyIndustry.objects.get_or_create(name=company_industry)[
             0]
-        company_size = {value: key for key, value in Company.Size.choices}[company_size]
+        company_size = get_company_size(company_size)
         company = Company.objects.filter(universal_id=universal_id).first()
         if not company:
             company = Company.objects.create(
@@ -313,7 +314,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
         if company_industry:
             company_industry = CompanyIndustry.objects.get_or_create(name=company_industry)[0]
         if company_size:
-            company_size = {value: key for key, value in Company.Size.choices}[company_size]
+            company_size = get_company_size(company_size)
         company = Company.objects.filter(universal_id=universal_id).first()
         if company:
             company.name = company_name if company_name else company.name

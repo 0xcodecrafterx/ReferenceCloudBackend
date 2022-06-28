@@ -11,6 +11,8 @@ from referencecloud.apps.company.models import Company, CompanyIndustry
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
 
+from referencecloud.apps.core.utils import get_company_size
+
 class UserDetailSerializer(BaseModelSerializer):
     class Meta:
         model = User
@@ -207,7 +209,7 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
         }
         company_industry = CompanyIndustry.objects.get_or_create(name=company_data['industry'])[
                 0]
-        company_size = {value: key for key, value in Company.Size.choices}[company_data['size']]
+        company_size = get_company_size(company_data['size'])
         company = Company.objects.filter(universal_id=company_data['universal_id']).first()
         if not company:
             company = Company.objects.create(name = company_data['name'], size=company_size, industry=company_industry, universal_id=company_data['universal_id'])
