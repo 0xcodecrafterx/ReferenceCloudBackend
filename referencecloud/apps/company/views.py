@@ -88,7 +88,7 @@ class CompanyListView(GenericAPIView):
         settings = Settings.objects.first()
         company_name = request.GET.get('company_name')
         if company_name:
-            company = Company.objects.filter(name__iexact=company_name)
+            company = Company.objects.filter(name__icontains=company_name)
             if not company and settings.is_company_list_from_rapid_api:
                 data = get_linkedin_company_list_data_from_rapid_api(company_name)
                 json_data = data['content'].decode('utf-8')
