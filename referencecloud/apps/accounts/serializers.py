@@ -122,8 +122,9 @@ class UserSerializer(serializers.ModelSerializer):
         if obj.company:
             company['id'] = obj.company.external_id
             company['name'] = obj.company.name if obj.company.name else None
-            company['size'] = obj.company.size if obj.company.size else None
+            company['size'] = obj.company.get_size_display() if obj.company.size else None
             company['industry'] = obj.company.industry.name if obj.company.industry.name else None
+            company['universal_id'] = obj.company.universal_id if obj.company.universal_id else None
             return company
         else:
             None

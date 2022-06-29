@@ -98,11 +98,11 @@ class CompanyListView(GenericAPIView):
                     return Response(list_data, status=data['status'])
             else:
                 company = Company.objects.filter(name__icontains=company_name)
-                serializer = CompanyRetrieveUpdateSerializer(company, many=True)
+                serializer = CompanyCreateSerializer(company, many=True)
                 return Response(serializer.data, status=HTTP_200_OK)
         else:
-            companies = Company.objects.active()
-            serializer = CompanyRetrieveUpdateSerializer(companies, many=True)
+            company = Company.objects.active()
+            serializer = CompanyCreateSerializer(company, many=True)
             return Response(serializer.data, status=HTTP_200_OK)
 
 
