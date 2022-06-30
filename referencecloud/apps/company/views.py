@@ -99,11 +99,13 @@ class CompanyListView(GenericAPIView):
             else:
                 company = Company.objects.filter(name__icontains=company_name)
                 serializer = CompanyCreateSerializer(company, many=True)
-                return Response(serializer.data, status=HTTP_200_OK)
+                data = {'results': serializer.data}
+                return Response(data, status=HTTP_200_OK)
         else:
             company = Company.objects.active()
             serializer = CompanyCreateSerializer(company, many=True)
-            return Response(serializer.data, status=HTTP_200_OK)
+            data = {'results': serializer.data}
+            return Response(data, status=HTTP_200_OK)
 
 
 class CompnayDataview(GenericAPIView):

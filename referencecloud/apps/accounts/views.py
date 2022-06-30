@@ -27,6 +27,9 @@ from rest_framework import status
 from referencecloud.apps.accounts.models import User
 from rest_framework.authtoken.models import Token
 from dj_rest_auth.views import LoginView, LogoutView
+from .filters import PermissionAndRoleWiseFilter
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import SearchFilter
 
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
@@ -204,6 +207,8 @@ class UserListView(generics.ListAPIView):
     permission_classes = [
         IsAuthenticated,
     ]
+    filter_backends = [DjangoFilterBackend, SearchFilter]
+    filterset_class = PermissionAndRoleWiseFilter
 
     def get_queryset(self):
         return User.objects.exclude(id=self.request.user.id).filter(
