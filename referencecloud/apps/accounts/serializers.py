@@ -109,6 +109,7 @@ class UserSerializer(serializers.ModelSerializer):
             "first_name",
             "email",
             "last_name",
+            "phone_number",
             "profile_picture",
             "groups",
             "role",
@@ -130,11 +131,34 @@ class UserSerializer(serializers.ModelSerializer):
             None
 
 class UserEditSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(validators=[validate_password], required=False, write_only=True)
+    password_conf = serializers.CharField(required=False, write_only=True)
     email = serializers.EmailField(required=False)
+    
     class Meta:
         model = User
-        fields = ("id","first_name","last_name","email","phone_number","profile_picture","groups","role","date_joined")
+        fields = ("id","first_name","last_name","email","phone_number","profile_picture","groups","role","date_joined","password","password_conf")
         read_only_fields = ("id","date_joined",)
+
+    def validate(self, attrs):
+        password = attrs.get('password', None)
+        password_conf = attrs.get('password_conf', None)
+        if password:
+            if not password_conf:
+                raise serializers.ValidationError({"password_conf": "Please enter confirm password"})
+            if password != password_conf:
+                raise serializers.ValidationError({"password": "Password did not match"})
+            return super(UserEditSerializer, self).validate(attrs)
+        return super(UserEditSerializer, self).validate(attrs)
+
+    def update(self, instance, validated_data):
+        password = validated_data.get('password', None)
+        if password:
+            instance = super(UserEditSerializer,self).update(instance, validated_data)
+            instance.password = make_password(password)
+            instance.save()
+            return instance
+        return super(UserEditSerializer,self).update(instance, validated_data)
 
 class SocialMediaAuthSerializer(serializers.ModelSerializer):
     access_token = serializers.CharField(required=True)
