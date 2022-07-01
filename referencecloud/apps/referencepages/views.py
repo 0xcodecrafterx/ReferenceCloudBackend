@@ -83,7 +83,7 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
             reference_page=instance,
             description = f'{self.request.user.company.name} viewed your {instance.name}' if not instance.name == 'null' else f'{self.request.user.company.name} viewed your Reference page' 
         )
-        serializer = ReferencePageDetailSerializer(instance)
+        serializer = ReferencePageDetailSerializer(instance, context={'request': request})
         return Response(serializer.data)    
 
 class ReferencePageInsightRetrieveAPIView(RetrieveAPIView):

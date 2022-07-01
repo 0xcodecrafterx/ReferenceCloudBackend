@@ -72,7 +72,7 @@ class TestimonialSerializer(BaseModelSerializer):
             )
 
     def get_logo(self, obj):
-        return LogoSearchSerializer(obj.display_logo, context={'request': self.context["view"].request}).data
+        return LogoSearchSerializer(obj.display_logo, context={'request': self.context["request"]}).data
 
 
 class UserReviewSerializer(BaseModelSerializer):
@@ -226,6 +226,7 @@ class CustomerAssetListSerializer(BaseModelSerializer):
                 asset_type_data, many=True, context=self.context
             ).data
         else:
+            print(self.context)
             asset_data = serializer_cls(asset_type_data, context=self.context).data
 
         return asset_data
