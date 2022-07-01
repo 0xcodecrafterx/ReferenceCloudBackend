@@ -30,6 +30,7 @@ from dj_rest_auth.views import LoginView, LogoutView
 from .filters import PermissionAndRoleWiseFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
+from django.shortcuts import HttpResponseRedirect
 
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
@@ -158,10 +159,9 @@ def confirm_user(request, key):
         })
     print("User is confirmed")
     confirmation.confirm(request)
-    return render(request, "confirm_email.html", {
-        "invalid": False,
-        "expired": False,
-    })
+    return HttpResponseRedirect(
+        settings.LOGIN_URL,
+    )
 
 
 class ConfirmUserView2(VerifyEmailView):
