@@ -310,3 +310,5 @@ RC_ENVIRONMENT = config("RC_ENVIRONMENT", default="dev")
 
 # this is for the MVP
 ASSET_COUNT = 1000
+
+LOGIN_URL = config("LOGIN_URL", default="https://localhost:8000/login")
