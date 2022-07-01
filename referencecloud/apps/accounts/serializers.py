@@ -102,6 +102,7 @@ class CustomVerifyEmailSerializer(RegisterSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     company = serializers.SerializerMethodField()
+    full_name = serializers.CharField(source="get_full_name")
     class Meta:
         model = User
         fields = (
@@ -109,6 +110,7 @@ class UserSerializer(serializers.ModelSerializer):
             "first_name",
             "email",
             "last_name",
+            "full_name",
             "phone_number",
             "profile_picture",
             "groups",
@@ -132,7 +134,7 @@ class UserSerializer(serializers.ModelSerializer):
             None
 
 class UserEditSerializer(serializers.ModelSerializer):
-    old_password = serializers.CharField(validators=[validate_password],required=False, write_only=True)
+    old_password = serializers.CharField(required=False, write_only=True)
     password = serializers.CharField(validators=[validate_password], required=False, write_only=True)
     password_conf = serializers.CharField(required=False, write_only=True)
     email = serializers.EmailField(required=False)
@@ -141,19 +143,22 @@ class UserEditSerializer(serializers.ModelSerializer):
         model = User
         fields = ("id","first_name","last_name","email","phone_number","profile_picture","groups","role","date_joined","old_password","password","password_conf")
         read_only_fields = ("id","date_joined",)
+    
+    def validate_old_password(self, attrs):
+        user_id = self.context.get('view').kwargs.get('pk')
+        if attrs:
+            user = User.objects.filter(id=user_id).first()
+            if not user.check_password(attrs):
+                raise serializers.ValidationError('Current password is not correct') 
+            return super(UserEditSerializer, self).validate(attrs)
 
     def validate(self, attrs, *args, **kwargs):
-        user_id = self.context.get('view').kwargs.get('pk')
         old_password = attrs.get('old_password', None)
         password = attrs.get('password', None)
         password_conf = attrs.get('password_conf', None)
         if old_password:
-            user = User.objects.filter(id=user_id).first()
-            if not user.check_password(old_password):
-                raise serializers.ValidationError({'old_password' : 'Old password is not correct'})
-            else:
-                if old_password == password:
-                    raise serializers.ValidationError({"password": "Password can't be the same as previous"})
+            if old_password == password:
+                raise serializers.ValidationError({"password": "Password can't be the same as previous"})
             if not password:
                 raise serializers.ValidationError({"password": "Please enter password"})
             if not password_conf:
