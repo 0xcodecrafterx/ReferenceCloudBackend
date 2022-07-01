@@ -43,9 +43,11 @@ class ReferencePageListCreateView(ListCreateAPIView):
     pagination_class = CustomPagination
 
     def get_queryset(self):
+        user = self.request.user
         return (
             super()
             .get_queryset()
+            .filter(company=user.company)
             .order_by('-created_at')
         )
 
