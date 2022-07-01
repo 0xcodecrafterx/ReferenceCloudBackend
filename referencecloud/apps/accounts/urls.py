@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.urls import include, path
+from dj_rest_auth.registration.views import VerifyEmailView
 
 from .views import (
     Auth0Login,
@@ -21,6 +22,7 @@ from .views import (
 
 urlpatterns = [
     path("registration/", include("dj_rest_auth.registration.urls")),
+    path('dj-rest-auth/account-confirm-email/', VerifyEmailView.as_view(), name='account_email_verification_sent'),
     path("registration/verify-user/", VerifyUserView.as_view()),
     path("login/", Loginview.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
