@@ -116,6 +116,7 @@ class UserSerializer(serializers.ModelSerializer):
             "company",
             "date_joined",
             "is_profile_complete",
+            "provider_type",
         )
     
     def get_company(self, obj):
@@ -131,23 +132,34 @@ class UserSerializer(serializers.ModelSerializer):
             None
 
 class UserEditSerializer(serializers.ModelSerializer):
+    old_password = serializers.CharField(validators=[validate_password],required=False, write_only=True)
     password = serializers.CharField(validators=[validate_password], required=False, write_only=True)
     password_conf = serializers.CharField(required=False, write_only=True)
     email = serializers.EmailField(required=False)
     
     class Meta:
         model = User
-        fields = ("id","first_name","last_name","email","phone_number","profile_picture","groups","role","date_joined","password","password_conf")
+        fields = ("id","first_name","last_name","email","phone_number","profile_picture","groups","role","date_joined","old_password","password","password_conf")
         read_only_fields = ("id","date_joined",)
 
-    def validate(self, attrs):
+    def validate(self, attrs, *args, **kwargs):
+        user_id = self.context.get('view').kwargs.get('pk')
+        old_password = attrs.get('old_password', None)
         password = attrs.get('password', None)
         password_conf = attrs.get('password_conf', None)
-        if password:
+        if old_password:
+            user = User.objects.filter(id=user_id).first()
+            if not user.check_password(old_password):
+                raise serializers.ValidationError({'old_password' : 'Old password is not correct'})
+            else:
+                if old_password == password:
+                    raise serializers.ValidationError({"password": "Password can't be the same as previous"})
+            if not password:
+                raise serializers.ValidationError({"password": "Please enter password"})
             if not password_conf:
                 raise serializers.ValidationError({"password_conf": "Please enter confirm password"})
             if password != password_conf:
-                raise serializers.ValidationError({"password": "Password did not match"})
+                raise serializers.ValidationError({"password_conf": "Confirm password did not match"})
             return super(UserEditSerializer, self).validate(attrs)
         return super(UserEditSerializer, self).validate(attrs)
 
