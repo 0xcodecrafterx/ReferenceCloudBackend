@@ -35,7 +35,7 @@ from django.shortcuts import HttpResponseRedirect
 from datetime import datetime
 from random import choice
 from string import ascii_letters, digits
-from referencecloud.apps.core.mail import Util
+from django.core.mail import send_mail
 from django.contrib.auth.models import Group
 
 # This is before import SocialLoginView for serializer which in turn calls
@@ -355,7 +355,8 @@ class InviteUserView(generics.CreateAPIView):
             "to_email": user.email,
             "email_subject": "Invitation mail",
         }
-        Util.send_email(email_data)
+        send_mail(subject=email_data["email_subject"],message=email_data["email_body"],
+              from_email=settings.DEFAULT_FROM_EMAIL,recipient_list= [user.email])
         return Response({"detail": "Verification e-mail sent."}, status=HTTP_201_CREATED)
 
 class InviteUserGetView(generics.GenericAPIView):
@@ -384,4 +385,4 @@ class ConfirmInviteUserView(generics.GenericAPIView):
         serializer = ConfirmInviteUserSerializer(user, request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return Response(UserSerializer(user).data)
+        return user_access_token(user=user, context_data=user)
