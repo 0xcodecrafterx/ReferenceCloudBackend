@@ -1,5 +1,6 @@
 from dj_rest_auth.social_serializers import TwitterLoginSerializer
-from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer, UserProfileEditSerializer
+from allauth.account.models import EmailAddress
+from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer, UserProfileEditSerializer, InviteUserSerializer
 from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
 from django.conf import settings
 from django.http import Http404
@@ -20,10 +21,9 @@ from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from allauth.socialaccount.providers.twitter.views import TwitterOAuthAdapter
 from rest_framework import serializers, generics
 from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK
+from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.mixins import UpdateModelMixin
-from rest_framework import status
 from referencecloud.apps.accounts.models import User
 from rest_framework.authtoken.models import Token
 from dj_rest_auth.views import LoginView, LogoutView
@@ -31,6 +31,11 @@ from .filters import PermissionAndRoleWiseFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 from django.shortcuts import HttpResponseRedirect
+from datetime import datetime
+from random import choice
+from string import ascii_letters, digits
+from referencecloud.apps.core.mail import Util
+from django.contrib.auth.models import Group
 
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
@@ -321,3 +326,31 @@ class UserProfileEditView(generics.GenericAPIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
+
+
+
+class InviteUserView(generics.CreateAPIView):
+    serializer_class = InviteUserSerializer
+    queryset = User.objects.all()
+
+    def post(self, request, *args, **kwargs):
+        group = request.data.pop("group")
+        request.data.update({'password': 'example'})
+        serializer = InviteUserSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        user = User.objects.filter(email__iexact=serializer.data.get('email')).first()  
+        admin_group = Group.objects.get(name=dict(User.UserGroups.choices).get(group))
+        admin_group.user_set.add(user)
+        user.company =  request.user.company
+        key = "".join(choice(ascii_letters+digits) for i in range(55))
+        email_address =  EmailAddress.objects.create(user=user, email=user.email)
+        EmailConfirmation.objects.create(email_address=email_address, key=key, sent=datetime.now())
+        activate_url = f"{settings.INVITE_USER_URL}/invite-user/{key}/"
+        email_data = {
+            "email_body": f"Hello from Development - ReferenceCloud ! \n You're receiving this e-mail because user {request.user} has given your invitation on {settings.DOMAIN_NAME}.\n To confirm this is correct, go to \n {activate_url} \n Thank you for using Development - ReferenceCloud ! \n {settings.DOMAIN_NAME}",
+            "to_email": user.email,
+            "email_subject": "Invitation mail",
+        }
+        Util.send_email(email_data)
+        return Response({"detail": "Verification e-mail sent."}, status=HTTP_201_CREATED)

@@ -1,22 +1,23 @@
-from typing import Dict, List
+import threading
 
-from django.conf import settings
 from django.core.mail import EmailMessage
 
 
-def send_email(
-    recipients: List[str],
-    template_id: str,
-    merge_global_data: Dict = {},
-    merge_data: Dict = {},
-    from_email: str = None,
-):
-    message = EmailMessage(
-        subject=None,  # use the subject in our stored template
-        from_email=from_email or settings.DEFAULT_FROM_EMAIL,
-        to=recipients,
-    )
-    message.template_id = template_id  # use this ESP stored template
-    message.merge_data = merge_data
-    message.merge_global_data = merge_global_data
-    message.send()
+class EmailThread(threading.Thread):
+    def __init__(self, email):
+        self.email = email
+        threading.Thread.__init__(self)
+
+    def run(self):
+        self.email.send()
+
+
+class Util:
+    @staticmethod
+    def send_email(data):
+        email = EmailMessage(
+            subject=data["email_subject"],
+            body=data["email_body"],
+            to=[data["to_email"]],
+        )
+        EmailThread(email).start()

@@ -17,7 +17,9 @@ from .views import (
     Loginview,
     LogoutView,
     UserProfileEditView,
-    UserDetailByIdView
+    UserDetailByIdView,
+    InviteUserView,
+    confirm_user
 )
 
 urlpatterns = [
@@ -39,6 +41,7 @@ urlpatterns = [
     path("users/", UserListView.as_view(), name="user_list_view"),
     path("user/<int:pk>/edit/", UserEditView.as_view(), name="user_edit_view"),
     path("social-media/login/", SocialMediaAuthView.as_view(), name='social_media_login'),
+    path("invite-user/", InviteUserView.as_view(), name="invite-user"),
     # social login views
 ]
 

@@ -312,3 +312,4 @@ RC_ENVIRONMENT = config("RC_ENVIRONMENT", default="dev")
 ASSET_COUNT = 1000
 
 LOGIN_URL = config("LOGIN_URL", default="https://localhost:8000/login")
+INVITE_USER_URL = config("INVITE_USER_URL", default="https://localhost:8000/invite-user/")
