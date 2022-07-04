@@ -14,7 +14,6 @@ from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from allauth.socialaccount.signals import social_account_added
 
 from referencecloud.apps.accounts.models import User
-from referencecloud.apps.core.mail import send_email
 
 
 class CustomAccountAdapter(DefaultAccountAdapter):

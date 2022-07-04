@@ -1,6 +1,7 @@
+import email
 from dj_rest_auth.social_serializers import TwitterLoginSerializer
 from allauth.account.models import EmailAddress
-from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer, UserProfileEditSerializer, InviteUserSerializer
+from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer, UserProfileEditSerializer, InviteUserSerializer, ConfirmInviteUserSerializer
 from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
 from django.conf import settings
 from django.http import Http404
@@ -21,7 +22,7 @@ from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from allauth.socialaccount.providers.twitter.views import TwitterOAuthAdapter
 from rest_framework import serializers, generics
 from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED
+from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.mixins import UpdateModelMixin
 from referencecloud.apps.accounts.models import User
@@ -332,6 +333,7 @@ class UserProfileEditView(generics.GenericAPIView):
 class InviteUserView(generics.CreateAPIView):
     serializer_class = InviteUserSerializer
     queryset = User.objects.all()
+    permission_classes = (IsAuthenticated,)
 
     def post(self, request, *args, **kwargs):
         group = request.data.pop("group")
@@ -339,7 +341,8 @@ class InviteUserView(generics.CreateAPIView):
         serializer = InviteUserSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        user = User.objects.filter(email__iexact=serializer.data.get('email')).first()  
+        user = User.objects.filter(email__iexact=serializer.data.get('email')).first()
+        Token.objects.get_or_create(user=user)
         admin_group = Group.objects.get(name=dict(User.UserGroups.choices).get(group))
         admin_group.user_set.add(user)
         user.company =  request.user.company
@@ -348,9 +351,37 @@ class InviteUserView(generics.CreateAPIView):
         EmailConfirmation.objects.create(email_address=email_address, key=key, sent=datetime.now())
         activate_url = f"{settings.INVITE_USER_URL}/{key}/"
         email_data = {
-            "email_body": f"Hello from Development - ReferenceCloud ! \n You're receiving this e-mail because user {request.user} has given your invitation on {settings.DOMAIN_NAME}.\n To confirm this is correct, go to \n {activate_url} \n Thank you for using Development - ReferenceCloud ! \n {settings.DOMAIN_NAME}",
+            "email_body": f"Hello from Development - ReferenceCloud ! \n You're receiving this e-mail because user has given your invitation on {settings.DOMAIN_NAME}.\n To confirm this is correct, go to \n {activate_url} \n Thank you for using Development - ReferenceCloud ! \n {settings.DOMAIN_NAME}",
             "to_email": user.email,
             "email_subject": "Invitation mail",
         }
         Util.send_email(email_data)
         return Response({"detail": "Verification e-mail sent."}, status=HTTP_201_CREATED)
+
+class InviteUserGetView(generics.GenericAPIView):
+    serializer_class = InviteUserSerializer
+    queryset = User.objects.all()
+    permission_classes = (IsAuthenticated,)
+
+    def get(self, request, token, *args, **kwargs):
+        confirmation = EmailConfirmation.objects.filter(key=token).first()
+        if not confirmation:
+            return Response({'error': 'Link is invalid'})
+        if confirmation.key_expired():
+            return Response({'error': 'Link is expired'})
+        confirmation.confirm(request)
+        user = User.objects.filter(email=confirmation.email_address).first()
+        serializer = InviteUserSerializer(user)
+        return Response(serializer.data, status=HTTP_200_OK)
+
+class ConfirmInviteUserView(generics.GenericAPIView):
+    queryset = User.objects.all()
+    serializer_class = ConfirmInviteUserSerializer
+
+    def post(self, request, token,  *args, **kwargs):
+        confirmation = EmailConfirmation.objects.filter(key=token).first()
+        user = User.objects.filter(email=confirmation.email_address).first()
+        serializer = ConfirmInviteUserSerializer(user, request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(UserSerializer(user).data)
