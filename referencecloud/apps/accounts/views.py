@@ -346,7 +346,7 @@ class InviteUserView(generics.CreateAPIView):
         key = "".join(choice(ascii_letters+digits) for i in range(55))
         email_address =  EmailAddress.objects.create(user=user, email=user.email)
         EmailConfirmation.objects.create(email_address=email_address, key=key, sent=datetime.now())
-        activate_url = f"{settings.INVITE_USER_URL}/invite-user/{key}/"
+        activate_url = f"{settings.INVITE_USER_URL}/{key}/"
         email_data = {
             "email_body": f"Hello from Development - ReferenceCloud ! \n You're receiving this e-mail because user {request.user} has given your invitation on {settings.DOMAIN_NAME}.\n To confirm this is correct, go to \n {activate_url} \n Thank you for using Development - ReferenceCloud ! \n {settings.DOMAIN_NAME}",
             "to_email": user.email,
