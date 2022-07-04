@@ -362,7 +362,6 @@ class InviteUserView(generics.CreateAPIView):
 class InviteUserGetView(generics.GenericAPIView):
     serializer_class = InviteUserSerializer
     queryset = User.objects.all()
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, token, *args, **kwargs):
         confirmation = EmailConfirmation.objects.filter(key=token).first()
@@ -379,7 +378,7 @@ class ConfirmInviteUserView(generics.GenericAPIView):
     queryset = User.objects.all()
     serializer_class = ConfirmInviteUserSerializer
 
-    def post(self, request, token,  *args, **kwargs):
+    def patch(self, request, token,  *args, **kwargs):
         confirmation = EmailConfirmation.objects.filter(key=token).first()
         user = User.objects.filter(email=confirmation.email_address).first()
         serializer = ConfirmInviteUserSerializer(user, request.data)
