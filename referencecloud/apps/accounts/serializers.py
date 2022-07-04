@@ -289,13 +289,14 @@ class ConfirmInviteUserSerializer(serializers.ModelSerializer):
                 'required' : False
             }
         }
-
-    def create_password(self, instance, validated_data):
-        data = super(ConfirmInviteUserSerializer,self).update(instance, validated_data)
-        data.password = make_password(validated_data)
+    
+    def update(self, instance, validated_data):
+        first_name = validated_data.get('first_name', None)
+        last_name = validated_data.get('last_name', None)
+        data = super(ConfirmInviteUserSerializer, self).update(instance, validated_data)
+        data.password = make_password(validated_data.get('password'))
+        data.is_profile_complete = True
+        data.first_name = first_name if first_name else data.first_name
+        data.last_name = last_name if last_name else data.last_name
         data.save()
         return data
-    
-    def create(self, instance, validated_data):
-        instance.is_profile_complete = True
-        return super(ConfirmInviteUserSerializer, self).update(instance, validated_data)
