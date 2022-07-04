@@ -258,3 +258,19 @@ class UserProfileEditSerializer(serializers.ModelSerializer):
         validated_data['company'] = company
         validated_data['is_profile_complete'] = True
         return super(UserProfileEditSerializer, self).update(instance, validated_data)
+    
+class InviteUserSerializer(serializers.ModelSerializer):
+    role = serializers.ChoiceField(choices=User.UserRole.choices, required=True)
+    group = serializers.ChoiceField(choices=User.UserGroups.choices, required=False)
+    password = serializers.CharField(write_only=True)
+    class Meta:
+        model = User
+        fields = ("first_name","last_name","email","role","group","password")
+        extra_kwargs = {
+            "first_name":{
+                'required' : True
+            },
+            "last_name":{
+                'required' : True
+            }
+        }

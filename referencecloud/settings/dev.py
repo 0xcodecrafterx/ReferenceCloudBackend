@@ -3,7 +3,12 @@ import socket
 
 from .base import *
 
-INSTALLED_APPS += ["debug_toolbar"]
+import sentry_sdk
+from sentry_sdk.integrations.django import DjangoIntegration
+
+import referencecloud
+
+INSTALLED_APPS += ["debug_toolbar", "anymail"]
 
 MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
 
@@ -19,7 +24,19 @@ SITE_ID = 3
 # ==============================================================================
 # EMAIL SETTINGS
 # ==============================================================================
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_BACKEND = "anymail.backends.sendgrid.EmailBackend"
+
+DEFAULT_FROM_EMAIL = f"jmmiguel121891@gmail.com"
+SERVER_EMAIL = f"jmmiguel121891@gmail.com"
+ANYMAIL = {
+    "SENDGRID_API_KEY": config("SENDGRID_API_KEY", default="SENDGRID_API_KEY"),
+}
+
+sentry_sdk.init(
+    dsn=config("SENTRY_DSN", default=""),
+    environment=RC_ENVIRONMENT,
+    integrations=[DjangoIntegration()],
+)
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR.parent.parent / "media"
