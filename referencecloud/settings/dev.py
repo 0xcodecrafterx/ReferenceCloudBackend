@@ -3,6 +3,8 @@ import socket
 
 from .base import *
 
+import os
+
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
 
@@ -26,8 +28,8 @@ SITE_ID = 3
 # ==============================================================================
 EMAIL_BACKEND = "anymail.backends.sendgrid.EmailBackend"
 
-DEFAULT_FROM_EMAIL = f"jmmiguel121891@gmail.com"
-SERVER_EMAIL = f"jmmiguel121891@gmail.com"
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL")
+SERVER_EMAIL = os.environ.get("SERVER_EMAIL")
 ANYMAIL = {
     "SENDGRID_API_KEY": config("SENDGRID_API_KEY", default="SENDGRID_API_KEY"),
 }
