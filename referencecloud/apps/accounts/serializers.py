@@ -274,3 +274,28 @@ class InviteUserSerializer(serializers.ModelSerializer):
                 'required' : True
             }
         }
+
+class ConfirmInviteUserSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(validators=[validate_password], required=True, write_only=True)
+
+    class Meta:
+        model = User
+        fields = ("first_name","last_name", "password")
+        extra_kwargs = {
+            "first_name":{
+                'required' : False
+            },
+            "last_name":{
+                'required' : False
+            }
+        }
+
+    def create_password(self, instance, validated_data):
+        data = super(ConfirmInviteUserSerializer,self).update(instance, validated_data)
+        data.password = make_password(validated_data)
+        data.save()
+        return data
+    
+    def create(self, instance, validated_data):
+        instance.is_profile_complete = True
+        return super(ConfirmInviteUserSerializer, self).update(instance, validated_data)
