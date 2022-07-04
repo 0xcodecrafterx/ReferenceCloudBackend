@@ -47,7 +47,7 @@ class ReferencePageListCreateView(ListCreateAPIView):
         return (
             super()
             .get_queryset()
-            .filter(company=user.company)
+            .filter(created_by=user)
             .order_by('-created_at')
         )
 
@@ -69,7 +69,8 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
     http_method_names = ["get", "patch", "options", "delete"]
 
     def get_queryset(self):
-        return super().get_queryset().select_related("lead","insights")
+        user = self.request.user
+        return super().get_queryset().filter(created_by=user).select_related("lead","insights")
 
     def get_serializer_class(self):
         if self.request.method == "PATCH":
@@ -90,7 +91,11 @@ class ReferencePageInsightRetrieveAPIView(RetrieveAPIView):
     lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
     serializer_class = ReferencePageInsightDetailSerializer
-    queryset = ReferencePage.objects.active().select_related("insights")
+    queryset = ReferencePage.objects.active()
+
+    def get_queryset(self):
+        user = self.request.user
+        return super().get_queryset().filter(created_by=user).select_related("insights")
 
 
 class ReferencePageInsightsAPIView(APIView):
@@ -123,7 +128,8 @@ class ReferencePageRetrieveAPIView(RetrieveAPIView):
     http_method_names = ("get",)
 
     def get_queryset(self):
-        return super().get_queryset().select_related("lead", "insights")
+        user = self.request.user
+        return super().get_queryset().filter(created_by=user).select_related("lead", "insights")
 
     def get(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -141,6 +147,10 @@ class ReferencePageAttachAssetAPIView(CreateAPIView):
     serializer_class = ReferencePageCustomerAssetAttachSerializer
     lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
+
+    def get_queryset(self):
+        user = self.request.user
+        return super().get_queryset().filter(created_by=user)
 
     def get_serializer(self, *args, **kwargs):
         """if an array is passed, set serializer to many"""
@@ -160,7 +170,8 @@ class ReferencePageDetachAssetAPIView(DestroyAPIView):
     serializer_class = ReferencePageCustomerAssetDetachSerializer
 
     def get_queryset(self):
-        return ReferencePageCustomerAsset.objects.active().select_related(
+        user = self.request.user
+        return ReferencePageCustomerAsset.objects.active().filter(created_by=user).select_related(
             "reference_page"
         )
 
@@ -189,6 +200,10 @@ class ReferencePageShareByEmailAPIView(CreateAPIView):
     serializer_class = ReferencePageShareByEmailSerializer
     queryset = ReferencePage.objects.active()
 
+    def get_queryset(self):
+        user = self.request.user
+        return super().get_queryset().filter(created_by=user)
+
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -208,7 +223,8 @@ class ReferencePagePublishView(GenericAPIView):
     permission_classes = [IsAuthenticated,]
 
     def patch(self,request, referencepage_id,*args, **kwargs):
-        instance = ReferencePage.objects.filter(external_id__iexact=referencepage_id)
+        user = self.request.user
+        instance = ReferencePage.objects.filter(external_id__iexact=referencepage_id).filter(created_by=user)
         if instance.exists():
             instance.update(
                 status = "published"
@@ -220,6 +236,10 @@ class ReferencePagePublishView(GenericAPIView):
 class DuplicateReferencePageCreateView(GenericAPIView):
     permission_classes = [IsAuthenticated,]
     queryset = ReferencePage.objects.all()
+
+    def get_queryset(self):
+        user = self.request.user
+        return super().get_queryset().filter(created_by=user)
     
     def post(self, request, referencepage_id, *args, **kwargs):
         instance = get_object_or_404(ReferencePage, external_id__iexact=referencepage_id)
