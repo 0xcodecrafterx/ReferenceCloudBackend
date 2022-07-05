@@ -1,4 +1,3 @@
-import email
 from dj_rest_auth.social_serializers import TwitterLoginSerializer
 from allauth.account.models import EmailAddress
 from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer, UserProfileEditSerializer, InviteUserSerializer, ConfirmInviteUserSerializer
@@ -37,6 +36,7 @@ from random import choice
 from string import ascii_letters, digits
 from django.core.mail import send_mail
 from django.contrib.auth.models import Group
+from referencecloud.apps.core.pagination import CustomPagination
 
 # This is before import SocialLoginView for serializer which in turn calls
 # https://github.com/pennersr/django-allauth/blob/0.47.0/allauth/socialaccount/helpers.py
@@ -215,6 +215,7 @@ class UserListView(generics.ListAPIView):
     ]
     filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_class = PermissionAndRoleWiseFilter
+    pagination_class = CustomPagination
 
     def get_queryset(self):
         return User.objects.exclude(id=self.request.user.id).filter(
