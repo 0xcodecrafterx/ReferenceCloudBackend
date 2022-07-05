@@ -346,6 +346,7 @@ class InviteUserView(generics.CreateAPIView):
         admin_group = Group.objects.get(name=dict(User.UserGroups.choices).get(group))
         admin_group.user_set.add(user)
         user.company =  request.user.company
+        user.save()
         key = "".join(choice(ascii_letters+digits) for i in range(55))
         email_address =  EmailAddress.objects.create(user=user, email=user.email)
         EmailConfirmation.objects.create(email_address=email_address, key=key, sent=datetime.now())
