@@ -68,7 +68,7 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
     http_method_names = ["get", "patch", "options", "delete"]
 
     def get_queryset(self):
-        if self.request.user:
+        if self.request.user.is_authenticated:
             user = self.request.user
             return super().get_queryset().filter(created_by=user).select_related("lead","insights")
         return super().get_queryset()
@@ -81,7 +81,7 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
     def get(self, request, *args, **kwargs):
         instance = self.get_object()
         instance.update_insights()
-        if self.request.user:
+        if self.request.user.is_authenticated:
             Notification.objects.create(
                 reference_page=instance,
                 description = f'{self.request.user.company.name} viewed your {instance.name}' if not instance.name == 'null' else f'{self.request.user.company.name} viewed your Reference page' 
