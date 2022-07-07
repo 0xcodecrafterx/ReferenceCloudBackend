@@ -40,7 +40,6 @@ class AssetTypeListView(APIView):
     """Asset Type list view."""
 
     http_method_names = ("get",)
-    permission_classes = (IsAuthenticated,)
 
     def get(self, request, *args, **kwargs):
         return Response(

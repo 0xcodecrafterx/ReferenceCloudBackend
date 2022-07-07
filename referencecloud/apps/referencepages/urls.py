@@ -10,7 +10,8 @@ from .views import (
     ReferencePageShareByEmailAPIView,
     TemplateListView,
     ReferencePagePublishView,
-    DuplicateReferencePageCreateView
+    DuplicateReferencePageCreateView,
+    ReferencePageViewOnly
 )
 
 urlpatterns = [
@@ -24,4 +25,5 @@ urlpatterns = [
     path("<str:referencepage_id>/share/email/", ReferencePageShareByEmailAPIView.as_view()),
     path("<str:referencepage_id>/publish/", ReferencePagePublishView.as_view()),
     path("<str:referencepage_id>/", ReferencePageRetrieveUpdateDestroyAPIView.as_view()),
+    path("<str:referencepage_id>/view/", ReferencePageViewOnly.as_view()),
 ]
