@@ -49,7 +49,7 @@ class ReferencePageCustomerAssetAttachSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ReferencePageCustomerAsset
-        fields = ("customer_asset", "reference_page", "sort_order")
+        fields = ("customer_asset", "reference_page", "sort_order", "external_id")
 
     def __init__(self, *args, **kwargs):
         _ = super(ReferencePageCustomerAssetAttachSerializer, self).__init__(
