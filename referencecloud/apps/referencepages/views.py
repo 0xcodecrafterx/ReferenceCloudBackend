@@ -60,7 +60,6 @@ class ReferencePageListCreateView(ListCreateAPIView):
 class ReferencePageRetrieveUpdateDestroyAPIView(
     RetrieveUpdateDestroyAPIView
 ):
-
     lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
@@ -86,6 +85,10 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
         )
         serializer = ReferencePageDetailSerializer(instance, context={'request': request})
         return Response(serializer.data)    
+
+class ReferencePageViewOnly(ReferencePageRetrieveUpdateDestroyAPIView):
+    permission_classes = []
+    http_method_names = ["get"]
 
 class ReferencePageInsightRetrieveAPIView(RetrieveAPIView):
     lookup_url_kwarg = "referencepage_id"
