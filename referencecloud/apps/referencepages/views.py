@@ -68,8 +68,10 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
     http_method_names = ["get", "patch", "options", "delete"]
 
     def get_queryset(self):
-        user = self.request.user
-        return super().get_queryset().filter(created_by=user).select_related("lead","insights")
+        if self.request.user:
+            user = self.request.user
+            return super().get_queryset().filter(created_by=user).select_related("lead","insights")
+        return super().get_queryset()
 
     def get_serializer_class(self):
         if self.request.method == "PATCH":
@@ -79,10 +81,11 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
     def get(self, request, *args, **kwargs):
         instance = self.get_object()
         instance.update_insights()
-        Notification.objects.create(
-            reference_page=instance,
-            description = f'{self.request.user.company.name} viewed your {instance.name}' if not instance.name == 'null' else f'{self.request.user.company.name} viewed your Reference page' 
-        )
+        if self.request.user:
+            Notification.objects.create(
+                reference_page=instance,
+                description = f'{self.request.user.company.name} viewed your {instance.name}' if not instance.name == 'null' else f'{self.request.user.company.name} viewed your Reference page' 
+            )
         serializer = ReferencePageDetailSerializer(instance, context={'request': request})
         return Response(serializer.data)    
 
