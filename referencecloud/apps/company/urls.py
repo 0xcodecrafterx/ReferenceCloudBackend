@@ -7,7 +7,8 @@ from .views import (
     CompanyRetrieveUpdateView,
     CompanySizeListView,
     CompanyListView,
-    CompnayDataview
+    CompnayDataApiview,
+    CompanyListWithIscraperApiView,
 
 )
 
@@ -18,6 +19,7 @@ urlpatterns = [
     path("industry/", CompanyIndustryListView.as_view()),
     path("size/", CompanySizeListView.as_view()),
     path("list/", CompanyListView.as_view()),
-    path("info/", CompnayDataview.as_view()),
+    path("info/", CompnayDataApiview.as_view()),
+    path("list/iscraper/", CompanyListWithIscraperApiView.as_view()),
     path("<str:company_id>/", CompanyRetrieveUpdateView.as_view()),
 ]
