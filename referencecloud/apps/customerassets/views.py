@@ -221,6 +221,7 @@ class CustomerAssetSearchView(ListAPIView):
     search_fields = [
         "title",
         "customer__name",
+        "company__name",
         "company__size",
         "company__industry__name",
     ]
