@@ -54,7 +54,7 @@ def get_asset_type_allowed_extension(asset_type):
 
     return {
         CustomerAsset.AssetType.CASE_STUDY.value: [".pdf"],
-        CustomerAsset.AssetType.LOGO.value: [".jpg", ".png"],
+        CustomerAsset.AssetType.LOGO.value: [".jpg", ".png", ".jpeg"],
         CustomerAsset.AssetType.TESTIMONIAL.value: [".pdf"],
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: [".mp4"],
         CustomerAsset.AssetType.USER_REVIEW.value: [""],
@@ -67,7 +67,7 @@ def get_asset_type_allowed_mimetype(asset_type):
     # TODO: move the mime type to constants
     return {
         CustomerAsset.AssetType.CASE_STUDY.value: ["application/pdf"],
-        CustomerAsset.AssetType.LOGO.value: ["image/png", "image/jpg"],
+        CustomerAsset.AssetType.LOGO.value: ["image/png", "image/jpg", "image/jpeg"],
         CustomerAsset.AssetType.TESTIMONIAL.value: ["pdf"],
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: ["video/mp4"],
         CustomerAsset.AssetType.USER_REVIEW.value: [""],
