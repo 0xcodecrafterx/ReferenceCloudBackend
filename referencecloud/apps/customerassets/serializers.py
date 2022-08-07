@@ -66,7 +66,14 @@ class TestimonialSerializer(BaseModelSerializer):
 
     class Meta:
         model = Testimonial
-        fields = ("content", "reviewer", "display_logo", "logo")
+        fields = (
+            "content",
+            "reviewer",
+            "display_logo",
+            "logo",
+            "reviewer_job_title",
+            "reviewer_image",
+        )
 
     def __init__(self, *args, **kwargs):
         _ = super(TestimonialSerializer, self).__init__(*args, **kwargs)

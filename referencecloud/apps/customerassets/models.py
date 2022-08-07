@@ -336,6 +336,12 @@ class Testimonial(models.Model):
     display_logo = models.ForeignKey(
         Logo, on_delete=models.SET_NULL, null=True, blank=True
     )
+    reviewer_job_title = models.CharField(
+        max_length=255, null=True, blank=True, help_text=_("Reviewer Job Title.")
+    )
+    reviewer_image = models.URLField(
+        max_length=1024, null=True, blank=True, help_text=_("Reviewer Image Url.")
+    )
 
     class Meta:
         verbose_name = _("testimonial")

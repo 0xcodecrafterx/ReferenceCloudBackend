@@ -11,7 +11,6 @@ from .serializers import NotificationSerializer
 # Create your views here.
 
 
-
 class NotificationListApiView(ListAPIView):
 
     serializer_class = NotificationSerializer
