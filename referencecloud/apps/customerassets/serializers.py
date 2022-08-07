@@ -108,6 +108,7 @@ def get_asset_type_serializer(asset_type: CustomerAsset.AssetType.choices):
 
 class CustomerAssetCreateSerializer(BaseModelSerializer):
     company_name = serializers.CharField()
+    title = serializers.CharField(required=True)
     company_size = serializers.CharField()
     company_industry = serializers.CharField()
     universal_id = serializers.CharField()
