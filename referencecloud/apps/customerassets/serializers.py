@@ -31,7 +31,7 @@ class LogoSerializer(BaseModelSerializer):
         model = Logo
         fields = ("logo_id","logo_file","is_default",)
         read_only_fields = ("logo_id",)
-    
+
     def get_logo_id(self, obj):
         return obj.external_id
 
@@ -253,7 +253,7 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
 
     class Meta:
         model = CustomerAsset
-        fields = ("customer", "asset_type", "uploaded_by", "upload_date", "upload_time")
+        fields = ("customer", "external_id", "asset_type", "uploaded_by", "upload_date", "upload_time")
         read_only_fields = fields
 
 class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
@@ -326,7 +326,7 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
         else:
             company = Company.objects.create(
                 name=company_name, size=company_size, industry=company_industry, universal_id=universal_id)
-                
+
         asset_type_data = validated_data.pop(self.asset_type_field, None)
         validated_data.update({"company":company})
         customer_asset_instance = super(CustomerAssetUpdateSerializer, self).update(

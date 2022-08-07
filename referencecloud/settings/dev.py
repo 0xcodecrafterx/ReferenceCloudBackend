@@ -5,11 +5,6 @@ from .base import *
 
 import os
 
-import sentry_sdk
-from sentry_sdk.integrations.django import DjangoIntegration
-
-import referencecloud
-
 INSTALLED_APPS += ["debug_toolbar", "anymail"]
 
 MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
@@ -33,12 +28,6 @@ SERVER_EMAIL = os.environ.get("SERVER_EMAIL")
 ANYMAIL = {
     "SENDGRID_API_KEY": config("SENDGRID_API_KEY", default="SENDGRID_API_KEY"),
 }
-
-sentry_sdk.init(
-    dsn=config("SENTRY_DSN", default=""),
-    environment=RC_ENVIRONMENT,
-    integrations=[DjangoIntegration()],
-)
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR.parent.parent / "media"
