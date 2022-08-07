@@ -1,9 +1,8 @@
 # flake8: noqa
+import os
 import socket
 
 from .base import *
-
-import os
 
 INSTALLED_APPS += ["debug_toolbar", "anymail"]
 

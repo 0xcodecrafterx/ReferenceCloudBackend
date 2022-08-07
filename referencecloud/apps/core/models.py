@@ -85,5 +85,8 @@ class BaseModel(SafeDeleteModel):
 
         super(BaseModel, self).save(*args, **kwargs)
 
+
 class Settings(SingletonModel):
-    is_company_list_from_rapid_api = models.BooleanField(default=False, verbose_name="Company list from rapid api")
+    is_company_list_from_rapid_api = models.BooleanField(
+        default=False, verbose_name="Company list from rapid api"
+    )

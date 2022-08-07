@@ -1,8 +1,8 @@
 from django.contrib import admin
 
-from .models import Notification
-
 from referencecloud.apps.core.admin import BaseAdmin
+
+from .models import Notification
 
 
 @admin.register(Notification)

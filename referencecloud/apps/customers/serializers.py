@@ -15,18 +15,25 @@ class CustomerCreateSerializer(BaseModelSerializer):
     class Meta:
         model = Customer
         fields = (
-            "id", 
+            "id",
             "name",
             "company",
             "created_by",
             "updated_by",
         )
 
+
 class ProspectCreateSerializer(BaseModelSerializer):
-    
     class Meta:
         model = Prospect
-        fields = ("id","name","universal_id","logo_url","company_size","company_industry")
-    
+        fields = (
+            "id",
+            "name",
+            "universal_id",
+            "logo_url",
+            "company_size",
+            "company_industry",
+        )
+
     def create(self, validated_data):
         return super(ProspectCreateSerializer, self).create(validated_data)

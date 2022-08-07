@@ -2,6 +2,7 @@ import io
 import os
 import uuid
 
+from django import forms
 from django.conf import settings
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.utils.deconstruct import deconstructible
@@ -10,7 +11,6 @@ import fitz
 import magic
 from PIL import Image
 from rest_framework import serializers
-from django import forms
 
 
 def asset_base_path(customer_asset_instance):

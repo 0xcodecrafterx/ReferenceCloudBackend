@@ -15,7 +15,7 @@ class Notification(BaseModel):
         help_text=_("ReferencePage this notification belongs to"),
         related_name="notifications",
         null=True,
-        blank=True
+        blank=True,
     )
     customer_asset = models.ForeignKey(
         "customerassets.CustomerAsset",
@@ -23,11 +23,13 @@ class Notification(BaseModel):
         help_text=_("CustomerAsset this notification belongs to"),
         related_name="notifications",
         null=True,
-        blank=True
+        blank=True,
     )
     noti_type = models.IntegerField(default=NotiType.Viewed)
     read = models.BooleanField(default=False)
-    description = models.CharField(verbose_name='Description', max_length=255, null=True, blank=True)
+    description = models.CharField(
+        verbose_name="Description", max_length=255, null=True, blank=True
+    )
 
     def __repr__(self):
         """repr() for Insights object."""

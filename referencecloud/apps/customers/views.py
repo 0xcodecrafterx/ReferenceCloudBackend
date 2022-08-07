@@ -1,4 +1,5 @@
 from rest_framework.generics import ListCreateAPIView
+
 from referencecloud.apps.core.mixins import CompanyMixin
 from referencecloud.apps.core.permissions import IsAuthenticated
 
@@ -20,6 +21,7 @@ class CustomerListCreateView(ListCreateAPIView):
     serializer_class = CustomerCreateSerializer
     permission_classes = (IsAuthenticated,)
     filterset_class = CustomerFilter
+
 
 class ProspectListCreateView(ListCreateAPIView):
 

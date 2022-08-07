@@ -20,16 +20,15 @@ from django.urls import include, path
 
 from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
-from referencecloud.apps.accounts.views import confirm_user
 from rest_framework import permissions
 
 from referencecloud.apps.accounts import urls as account_urls
+from referencecloud.apps.accounts.views import confirm_user
 from referencecloud.apps.company import urls as company_urls
 from referencecloud.apps.customerassets import urls as customer_assets_urls
 from referencecloud.apps.customers import urls as customer_urls
-from referencecloud.apps.referencepages import urls as referencepages_urls
 from referencecloud.apps.notifications import urls as notifications_urls
-
+from referencecloud.apps.referencepages import urls as referencepages_urls
 from referencecloud.apps.referencepages.views import ReferencePageRetrieveAPIView
 
 urlpatterns = [

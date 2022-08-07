@@ -1,9 +1,9 @@
 from django.contrib import admin
 
 from safedelete.admin import SafeDeleteAdmin
+from solo.admin import SingletonModelAdmin
 
 from .models import Settings
-from solo.admin import SingletonModelAdmin
 
 admin.site.register(Settings, SingletonModelAdmin)
 

@@ -1,10 +1,10 @@
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.utils.translation import gettext as _
-from django.contrib.postgres.fields import ArrayField
 
+from referencecloud.apps.company.models import Company, CompanyIndustry
 from referencecloud.apps.core.models import BaseModel
 from referencecloud.apps.customers.queryset import CustomerQuerySet, ProspectQuerySet
-from referencecloud.apps.company.models import Company, CompanyIndustry
 
 
 class Customer(BaseModel):
@@ -37,11 +37,11 @@ class Customer(BaseModel):
         blank=True,
     )
     company_industry = models.ForeignKey(
-            CompanyIndustry,
-            help_text=_("Which industry do you belong to?"),
-            on_delete=models.PROTECT,
-            default=1
-        )
+        CompanyIndustry,
+        help_text=_("Which industry do you belong to?"),
+        on_delete=models.PROTECT,
+        default=1,
+    )
 
     created_by = models.ForeignKey(
         "accounts.User",

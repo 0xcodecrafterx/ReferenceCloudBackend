@@ -1,14 +1,17 @@
-from dj_rest_auth.social_serializers import TwitterLoginSerializer
-from allauth.account.models import EmailAddress
-from .serializers import CustomVerifyEmailSerializer, UserDetailSerializer, VerifyEmailUserDetailSerializer, UserSerializer, UserEditSerializer, SocialMediaAuthSerializer, UserProfileEditSerializer, InviteUserSerializer, ConfirmInviteUserSerializer
-from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
+from datetime import datetime
+from random import choice
+from string import ascii_letters, digits
+
 from django.conf import settings
+from django.contrib.auth.models import Group
+from django.core.mail import send_mail
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import HttpResponseRedirect, render
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView
+
 import allauth
-from allauth.account.models import EmailConfirmation
+from allauth.account.models import EmailAddress, EmailConfirmation
 from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount import signals
 from allauth.socialaccount.adapter import get_adapter
@@ -19,23 +22,19 @@ from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.linkedin_oauth2.views import LinkedInOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from allauth.socialaccount.providers.twitter.views import TwitterOAuthAdapter
-from rest_framework import serializers, generics
+from dj_rest_auth.registration.views import SocialLoginView, VerifyEmailView
+from dj_rest_auth.social_serializers import TwitterLoginSerializer
+from dj_rest_auth.views import LoginView, LogoutView
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import generics, serializers
+from rest_framework.authtoken.models import Token
+from rest_framework.filters import SearchFilter
+from rest_framework.mixins import UpdateModelMixin
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.mixins import UpdateModelMixin
+
 from referencecloud.apps.accounts.models import User
-from rest_framework.authtoken.models import Token
-from dj_rest_auth.views import LoginView, LogoutView
-from .filters import PermissionAndRoleWiseFilter
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import SearchFilter
-from django.shortcuts import HttpResponseRedirect
-from datetime import datetime
-from random import choice
-from string import ascii_letters, digits
-from django.core.mail import send_mail
-from django.contrib.auth.models import Group
 from referencecloud.apps.core.pagination import CustomPagination
 
 # This is before import SocialLoginView for serializer which in turn calls
@@ -44,6 +43,18 @@ from referencecloud.apps.core.pagination import CustomPagination
 # to money_patch complete_social_login to raise validation error instead of returning on
 # line 46
 from ..auth0_provider.views import Auth0OAuth2Adapter
+from .filters import PermissionAndRoleWiseFilter
+from .serializers import (
+    ConfirmInviteUserSerializer,
+    CustomVerifyEmailSerializer,
+    InviteUserSerializer,
+    SocialMediaAuthSerializer,
+    UserDetailSerializer,
+    UserEditSerializer,
+    UserProfileEditSerializer,
+    UserSerializer,
+    VerifyEmailUserDetailSerializer,
+)
 
 
 def complete_social_login(request, sociallogin):
@@ -154,15 +165,23 @@ class VerifyUserView(VerifyEmailView):
 def confirm_user(request, key):
     confirmation = EmailConfirmation.objects.filter(key=key).first()
     if not confirmation:
-        return render(request, "confirm_email.html", {
-            "invalid": True,
-            "expired": False,
-        })
+        return render(
+            request,
+            "confirm_email.html",
+            {
+                "invalid": True,
+                "expired": False,
+            },
+        )
     if confirmation.key_expired():
-        return render(request, "confirm_email.html", {
-            "invalid": False,
-            "expired": True,
-        })
+        return render(
+            request,
+            "confirm_email.html",
+            {
+                "invalid": False,
+                "expired": True,
+            },
+        )
     print("User is confirmed")
     confirmation.confirm(request)
     return HttpResponseRedirect(
@@ -267,10 +286,10 @@ def user_access_token(user, context_data):
 
 
 def check_user_and_provider_type(user, data):
-    if user.provider_type == data['provider_type']:
+    if user.provider_type == data["provider_type"]:
         return user_access_token(user, data)
     else:
-        response = {'datail': f'Please continue your login using {user.provider_type}'}
+        response = {"datail": f"Please continue your login using {user.provider_type}"}
         return Response(response)
 
 
@@ -281,18 +300,20 @@ class SocialMediaAuthView(generics.GenericAPIView):
         serializer = SocialMediaAuthSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer_data = serializer.validated_data
-        user = User.objects.filter(email__iexact=serializer_data['email'])
+        user = User.objects.filter(email__iexact=serializer_data["email"])
         if user.exists():
             return check_user_and_provider_type(user.first(), serializer_data)
         else:
             serializer.save()
             user = User.objects.filter(
-                email__iexact=serializer_data['email'], provider_user_id__iexact=serializer_data['provider_user_id']).first()
+                email__iexact=serializer_data["email"],
+                provider_user_id__iexact=serializer_data["provider_user_id"],
+            ).first()
             data = {
-                'first_name': serializer_data['first_name'],
-                'email': serializer_data['email'],
-                'provider_user_id': serializer_data['provider_user_id'],
-                'provider_type': serializer_data['provider_type'],
+                "first_name": serializer_data["first_name"],
+                "email": serializer_data["email"],
+                "provider_user_id": serializer_data["provider_user_id"],
+                "provider_type": serializer_data["provider_type"],
             }
             return user_access_token(user, data)
 
@@ -319,16 +340,19 @@ class UserProfileEditView(generics.GenericAPIView):
 
     def patch(self, request, *args, **kwargs):
         instance = self.queryset.filter(id=request.user.id).first()
-        serializer = UserProfileEditSerializer(instance, request.data, context={
-            'company_name': request.data.get('company_name', None),
-            'company_size': request.data.get('company_size', None),
-            'company_industry': request.data.get('company_industry', None),
-            'company_universal_id': request.data.get('universal_id', None)
-        })
+        serializer = UserProfileEditSerializer(
+            instance,
+            request.data,
+            context={
+                "company_name": request.data.get("company_name", None),
+                "company_size": request.data.get("company_size", None),
+                "company_industry": request.data.get("company_industry", None),
+                "company_universal_id": request.data.get("universal_id", None),
+            },
+        )
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
-
 
 
 class InviteUserView(generics.CreateAPIView):
@@ -338,28 +362,37 @@ class InviteUserView(generics.CreateAPIView):
 
     def post(self, request, *args, **kwargs):
         group = request.data.pop("group")
-        request.data.update({'password': 'example'})
+        request.data.update({"password": "example"})
         serializer = InviteUserSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        user = User.objects.filter(email__iexact=serializer.data.get('email')).first()
+        user = User.objects.filter(email__iexact=serializer.data.get("email")).first()
         Token.objects.get_or_create(user=user)
         admin_group = Group.objects.get(name=dict(User.UserGroups.choices).get(group))
         admin_group.user_set.add(user)
-        user.company =  request.user.company
+        user.company = request.user.company
         user.save()
-        key = "".join(choice(ascii_letters+digits) for i in range(55))
-        email_address =  EmailAddress.objects.create(user=user, email=user.email)
-        EmailConfirmation.objects.create(email_address=email_address, key=key, sent=datetime.now())
+        key = "".join(choice(ascii_letters + digits) for i in range(55))
+        email_address = EmailAddress.objects.create(user=user, email=user.email)
+        EmailConfirmation.objects.create(
+            email_address=email_address, key=key, sent=datetime.now()
+        )
         activate_url = f"{settings.INVITE_USER_URL}/{key}/"
         email_data = {
             "email_body": f"Hello from Development - ReferenceCloud ! \n You're receiving this e-mail because user has given your invitation on {settings.DOMAIN_NAME}.\n To confirm this is correct, go to \n {activate_url} \n Thank you for using Development - ReferenceCloud ! \n {settings.DOMAIN_NAME}",
             "to_email": user.email,
             "email_subject": "Invitation mail",
         }
-        send_mail(subject=email_data["email_subject"],message=email_data["email_body"],
-              from_email=settings.DEFAULT_FROM_EMAIL,recipient_list= [user.email])
-        return Response({"detail": "Verification e-mail sent."}, status=HTTP_201_CREATED)
+        send_mail(
+            subject=email_data["email_subject"],
+            message=email_data["email_body"],
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+        )
+        return Response(
+            {"detail": "Verification e-mail sent."}, status=HTTP_201_CREATED
+        )
+
 
 class InviteUserGetView(generics.GenericAPIView):
     serializer_class = InviteUserSerializer
@@ -368,19 +401,20 @@ class InviteUserGetView(generics.GenericAPIView):
     def get(self, request, token, *args, **kwargs):
         confirmation = EmailConfirmation.objects.filter(key=token).first()
         if not confirmation:
-            return Response({'error': 'Link is invalid'})
+            return Response({"error": "Link is invalid"})
         if confirmation.key_expired():
-            return Response({'error': 'Link is expired'})
+            return Response({"error": "Link is expired"})
         confirmation.confirm(request)
         user = User.objects.filter(email=confirmation.email_address).first()
         serializer = InviteUserSerializer(user)
         return Response(serializer.data, status=HTTP_200_OK)
 
+
 class ConfirmInviteUserView(generics.GenericAPIView):
     queryset = User.objects.all()
     serializer_class = ConfirmInviteUserSerializer
 
-    def patch(self, request, token,  *args, **kwargs):
+    def patch(self, request, token, *args, **kwargs):
         confirmation = EmailConfirmation.objects.filter(key=token).first()
         user = User.objects.filter(email=confirmation.email_address).first()
         serializer = ConfirmInviteUserSerializer(user, request.data)

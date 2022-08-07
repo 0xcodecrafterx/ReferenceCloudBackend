@@ -1,8 +1,10 @@
-from referencecloud.apps.company.models import Company
+from django.db.models import Q
+
 from rest_framework import serializers
 from rest_framework.fields import CurrentUserDefault
 
 from referencecloud.apps.accounts.serializers import UserDetailSerializer
+from referencecloud.apps.company.models import Company
 from referencecloud.apps.core.fields import (
     CustomerAssetSlugRelatedField,
     ReferencePageCustomerAssetSlugRelatedField,
@@ -14,7 +16,6 @@ from referencecloud.apps.customerassets.serializers import CustomerAssetDetailSe
 
 from .models import Insights, Lead, ReferencePage, ReferencePageCustomerAsset, Template
 from .signals import asset_attach_detach
-from django.db.models import Q
 
 
 class ReferencePageCustomerAssetCreateSerializer(serializers.ModelSerializer):
@@ -119,21 +120,25 @@ class ReferencePageCreateSerializer(BaseModelSerializer):
             "company",
             "created_by",
         )
-        read_only_fields = ("id","created_by")
-    
-    def create(self, validated_data):   
-        validated_data['name'] = "null"
+        read_only_fields = ("id", "created_by")
+
+    def create(self, validated_data):
+        validated_data["name"] = "null"
         referencepage_instance = super(ReferencePageCreateSerializer, self).create(
             validated_data
         )
-        company = validated_data['company']
-        customerassets_data = CustomerAsset.objects.filter(Q(company__size=company.size) & Q(company__industry=company.industry)).order_by('-created_at')
+        company = validated_data["company"]
+        customerassets_data = CustomerAsset.objects.filter(
+            Q(company__size=company.size) & Q(company__industry=company.industry)
+        ).order_by("-created_at")
         for asset in customerassets_data:
             ReferencePageCustomerAsset.objects.create(
                 customer_asset=asset,
                 reference_page=referencepage_instance,
                 created_by=self.context["request"].user,
-                sort_order = self.context["request"].GET.get('sort_order') if self.context["request"].GET.get('sort_order') else 1
+                sort_order=self.context["request"].GET.get("sort_order")
+                if self.context["request"].GET.get("sort_order")
+                else 1,
             )
         Insights.objects.create(reference_page=referencepage_instance)
         return referencepage_instance
@@ -155,6 +160,7 @@ class ReferencePageListSerializer(BaseModelSerializer):
 
     def get_prospect(self, obj):
         return obj.company.name if obj.company else None
+
 
 class ReferencePageCustomerAssetListSerializer(BaseModelSerializer):
     customer_asset = CustomerAssetDetailSerializer()
@@ -189,6 +195,7 @@ class ReferencePageDetailSerializer(BaseModelSerializer):
 
     def get_prospect(self, obj):
         return obj.company.name if obj.company else None
+
 
 class ReferencePageUpdateSerializer(BaseModelSerializer):
     lead = LeadSerializer(write_only=True, required=False)
@@ -227,7 +234,8 @@ class TemplateListSerializer(BaseModelSerializer):
         model = Template
         fields = ("external_id", "name")
 
+
 class ReferencePagePublishSerializer(serializers.ModelSerializer):
     class Meta:
         model = ReferencePage
-        fields = ("__all__")
+        fields = "__all__"

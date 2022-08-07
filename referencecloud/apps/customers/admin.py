@@ -21,4 +21,5 @@ class CustomerAdmin(BaseAdmin):
     search_fields = ("name", "external_id")
     readonly_fields = ("id", "external_id", "created_at", "updated_at", "deleted_on")
 
+
 admin.site.register(Prospect)
