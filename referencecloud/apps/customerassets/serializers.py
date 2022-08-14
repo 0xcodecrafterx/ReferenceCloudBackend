@@ -3,8 +3,8 @@ from rest_framework.fields import CurrentUserDefault
 
 from referencecloud.apps.company.models import Company, CompanyIndustry
 from referencecloud.apps.core.serializers import BaseModelSerializer
-from referencecloud.apps.customers.models import Customer
 from referencecloud.apps.core.utils import get_company_size
+from referencecloud.apps.customers.models import Customer
 
 from .models import (
     CaseStudy,
@@ -29,11 +29,16 @@ class LogoSerializer(BaseModelSerializer):
 
     class Meta:
         model = Logo
-        fields = ("logo_id","logo_file","is_default",)
+        fields = (
+            "logo_id",
+            "logo_file",
+            "is_default",
+        )
         read_only_fields = ("logo_id",)
-    
+
     def get_logo_id(self, obj):
         return obj.external_id
+
 
 class LogoSearchSerializer(LogoSerializer):
     name = serializers.CharField(source="customer_asset.title", read_only=True)
@@ -61,7 +66,14 @@ class TestimonialSerializer(BaseModelSerializer):
 
     class Meta:
         model = Testimonial
-        fields = ("content", "reviewer", "display_logo", "logo")
+        fields = (
+            "content",
+            "reviewer",
+            "display_logo",
+            "logo",
+            "reviewer_job_title",
+            "reviewer_image",
+        )
 
     def __init__(self, *args, **kwargs):
         _ = super(TestimonialSerializer, self).__init__(*args, **kwargs)
@@ -72,7 +84,9 @@ class TestimonialSerializer(BaseModelSerializer):
             )
 
     def get_logo(self, obj):
-        return LogoSearchSerializer(obj.display_logo, context={'request': self.context["request"]}).data
+        return LogoSearchSerializer(
+            obj.display_logo, context={"request": self.context["request"]}
+        ).data
 
 
 class UserReviewSerializer(BaseModelSerializer):
@@ -108,6 +122,7 @@ def get_asset_type_serializer(asset_type: CustomerAsset.AssetType.choices):
 
 class CustomerAssetCreateSerializer(BaseModelSerializer):
     company_name = serializers.CharField()
+    title = serializers.CharField(required=True)
     company_size = serializers.CharField()
     company_industry = serializers.CharField()
     universal_id = serializers.CharField()
@@ -167,22 +182,31 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     def create(self, validated_data):
         asset_type_data = validated_data.pop(self.asset_type_field, None)
         thumbnails = validated_data.pop("thumbnails", None)
-        company_size = validated_data.pop('company_size')
-        company_name = validated_data.pop('company_name')
-        company_industry = validated_data.pop('company_industry')
-        universal_id = validated_data.pop('universal_id')
+        company_size = validated_data.pop("company_size")
+        company_name = validated_data.pop("company_name")
+        company_industry = validated_data.pop("company_industry")
+        universal_id = validated_data.pop("universal_id")
         company_industry = CompanyIndustry.objects.get_or_create(name=company_industry)[
-            0]
+            0
+        ]
         company_size = get_company_size(company_size)
         company = Company.objects.filter(universal_id=universal_id).first()
         if not company:
             company = Company.objects.create(
-                name=company_name, size=company_size, industry=company_industry, universal_id=universal_id)
+                name=company_name,
+                size=company_size,
+                industry=company_industry,
+                universal_id=universal_id,
+            )
         customer_asset_instance = CustomerAsset.objects.create(
-            company=company, title=validated_data["title"],
+            company=company,
+            title=validated_data["title"],
             asset_type=validated_data["asset_type"],
-            customer=validated_data["customer"] if "customer" in validated_data else None,
-            uploaded_by=self.context['request'].user)
+            customer=validated_data["customer"]
+            if "customer" in validated_data
+            else None,
+            uploaded_by=self.context["request"].user,
+        )
 
         if thumbnails:
             for thumbnail in thumbnails:
@@ -253,8 +277,16 @@ class CustomerAssetHistorySerializer(BaseModelSerializer):
 
     class Meta:
         model = CustomerAsset
-        fields = ("customer", "asset_type", "uploaded_by", "upload_date", "upload_time")
+        fields = (
+            "customer",
+            "external_id",
+            "asset_type",
+            "uploaded_by",
+            "upload_date",
+            "upload_time",
+        )
         read_only_fields = fields
+
 
 class CustomerAssetDetailSerializer(CustomerAssetListSerializer):
     pass
@@ -301,39 +333,49 @@ class CustomerAssetUpdateSerializer(BaseModelSerializer):
             "company_name",
             "company_size",
             "company_industry",
-            "universal_id"
+            "universal_id",
         )
 
     def update(self, instance, validated_data):
         thumbnails = validated_data.pop("thumbnails", None)
         # Currently this logic assumes we only have single thumbnail and it replaces that thumbbail
         # with the new one.
-        company_size = validated_data.pop('company_size', None)
-        company_name = validated_data.pop('company_name', None)
-        company_industry = validated_data.pop('company_industry', None)
-        universal_id = validated_data.pop('universal_id', None)
+        company_size = validated_data.pop("company_size", None)
+        company_name = validated_data.pop("company_name", None)
+        company_industry = validated_data.pop("company_industry", None)
+        universal_id = validated_data.pop("universal_id", None)
         if company_industry:
-            company_industry = CompanyIndustry.objects.get_or_create(name=company_industry)[0]
+            company_industry = CompanyIndustry.objects.get_or_create(
+                name=company_industry
+            )[0]
         if company_size:
             company_size = get_company_size(company_size)
         company = Company.objects.filter(universal_id=universal_id).first()
         if company:
             company.name = company_name if company_name else company.name
             company.size = company_size if company_size else company.size
-            company.industry = company_industry if company_industry else company.industry
-            company.universal_id = universal_id if universal_id else company.universal_id
+            company.industry = (
+                company_industry if company_industry else company.industry
+            )
+            company.universal_id = (
+                universal_id if universal_id else company.universal_id
+            )
             company.save()
         else:
             company = Company.objects.create(
-                name=company_name, size=company_size, industry=company_industry, universal_id=universal_id)
-                
+                name=company_name,
+                size=company_size,
+                industry=company_industry,
+                universal_id=universal_id,
+            )
+
         asset_type_data = validated_data.pop(self.asset_type_field, None)
-        validated_data.update({"company":company})
+        validated_data.update({"company": company})
         customer_asset_instance = super(CustomerAssetUpdateSerializer, self).update(
             instance, validated_data
         )
         user = self.context["request"].user
-        logo_id = self.context["request"].GET.get('logo_id')
+        logo_id = self.context["request"].GET.get("logo_id")
 
         if thumbnails:
             thumbnail_instance = Thumbnail.objects.filter(customer_asset=instance)

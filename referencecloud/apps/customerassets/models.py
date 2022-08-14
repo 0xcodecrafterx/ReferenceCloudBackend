@@ -9,7 +9,12 @@ from django.utils.translation import gettext as _
 from referencecloud.apps.core.models import BaseModel
 
 from .queryset import CustomerAssetQuerySet, LogoQuerySet, ThumbnailQuerySet
-from .utils import AssetTypeValidator, asset_file_path, parse_pdf
+from .utils import (
+    AssetTypeValidator,
+    asset_file_path,
+    parse_pdf,
+    first_page_as_thumbnail,
+)
 from .validators import validate_video_asset
 
 
@@ -81,19 +86,19 @@ class CustomerAsset(BaseModel):
     @property
     def created_date(self):
         return self.created_at.strftime(settings.CUSTOM_DATE_FORMAT)
-    
+
     @property
     def company_name(self):
         return self.company.name
-    
+
     @property
     def company_size(self):
         return self.company.get_size_display()
-    
+
     @property
     def universal_id(self):
         return self.company.universal_id
-    
+
     @property
     def company_industry(self):
         return self.company.industry.name
@@ -109,7 +114,7 @@ class CustomerAsset(BaseModel):
                 logo_data.update({"customer_asset": self})
                 logo = Logo.objects.create(**logo_data)
                 logos.append(logo)
-            return logos    
+            return logos
         else:
             asset_type_model_cls = CustomerAsset.get_asset_model(self.asset_type)
             asset_data.update({"customer_asset": self})
@@ -128,18 +133,22 @@ class CustomerAsset(BaseModel):
                 self.asset_type
             ).customer_asset.field.related_query_name()
             if asset_type_field == "logo":
-                update_method = getattr(self, f"update_{asset_type_field}_instance", None)
+                update_method = getattr(
+                    self, f"update_{asset_type_field}_instance", None
+                )
                 if logo_id:
                     update_method(asset_data, logo_id)
             else:
-                update_method = getattr(self, f"update_{asset_type_field}_instance", None)
+                update_method = getattr(
+                    self, f"update_{asset_type_field}_instance", None
+                )
                 if update_method:
                     update_method(asset_data)
 
     def update_common_data(self, asset_data):
         asset_data_instance = self.get_asset_instance()
-        if not asset_data.get('display_logo',None):
-            asset_data['display_logo'] = None
+        if not asset_data.get("display_logo", None):
+            asset_data["display_logo"] = None
         for key, val in asset_data.items():
             setattr(asset_data_instance, key, val)
             asset_data_instance.save()
@@ -155,8 +164,8 @@ class CustomerAsset(BaseModel):
     def update_logo_instance(self, asset_data, logo_id=None):
         instance = self.logo.filter(external_id=logo_id)
         if instance:
-            filename = str(asset_data[0]['logo_file'])
-            instance.update(logo_file  = asset_file_path(instance.first(), filename))
+            filename = str(asset_data[0]["logo_file"])
+            instance.update(logo_file=asset_file_path(instance.first(), filename))
 
     def __repr__(self):
         """repr() for customer asset object."""
@@ -202,8 +211,13 @@ class CustomerAsset(BaseModel):
 
         file_path = self.case_study.asset_file.name
         file = default_storage.open(file_path, "rb")
+        first_page_image = first_page_as_thumbnail(file)
         # TODO: change to in_memory=settings.DEBUG once ready for production
         file = parse_pdf(file, in_memory=True)
+
+        if first_page_image:
+            Thumbnail.objects.create(customer_asset=self, file=first_page_image)
+
         if file:
             Thumbnail.objects.create(customer_asset=self, file=file)
 
@@ -331,6 +345,12 @@ class Testimonial(models.Model):
     )
     display_logo = models.ForeignKey(
         Logo, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    reviewer_job_title = models.CharField(
+        max_length=255, null=True, blank=True, help_text=_("Reviewer Job Title.")
+    )
+    reviewer_image = models.URLField(
+        max_length=1024, null=True, blank=True, help_text=_("Reviewer Image Url.")
     )
 
     class Meta:

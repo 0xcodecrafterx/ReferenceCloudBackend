@@ -1,21 +1,28 @@
-from django.db.models import Sum
 import uuid
+
+from django.db.models import Sum
 from django.shortcuts import get_object_or_404
+
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import (
     CreateAPIView,
     DestroyAPIView,
+    GenericAPIView,
     ListAPIView,
     ListCreateAPIView,
     RetrieveAPIView,
     RetrieveUpdateDestroyAPIView,
-    GenericAPIView
 )
 from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_404_NOT_FOUND
+from rest_framework.status import (
+    HTTP_200_OK,
+    HTTP_201_CREATED,
+    HTTP_204_NO_CONTENT,
+    HTTP_404_NOT_FOUND,
+)
 from rest_framework.views import APIView
-from referencecloud.apps.core.pagination import CustomPagination
 
+from referencecloud.apps.core.pagination import CustomPagination
 from referencecloud.apps.core.permissions import IsAuthenticated
 from referencecloud.apps.notifications.models import Notification
 
@@ -28,28 +35,26 @@ from .serializers import (
     ReferencePageDetailSerializer,
     ReferencePageInsightDetailSerializer,
     ReferencePageListSerializer,
+    ReferencePagePublishSerializer,
     ReferencePageShareByEmailSerializer,
     ReferencePageUpdateSerializer,
     TemplateListSerializer,
-    ReferencePagePublishSerializer
 )
 from .signals import asset_attach_detach
+
 
 class ReferencePageListCreateView(ListCreateAPIView):
     queryset = ReferencePage.objects.active()
     filter_backends = [DjangoFilterBackend]
     filterset_class = ReferencePageFilter
-    permission_classes = [IsAuthenticated,]
+    permission_classes = [
+        IsAuthenticated,
+    ]
     pagination_class = CustomPagination
 
     def get_queryset(self):
         user = self.request.user
-        return (
-            super()
-            .get_queryset()
-            .filter(created_by=user)
-            .order_by('-created_at')
-        )
+        return super().get_queryset().filter(created_by=user).order_by("-created_at")
 
     def get_serializer_class(self):
         if self.request.method == "POST":
@@ -57,9 +62,7 @@ class ReferencePageListCreateView(ListCreateAPIView):
         return ReferencePageListSerializer
 
 
-class ReferencePageRetrieveUpdateDestroyAPIView(
-    RetrieveUpdateDestroyAPIView
-):
+class ReferencePageRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
     lookup_url_kwarg = "referencepage_id"
     lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
@@ -70,7 +73,12 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
     def get_queryset(self):
         if self.request.user.is_authenticated:
             user = self.request.user
-            return super().get_queryset().filter(created_by=user).select_related("lead","insights")
+            return (
+                super()
+                .get_queryset()
+                .filter(created_by=user)
+                .select_related("lead", "insights")
+            )
         return super().get_queryset()
 
     def get_serializer_class(self):
@@ -84,14 +92,20 @@ class ReferencePageRetrieveUpdateDestroyAPIView(
         if self.request.user.is_authenticated:
             Notification.objects.create(
                 reference_page=instance,
-                description = f'{self.request.user.company.name} viewed your {instance.name}' if not instance.name == 'null' else f'{self.request.user.company.name} viewed your Reference page' 
+                description=f"{self.request.user.company.name} viewed your {instance.name}"
+                if not instance.name == "null"
+                else f"{self.request.user.company.name} viewed your Reference page",
             )
-        serializer = ReferencePageDetailSerializer(instance, context={'request': request})
-        return Response(serializer.data)    
+        serializer = ReferencePageDetailSerializer(
+            instance, context={"request": request}
+        )
+        return Response(serializer.data)
+
 
 class ReferencePageViewOnly(ReferencePageRetrieveUpdateDestroyAPIView):
     permission_classes = []
     http_method_names = ["get"]
+
 
 class ReferencePageInsightRetrieveAPIView(RetrieveAPIView):
     lookup_url_kwarg = "referencepage_id"
@@ -135,14 +149,21 @@ class ReferencePageRetrieveAPIView(RetrieveAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return super().get_queryset().filter(created_by=user).select_related("lead", "insights")
+        return (
+            super()
+            .get_queryset()
+            .filter(created_by=user)
+            .select_related("lead", "insights")
+        )
 
     def get(self, request, *args, **kwargs):
         instance = self.get_object()
         instance.update_insights()
         Notification.objects.create(
             reference_page=instance,
-            description = f'{self.request.user.company.name} viewed your {instance.name}' if not instance.name == 'null' else f'{self.request.user.company.name} viewed your Reference page' 
+            description=f"{self.request.user.company.name} viewed your {instance.name}"
+            if not instance.name == "null"
+            else f"{self.request.user.company.name} viewed your Reference page",
         )
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
@@ -177,8 +198,10 @@ class ReferencePageDetachAssetAPIView(DestroyAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        return ReferencePageCustomerAsset.objects.active().filter(created_by=user).select_related(
-            "reference_page"
+        return (
+            ReferencePageCustomerAsset.objects.active()
+            .filter(created_by=user)
+            .select_related("reference_page")
         )
 
     def destroy(self, request, *args, **kwargs):
@@ -224,33 +247,41 @@ class TemplateListView(ListAPIView):
     permission_classes = (IsAuthenticated,)
     serializer_class = TemplateListSerializer
 
+
 class ReferencePagePublishView(GenericAPIView):
     serializer_class = ReferencePagePublishSerializer
-    permission_classes = [IsAuthenticated,]
+    permission_classes = [
+        IsAuthenticated,
+    ]
 
-    def patch(self,request, referencepage_id,*args, **kwargs):
+    def patch(self, request, referencepage_id, *args, **kwargs):
         user = self.request.user
-        instance = ReferencePage.objects.filter(external_id__iexact=referencepage_id).filter(created_by=user)
+        instance = ReferencePage.objects.filter(
+            external_id__iexact=referencepage_id
+        ).filter(created_by=user)
         if instance.exists():
-            instance.update(
-                status = "published"
-            )
+            instance.update(status="published")
             return Response(status=HTTP_204_NO_CONTENT)
         else:
             return Response(status=HTTP_404_NOT_FOUND)
 
+
 class DuplicateReferencePageCreateView(GenericAPIView):
-    permission_classes = [IsAuthenticated,]
+    permission_classes = [
+        IsAuthenticated,
+    ]
     queryset = ReferencePage.objects.all()
 
     def get_queryset(self):
         user = self.request.user
         return super().get_queryset().filter(created_by=user)
-    
+
     def post(self, request, referencepage_id, *args, **kwargs):
-        instance = get_object_or_404(ReferencePage, external_id__iexact=referencepage_id)
+        instance = get_object_or_404(
+            ReferencePage, external_id__iexact=referencepage_id
+        )
         instance.external_id = uuid.uuid4()
-        instance.name = f'Copy from {instance.name}'
+        instance.name = f"Copy from {instance.name}"
         instance.id = None
         instance.save()
         Insights.objects.create(reference_page=instance)

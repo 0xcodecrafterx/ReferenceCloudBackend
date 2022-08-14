@@ -1,28 +1,30 @@
 from datetime import datetime, timedelta
 from typing import Dict
 
-from django.db.models import Count, Prefetch, QuerySet
+from django.db.models import Count, Prefetch, QuerySet, Sum
 from django.utils import timezone
 
 from dateutil.relativedelta import relativedelta
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import generics
 from rest_framework.filters import SearchFilter
 from rest_framework.generics import (
+    CreateAPIView,
+    DestroyAPIView,
     ListAPIView,
     ListCreateAPIView,
     RetrieveUpdateDestroyAPIView,
-    CreateAPIView,
-    DestroyAPIView
 )
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT, HTTP_400_BAD_REQUEST
 from rest_framework.views import APIView
-from rest_framework import generics
-from django.db.models import Sum
+
+from referencecloud.apps.core.pagination import CustomPagination
 from referencecloud.apps.core.permissions import IsAuthenticated
 from referencecloud.apps.customerassets.models import Logo, UserReview
-from rest_framework.parsers import MultiPartParser
-from .filters import CustomerAssetFilter, CustomerAssetCompanyFieldWiseFilter
+
+from .filters import CustomerAssetCompanyFieldWiseFilter, CustomerAssetFilter
 from .models import CustomerAsset, Thumbnail
 from .serializers import (
     CustomerAssetCreateSerializer,
@@ -34,7 +36,6 @@ from .serializers import (
     LogoSerializer,
 )
 
-from referencecloud.apps.core.pagination import CustomPagination
 
 class AssetTypeListView(APIView):
     """Asset Type list view."""
@@ -119,20 +120,23 @@ class CustomerAssetListCreateView(ListCreateAPIView):
     """
 
     def get_queryset(self):
-        return ( 
-        CustomerAsset.objects.active()
-        .filter(uploaded_by=self.request.user)
-        .select_related(
-            "customer",
-            "case_study",
-            "user_review",
-            "testimonial",
-            "video",
+        return (
+            CustomerAsset.objects.active()
+            .filter(uploaded_by=self.request.user)
+            .select_related(
+                "customer",
+                "case_study",
+                "user_review",
+                "testimonial",
+                "video",
+            )
+            .order_by("-created_at")
+            .prefetch_related("logo")
+            .prefetch_related(
+                Prefetch("thumbnails", queryset=Thumbnail.objects.active())
+            )
         )
-        .order_by('-created_at')
-        .prefetch_related("logo")
-        .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
-    )
+
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend]
     filterset_class = CustomerAssetFilter
@@ -145,36 +149,44 @@ class CustomerAssetListCreateView(ListCreateAPIView):
 
 class CustomerAssetHistoryView(ListAPIView):
     def get_queryset(self):
-        return CustomerAsset.objects.filter(uploaded_by=self.request.user).active().exclude_tags()
+        return (
+            CustomerAsset.objects.filter(uploaded_by=self.request.user)
+            .active()
+            .exclude_tags()
+        )
+
     serializer_class = CustomerAssetHistorySerializer
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["asset_type"]
 
 
-class CustomerAssetRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView
-):
+class CustomerAssetRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
     """
     Allows to view to delete a customer asset instance using uuid.
     """
 
     lookup_url_kwarg = "customerasset_id"
     lookup_field = "external_id"
+
     def get_queryset(self):
-        return ( 
-        CustomerAsset.objects.active()
-        .filter(uploaded_by=self.request.user)
-        .select_related(
-            "customer",
-            "case_study",
-            "user_review",
-            "testimonial",
-            "video",
+        return (
+            CustomerAsset.objects.active()
+            .filter(uploaded_by=self.request.user)
+            .select_related(
+                "customer",
+                "case_study",
+                "user_review",
+                "testimonial",
+                "video",
+            )
+            .order_by("-created_at")
+            .prefetch_related("logo")
+            .prefetch_related(
+                Prefetch("thumbnails", queryset=Thumbnail.objects.active())
+            )
         )
-        .order_by('-created_at')
-        .prefetch_related("logo")
-        .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
-    )
+
     serializer_class = CustomerAssetDetailSerializer
     permission_classes = (IsAuthenticated,)
     http_method_names = ["get", "patch", "options", "delete"]
@@ -198,20 +210,23 @@ class CustomerAssetSearchView(ListAPIView):
     """
 
     def get_queryset(self):
-        return ( 
-        CustomerAsset.objects.active()
-        .filter(uploaded_by=self.request.user)
-        .select_related(
-            "customer",
-            "case_study",
-            "user_review",
-            "testimonial",
-            "video",
+        return (
+            CustomerAsset.objects.active()
+            .filter(uploaded_by=self.request.user)
+            .select_related(
+                "customer",
+                "case_study",
+                "user_review",
+                "testimonial",
+                "video",
+            )
+            .order_by("-created_at")
+            .prefetch_related("logo")
+            .prefetch_related(
+                Prefetch("thumbnails", queryset=Thumbnail.objects.active())
+            )
         )
-        .order_by('-created_at')
-        .prefetch_related("logo")
-        .prefetch_related(Prefetch("thumbnails", queryset=Thumbnail.objects.active()))
-    )
+
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_class = CustomerAssetCompanyFieldWiseFilter
@@ -251,8 +266,8 @@ class CustomerAssetInsightsView(APIView):
         # note that we don't take active assets here
         # this is because when you calculate the difference
         customer_asset_counts_earlier = (
-            CustomerAsset.objects.filter( 
-            uploaded_by=request.user, created_at__gte=previous_30_days
+            CustomerAsset.objects.filter(
+                uploaded_by=request.user, created_at__gte=previous_30_days
             )
             .insights_by_asset_type()
             .values_list("asset_type", "total")
@@ -280,6 +295,7 @@ class CustomerAssetInsightsView(APIView):
             status=HTTP_200_OK,
         )
 
+
 class CustomerUploadedAssetsCount(APIView):
     http_method_names = ("get",)
     permission_classes = (IsAuthenticated,)
@@ -289,13 +305,19 @@ class CustomerUploadedAssetsCount(APIView):
             CustomerAsset.objects.filter(uploaded_by=request.user)
             .insights_by_asset_type()
             .values_list("total")
-            .aggregate(Sum('total'))
+            .aggregate(Sum("total"))
         )
         customer_asset_uploaded_counts = dict(customer_asset_uploaded_counts)
         response = {
-            'total' : customer_asset_uploaded_counts.get('total__sum') if customer_asset_uploaded_counts.get('total__sum') else 0,
+            "total": customer_asset_uploaded_counts.get("total__sum")
+            if customer_asset_uploaded_counts.get("total__sum")
+            else 0,
         }
-        return Response(response,status=HTTP_200_OK,)
+        return Response(
+            response,
+            status=HTTP_200_OK,
+        )
+
 
 class CustomerAssetDashboardSummaryView(APIView):
     """
@@ -311,9 +333,7 @@ class CustomerAssetDashboardSummaryView(APIView):
         response_dict = self._get_response_dict(from_date)
 
         for item in queryset:
-            response_dict[
-                f"{item['created_at__month']}"
-            ] = item["total"]
+            response_dict[f"{item['created_at__month']}"] = item["total"]
 
         return response_dict
 
@@ -328,12 +348,14 @@ class CustomerAssetDashboardSummaryView(APIView):
 
     def get(self, request, *args, **kwargs):
         year_wise_data = timezone.now()
-        year = year_wise_data.strftime('%Y')
+        year = year_wise_data.strftime("%Y")
         # not taking active assets since customer would like to see the total assets
         # that month
         # TODO: maybe subject to change, ask PM
         customer_asset_counts = (
-            CustomerAsset.objects.filter(uploaded_by=request.user, created_at__year=year)
+            CustomerAsset.objects.filter(
+                uploaded_by=request.user, created_at__year=year
+            )
             .values("created_at__year", "created_at__month")
             .annotate(total=Count("id"))
             .order_by("created_at__month", "created_at__year")
@@ -344,23 +366,31 @@ class CustomerAssetDashboardSummaryView(APIView):
             status=HTTP_200_OK,
         )
 
+
 class LogoMakeDefault(generics.GenericAPIView):
-    permission_classes = [IsAuthenticated,]
+    permission_classes = [
+        IsAuthenticated,
+    ]
     queryset = Logo.objects.all()
 
     def patch(self, request, customerasset_id, logo_id, *args, **kwargs):
         ca_instance = CustomerAsset.objects.filter(external_id=customerasset_id)
         if ca_instance:
-            all_logos =  self.queryset.filter(customer_asset__external_id=customerasset_id)
+            all_logos = self.queryset.filter(
+                customer_asset__external_id=customerasset_id
+            )
             all_logos.update(is_default=False)
-            logo_instance = all_logos.filter(customer_asset__external_id=customerasset_id,external_id=logo_id)
+            logo_instance = all_logos.filter(
+                customer_asset__external_id=customerasset_id, external_id=logo_id
+            )
             if logo_instance:
                 logo_instance.update(is_default=True)
                 return Response(status=HTTP_204_NO_CONTENT)
             else:
-                return Response(data={'default':'logo not exists'})
+                return Response(data={"default": "logo not exists"})
         else:
-            return Response(data={'default':'customer asset not exists'})
+            return Response(data={"default": "customer asset not exists"})
+
 
 class AdditionLogoCreateView(CreateAPIView):
     parser_classes = (MultiPartParser,)
@@ -368,23 +398,32 @@ class AdditionLogoCreateView(CreateAPIView):
     permission_classes = (IsAuthenticated,)
 
     def post(self, request, customerasset_id, *args, **kwargs):
-        instance = CustomerAsset.objects.filter(external_id__iexact=customerasset_id).first()
-        if instance and instance.get_asset_type_display() == 'Logo':
-            serilaizer = LogoSerializer(data=request.data, context={'request':request})
+        instance = CustomerAsset.objects.filter(
+            external_id__iexact=customerasset_id
+        ).first()
+        if instance and instance.get_asset_type_display() == "Logo":
+            serilaizer = LogoSerializer(data=request.data, context={"request": request})
             serilaizer.is_valid(raise_exception=True)
             data = request.data.dict()
-            data['is_default'] = True if data['is_default'] == 'true' else False
-            if data['is_default']:
+            data["is_default"] = True if data["is_default"] == "true" else False
+            if data["is_default"]:
                 Logo.objects.filter(customer_asset=instance).update(is_default=False)
             logos = instance.create_asset_type_instance([data])
             return Response(LogoSerializer(instance=logos[0]).data)
         else:
-            return Response(data={'default':'customer asset is not valid'}, status=HTTP_400_BAD_REQUEST)
+            return Response(
+                data={"default": "customer asset is not valid"},
+                status=HTTP_400_BAD_REQUEST,
+            )
+
 
 class AdditionLogoDeleteView(DestroyAPIView):
-    lookup_url_kwarg = 'logo_id'
-    lookup_field = 'external_id'
+    lookup_url_kwarg = "logo_id"
+    lookup_field = "external_id"
     permission_classes = (IsAuthenticated,)
     serializer_class = LogoSerializer
+
     def get_queryset(self):
-        return Logo.objects.active().filter(customer_asset__uploaded_by=self.request.user) 
+        return Logo.objects.active().filter(
+            customer_asset__uploaded_by=self.request.user
+        )

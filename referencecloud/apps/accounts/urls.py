@@ -1,31 +1,36 @@
 from django.conf import settings
 from django.urls import include, path
+
 from dj_rest_auth.registration.views import VerifyEmailView
 
 from .views import (
     Auth0Login,
+    ConfirmInviteUserView,
     FacebookLoginView,
     GoogleLoginView,
     GoogleOauthTestView,
+    InviteUserGetView,
+    InviteUserView,
     LinkedinLoginView,
-    TwitterLoginView,
-    VerifyUserView,
-    UserListView,
-    UserEditView,
-    UserDetailView,
-    SocialMediaAuthView,
     Loginview,
     LogoutView,
-    UserProfileEditView,
+    SocialMediaAuthView,
+    TwitterLoginView,
     UserDetailByIdView,
-    InviteUserView,
-    InviteUserGetView,
-    ConfirmInviteUserView
+    UserDetailView,
+    UserEditView,
+    UserListView,
+    UserProfileEditView,
+    VerifyUserView,
 )
 
 urlpatterns = [
     path("registration/", include("dj_rest_auth.registration.urls")),
-    path('dj-rest-auth/account-confirm-email/', VerifyEmailView.as_view(), name='account_email_verification_sent'),
+    path(
+        "dj-rest-auth/account-confirm-email/",
+        VerifyEmailView.as_view(),
+        name="account_email_verification_sent",
+    ),
     path("registration/verify-user/", VerifyUserView.as_view()),
     path("login/", Loginview.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
@@ -41,10 +46,18 @@ urlpatterns = [
     path("profile/", UserProfileEditView.as_view(), name="user_profile"),
     path("users/", UserListView.as_view(), name="user_list_view"),
     path("user/<int:pk>/edit/", UserEditView.as_view(), name="user_edit_view"),
-    path("social-media/login/", SocialMediaAuthView.as_view(), name='social_media_login'),
+    path(
+        "social-media/login/", SocialMediaAuthView.as_view(), name="social_media_login"
+    ),
     path("invite-user/", InviteUserView.as_view(), name="invite-user"),
-    path("invite-user/<str:token>/", InviteUserGetView.as_view(), name="get-invite-user"),
-    path("confirm-invite/<str:token>/", ConfirmInviteUserView.as_view(), name="get-invite-user"),
+    path(
+        "invite-user/<str:token>/", InviteUserGetView.as_view(), name="get-invite-user"
+    ),
+    path(
+        "confirm-invite/<str:token>/",
+        ConfirmInviteUserView.as_view(),
+        name="get-invite-user",
+    ),
     # social login views
 ]
 

@@ -3,13 +3,12 @@ from django.urls import path
 from .views import (
     CompanyCreateView,
     CompanyIndustryListView,
+    CompanyListView,
+    CompanyListWithIscraperApiView,
     CompanyPlanInfoView,
     CompanyRetrieveUpdateView,
     CompanySizeListView,
-    CompanyListView,
     CompnayDataApiview,
-    CompanyListWithIscraperApiView,
-
 )
 
 urlpatterns = [

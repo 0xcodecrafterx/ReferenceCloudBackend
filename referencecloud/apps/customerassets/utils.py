@@ -2,6 +2,7 @@ import io
 import os
 import uuid
 
+from django import forms
 from django.conf import settings
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.utils.deconstruct import deconstructible
@@ -10,7 +11,8 @@ import fitz
 import magic
 from PIL import Image
 from rest_framework import serializers
-from django import forms
+
+from pdf2image import convert_from_bytes, convert_from_path
 
 
 def asset_base_path(customer_asset_instance):
@@ -123,3 +125,32 @@ def parse_pdf(pdf_file, in_memory=False):
             )
 
             return image_file
+
+
+def first_page_as_thumbnail(pdf_file):
+    """
+    Read a pdf file and return the first page as image from it.
+    """
+    try:
+        pages = convert_from_bytes(pdf_file.read(), 200, fmt="jpeg")
+    except Exception as e:
+        print("Unable to convert pdf file")
+        # should we raise here and propagate this error to the caller?
+        return
+
+    if pages:
+        first_page_image = pages[0]
+        image_ext = "jpeg"
+        image = Image.open(first_page_image.fp)
+        bytes_io = io.BytesIO()
+        image.save(bytes_io, format=f"{image_ext}")
+        image_file = InMemoryUploadedFile(
+            file=bytes_io,
+            field_name=None,
+            name=f"{str(uuid.uuid4())}.{image_ext}",
+            content_type=f"image/{image_ext}",
+            size=bytes_io.getbuffer().nbytes,
+            charset=None,
+        )
+
+        return image_file

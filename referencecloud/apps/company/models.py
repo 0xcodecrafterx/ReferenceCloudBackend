@@ -17,6 +17,7 @@ class CompanyIndustry(BaseModel):
 
     __str__ = __repr__
 
+
 class Company(BaseModel):
     """Top level company model."""
 
@@ -31,7 +32,6 @@ class Company(BaseModel):
         LARGE_10000 = "LG1", _("5001-10,000 employees")
         ENTERPRISE = "ENT", _("10,001+ employees")
 
-
     _safedelete_policy = SOFT_DELETE_CASCADE
     name = models.CharField(max_length=255, help_text=_("Company name, max 255 chars"))
     size = models.CharField(
@@ -40,7 +40,7 @@ class Company(BaseModel):
     industry = models.ForeignKey(
         CompanyIndustry,
         help_text=_("Which industry do you belong to?"),
-        on_delete=models.PROTECT
+        on_delete=models.PROTECT,
     )
     universal_id = models.CharField(
         max_length=255,
@@ -50,7 +50,7 @@ class Company(BaseModel):
         ),
         null=True,
         blank=True,
-        unique=True
+        unique=True,
     )
     updated_by = models.ForeignKey(
         "accounts.User",

@@ -20,7 +20,7 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
         ADMIN = "A", _("Admin")
         MANAGER = "M", _("Manager")
         USER = "U", _("User")
-    
+
     class UserRole(models.TextChoices):
         MARKETING = "Marketing", _("MARKETING")
         SALES = "Sales", _("SALES")
@@ -58,7 +58,13 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
     email = models.EmailField(_("email address"), unique=True)
     phone_number = PhoneNumberField(blank=True)
     provider_user_id = models.CharField(max_length=255, null=True, blank=True)
-    provider_type = models.CharField(max_length=255, null=True, blank=True, choices=ProviderTypes.choices, default=ProviderTypes.REFERENCECLOUD)
+    provider_type = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True,
+        choices=ProviderTypes.choices,
+        default=ProviderTypes.REFERENCECLOUD,
+    )
     is_staff = models.BooleanField(
         _("staff status"),
         default=False,
@@ -72,7 +78,13 @@ class User(AbstractBaseUser, SafeDeleteModel, PermissionsMixin):
             "Unselect this instead of deleting accounts."
         ),
     )
-    role = models.CharField(max_length=255, null=True, blank=True, choices=UserRole.choices, default=UserRole.MARKETING)
+    role = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True,
+        choices=UserRole.choices,
+        default=UserRole.MARKETING,
+    )
     date_joined = models.DateTimeField(_("date joined"), default=timezone.now)
     updated_at = models.DateTimeField(
         null=True, blank=True, help_text=_("The time this user instance was updated.")
