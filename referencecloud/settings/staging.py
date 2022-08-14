@@ -1,8 +1,5 @@
 # flake8: noqa
 
-import sentry_sdk
-from sentry_sdk.integrations.django import DjangoIntegration
-
 import referencecloud
 
 from .base import *
@@ -24,19 +21,6 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 SESSION_COOKIE_SECURE = True
-
-
-# ==============================================================================
-# THIRD-PARTY APPS SETTINGS
-# ==============================================================================
-
-sentry_sdk.init(
-    dsn=config("SENTRY_DSN", default=""),
-    environment=RC_ENVIRONMENT,
-    release="referencecloud@%s" % referencecloud.__version__,
-    integrations=[DjangoIntegration()],
-)
-
 
 # ==============================================================================
 # THIRD-PARTY APPS SETTINGS
