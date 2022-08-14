@@ -9,7 +9,12 @@ from django.utils.translation import gettext as _
 from referencecloud.apps.core.models import BaseModel
 
 from .queryset import CustomerAssetQuerySet, LogoQuerySet, ThumbnailQuerySet
-from .utils import AssetTypeValidator, asset_file_path, parse_pdf
+from .utils import (
+    AssetTypeValidator,
+    asset_file_path,
+    parse_pdf,
+    first_page_as_thumbnail,
+)
 from .validators import validate_video_asset
 
 
@@ -206,8 +211,13 @@ class CustomerAsset(BaseModel):
 
         file_path = self.case_study.asset_file.name
         file = default_storage.open(file_path, "rb")
+        first_page_image = first_page_as_thumbnail(file)
         # TODO: change to in_memory=settings.DEBUG once ready for production
         file = parse_pdf(file, in_memory=True)
+
+        if first_page_image:
+            Thumbnail.objects.create(customer_asset=self, file=first_page_image)
+
         if file:
             Thumbnail.objects.create(customer_asset=self, file=file)
 

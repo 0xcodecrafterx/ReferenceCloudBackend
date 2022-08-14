@@ -12,6 +12,7 @@ boto3==1.21.36
 djangorestframework==3.13.1
 django-safedelete==1.1.2
 drf-yasg==1.20.0
+pdf2image==1.16.0
 phonenumbers==8.12.41
 pillow==9.0.0
 psycopg2==2.9.3
