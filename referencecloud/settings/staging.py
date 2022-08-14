@@ -35,9 +35,13 @@ DOMAIN_NAME = "dev1.referencecloud.com"
 # add more as needed
 CORS_ALLOWED_ORIGINS = [
     f"{DOMAIN_PROTOCOL}://{DOMAIN_NAME}",
+    "https://zealous-tesla-f87bc4.netlify.app",
+    "http://localhost:3000",
+    "https://referencecloud.netlify.app",
+    "https://rcstaging.netlify.app"
 ]
 ALLOWED_HOSTS = [
-    f"{DOMAIN_PROTOCOL}://{DOMAIN_NAME}",
+    "*",
 ]
 # ==============================================================================
 # EMAIL SETTINGS
