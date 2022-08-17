@@ -25,10 +25,6 @@ SESSION_COOKIE_SECURE = True
 # ==============================================================================
 # THIRD-PARTY APPS SETTINGS
 # ==============================================================================
-STATICFILES_STORAGE = "storages.backends.s3boto3.S3StaticStorage"
-
-DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
-
 DOMAIN_PROTOCOL = "https"
 DOMAIN_NAME = "dev1.referencecloud.com"
 
