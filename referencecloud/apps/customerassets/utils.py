@@ -1,6 +1,7 @@
 import io
 import os
 import uuid
+from urllib.parse import parse_qs, urlparse
 
 from django import forms
 from django.conf import settings
@@ -9,10 +10,11 @@ from django.utils.deconstruct import deconstructible
 
 import fitz
 import magic
+from pdf2image import convert_from_bytes
 from PIL import Image
 from rest_framework import serializers
 
-from pdf2image import convert_from_bytes, convert_from_path
+from referencecloud.apps.core.utils import download_image
 
 
 def asset_base_path(customer_asset_instance):
@@ -154,3 +156,42 @@ def first_page_as_thumbnail(pdf_file):
         )
 
         return image_file
+
+
+def get_yt_video_id(video_url):
+    """
+    Examples:
+    - http://youtu.be/SA2iWivDJiE
+    - http://www.youtube.com/watch?v=_oPAwA_Udwc&feature=feedu
+    - http://www.youtube.com/embed/SA2iWivDJiE
+    - http://www.youtube.com/v/SA2iWivDJiE?version=3&amp;hl=en_US
+    """
+    query = urlparse(video_url)
+    if query.hostname == "youtu.be":
+        return query.path[1:]
+    if query.hostname in ("www.youtube.com", "youtube.com"):
+        if query.path == "/watch":
+            p = parse_qs(query.query)
+            return p["v"][0]
+        if query.path[:7] == "/embed/":
+            return query.path.split("/")[2]
+        if query.path[:3] == "/v/":
+            return query.path.split("/")[2]
+    # fail?
+    return None
+
+
+def fetch_video_thumbnail(video_asset):
+    """
+    Fetch video thumbnail basis video type
+    :param video_asset:
+    :return:
+    """
+    if video_asset.video_type == video_asset.__class__.VideoType.YOUTUBE:
+        yt_video_id = get_yt_video_id(video_asset.video_url)
+        thumbnail_url = video_asset.yt_thumbnail_url(yt_video_id)
+        return download_image(thumbnail_url)
+
+    if video_asset.video_type == video_asset.__class__.VideoType.VIMEO:
+        thumbnail_url = None
+        return download_image(thumbnail_url)

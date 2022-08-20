@@ -250,7 +250,6 @@ class CustomerAssetListSerializer(BaseModelSerializer):
                 asset_type_data, many=True, context=self.context
             ).data
         else:
-            print(self.context)
             asset_data = serializer_cls(asset_type_data, context=self.context).data
 
         return asset_data
