@@ -10,6 +10,7 @@ from django.utils.deconstruct import deconstructible
 
 import fitz
 import magic
+import requests
 from pdf2image import convert_from_bytes
 from PIL import Image
 from rest_framework import serializers
@@ -181,6 +182,29 @@ def get_yt_video_id(video_url):
     return None
 
 
+def get_vimeo_video_id(video_url):
+    """
+    Examples:
+    - http://youtu.be/SA2iWivDJiE
+    """
+    query = urlparse(video_url)
+    if query.hostname == "vimeo.com":
+        return query.path.lstrip("/")
+
+    # fail?
+    return None
+
+
+def get_vimeo_thumbnail_url(thumbnail_data_url: str):
+    """
+    Gets vimeo thumbnail url.
+    :param thumbnail_data_url:
+    :return:
+    """
+    response = requests.get(thumbnail_data_url)
+    return response.json()[0].get("thumbnail_large")
+
+
 def fetch_video_thumbnail(video_asset):
     """
     Fetch video thumbnail basis video type
@@ -188,10 +212,10 @@ def fetch_video_thumbnail(video_asset):
     :return:
     """
     if video_asset.video_type == video_asset.__class__.VideoType.YOUTUBE:
-        yt_video_id = get_yt_video_id(video_asset.video_url)
-        thumbnail_url = video_asset.yt_thumbnail_url(yt_video_id)
+        thumbnail_url = video_asset.yt_thumbnail_url()
         return download_image(thumbnail_url)
 
     if video_asset.video_type == video_asset.__class__.VideoType.VIMEO:
-        thumbnail_url = None
+        thumbnail_data_url = video_asset.vimeo_thumbnail_data_url()
+        thumbnail_url = get_vimeo_thumbnail_url(thumbnail_data_url)
         return download_image(thumbnail_url)

@@ -14,6 +14,8 @@ from .utils import (
     asset_file_path,
     fetch_video_thumbnail,
     first_page_as_thumbnail,
+    get_vimeo_video_id,
+    get_yt_video_id,
     parse_pdf,
 )
 from .validators import validate_video_asset
@@ -344,7 +346,7 @@ class Video(models.Model):
         """Override clean for custom validation."""
         validate_video_asset(self.video_file, self.video_url)
 
-    def yt_thumbnail_url(self, video_id):
+    def yt_thumbnail_url(self):
         """
         YouTube thumbnail urls have a consistent format.
         https://stackoverflow.com/a/2068371/1310876
@@ -352,7 +354,18 @@ class Video(models.Model):
         :param video_id:
         :return: YouTube thumbnail url
         """
+        video_id = get_yt_video_id(self.video_url)
         return f"https://img.youtube.com/vi/{video_id}/mqdefault.jpg"
+
+    def vimeo_thumbnail_data_url(self):
+        """
+        Vimeo video json can be downloaded from a url.
+        Reference: https://github.com/ThatGuySam/vumbnail/blob/66868bda51b35d49618b33a514deeb088e39e691/helpers/get-thumbnail-url.js#L141
+        :param video_id: str
+        :return: Vimeo video detail url
+        """
+        video_id = get_vimeo_video_id(self.video_url)
+        return f"{settings.VIMEO_BASE_URL}/{video_id}.json"
 
     @property
     def video_type(self):

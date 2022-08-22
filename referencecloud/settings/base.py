@@ -8,8 +8,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ==============================================================================
 # FIRST-PARTY SETTINGS
 # ==============================================================================
+RC_ENVIRONMENT = config("RC_ENVIRONMENT", default="dev")
 
+# this is for the MVP
+ASSET_COUNT = 1000
 
+LOGIN_URL = config("LOGIN_URL", default="https://localhost:8000/login")
+INVITE_USER_URL = config(
+    "INVITE_USER_URL", default="https://localhost:8000/invite-user/"
+)
+VIMEO_BASE_URL = "https://vimeo.com/api/v2/video"
 # ==============================================================================
 # CORE SETTINGS
 # ==============================================================================
@@ -303,16 +311,3 @@ SWAGGER_SETTINGS = {
 # django safe-delete settings
 SAFE_DELETE_FIELD_NAME = "deleted_on"
 CUSTOM_SAFE_DELETE_FIELD_NAME = "is_active"
-# ==============================================================================
-# FIRST-PARTY SETTINGS
-# ==============================================================================
-
-RC_ENVIRONMENT = config("RC_ENVIRONMENT", default="dev")
-
-# this is for the MVP
-ASSET_COUNT = 1000
-
-LOGIN_URL = config("LOGIN_URL", default="https://localhost:8000/login")
-INVITE_USER_URL = config(
-    "INVITE_USER_URL", default="https://localhost:8000/invite-user/"
-)
