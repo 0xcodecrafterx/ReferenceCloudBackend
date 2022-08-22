@@ -34,7 +34,7 @@ CORS_ALLOWED_ORIGINS = [
     "https://zealous-tesla-f87bc4.netlify.app",
     "http://localhost:3000",
     "https://referencecloud.netlify.app",
-    "https://rcstaging.netlify.app"
+    "https://rcstaging.netlify.app",
 ]
 ALLOWED_HOSTS = [
     "*",

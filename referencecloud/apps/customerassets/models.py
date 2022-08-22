@@ -12,8 +12,11 @@ from .queryset import CustomerAssetQuerySet, LogoQuerySet, ThumbnailQuerySet
 from .utils import (
     AssetTypeValidator,
     asset_file_path,
-    parse_pdf,
+    fetch_video_thumbnail,
     first_page_as_thumbnail,
+    get_vimeo_video_id,
+    get_yt_video_id,
+    parse_pdf,
 )
 from .validators import validate_video_asset
 
@@ -206,9 +209,13 @@ class CustomerAsset(BaseModel):
 
     def generate_thumbnails(self):
         # we only generate thumbnails for case study at the moment
-        if self.asset_type != CustomerAsset.AssetType.CASE_STUDY:
-            return
+        if self.asset_type == CustomerAsset.AssetType.CASE_STUDY:
+            self.generate_case_study_thumbnails()
 
+        if self.asset_type == CustomerAsset.AssetType.CUSTOMER_VIDEO:
+            self.generate_video_thumbnails()
+
+    def generate_case_study_thumbnails(self):
         file_path = self.case_study.asset_file.name
         file = default_storage.open(file_path, "rb")
         first_page_image = first_page_as_thumbnail(file)
@@ -220,6 +227,12 @@ class CustomerAsset(BaseModel):
 
         if file:
             Thumbnail.objects.create(customer_asset=self, file=file)
+
+    def generate_video_thumbnails(self):
+        video_thumbnail = fetch_video_thumbnail(self.video)
+
+        if video_thumbnail:
+            Thumbnail.objects.create(customer_asset=self, file=video_thumbnail)
 
 
 class CaseStudy(models.Model):
@@ -287,6 +300,11 @@ class Logo(models.Model):
 
 
 class Video(models.Model):
+    class VideoType(models.IntegerChoices):
+        YOUTUBE = 1, _("Youtube")
+        VIMEO = 2, _("Vimeo")
+        WISTIA = 3, _("Wistia")
+
     ASSET_PATH = "video"
 
     customer_asset = models.OneToOneField(
@@ -327,6 +345,36 @@ class Video(models.Model):
     def clean(self):
         """Override clean for custom validation."""
         validate_video_asset(self.video_file, self.video_url)
+
+    def yt_thumbnail_url(self):
+        """
+        YouTube thumbnail urls have a consistent format.
+        https://stackoverflow.com/a/2068371/1310876
+        We get the medium quality image from the video url
+        :param video_id:
+        :return: YouTube thumbnail url
+        """
+        video_id = get_yt_video_id(self.video_url)
+        return f"https://img.youtube.com/vi/{video_id}/mqdefault.jpg"
+
+    def vimeo_thumbnail_data_url(self):
+        """
+        Vimeo video json can be downloaded from a url.
+        Reference: https://github.com/ThatGuySam/vumbnail/blob/66868bda51b35d49618b33a514deeb088e39e691/helpers/get-thumbnail-url.js#L141
+        :param video_id: str
+        :return: Vimeo video detail url
+        """
+        video_id = get_vimeo_video_id(self.video_url)
+        return f"{settings.VIMEO_BASE_URL}/{video_id}.json"
+
+    @property
+    def video_type(self):
+        if self.__class__.VideoType.YOUTUBE.label.lower() in self.video_url:
+            return self.__class__.VideoType.YOUTUBE
+        elif self.__class__.VideoType.VIMEO.label.lower() in self.video_url:
+            return self.__class__.VideoType.VIMEO
+
+        return self.__class__.VideoType.WISTIA
 
 
 class Testimonial(models.Model):

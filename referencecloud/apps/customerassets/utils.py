@@ -1,6 +1,7 @@
 import io
 import os
 import uuid
+from urllib.parse import parse_qs, urlparse
 
 from django import forms
 from django.conf import settings
@@ -9,10 +10,12 @@ from django.utils.deconstruct import deconstructible
 
 import fitz
 import magic
+import requests
+from pdf2image import convert_from_bytes
 from PIL import Image
 from rest_framework import serializers
 
-from pdf2image import convert_from_bytes, convert_from_path
+from referencecloud.apps.core.utils import download_image
 
 
 def asset_base_path(customer_asset_instance):
@@ -154,3 +157,65 @@ def first_page_as_thumbnail(pdf_file):
         )
 
         return image_file
+
+
+def get_yt_video_id(video_url):
+    """
+    Examples:
+    - http://youtu.be/SA2iWivDJiE
+    - http://www.youtube.com/watch?v=_oPAwA_Udwc&feature=feedu
+    - http://www.youtube.com/embed/SA2iWivDJiE
+    - http://www.youtube.com/v/SA2iWivDJiE?version=3&amp;hl=en_US
+    """
+    query = urlparse(video_url)
+    if query.hostname == "youtu.be":
+        return query.path[1:]
+    if query.hostname in ("www.youtube.com", "youtube.com"):
+        if query.path == "/watch":
+            p = parse_qs(query.query)
+            return p["v"][0]
+        if query.path[:7] == "/embed/":
+            return query.path.split("/")[2]
+        if query.path[:3] == "/v/":
+            return query.path.split("/")[2]
+    # fail?
+    return None
+
+
+def get_vimeo_video_id(video_url):
+    """
+    Examples:
+    - http://youtu.be/SA2iWivDJiE
+    """
+    query = urlparse(video_url)
+    if query.hostname == "vimeo.com":
+        return query.path.lstrip("/")
+
+    # fail?
+    return None
+
+
+def get_vimeo_thumbnail_url(thumbnail_data_url: str):
+    """
+    Gets vimeo thumbnail url.
+    :param thumbnail_data_url:
+    :return:
+    """
+    response = requests.get(thumbnail_data_url)
+    return response.json()[0].get("thumbnail_large")
+
+
+def fetch_video_thumbnail(video_asset):
+    """
+    Fetch video thumbnail basis video type
+    :param video_asset:
+    :return:
+    """
+    if video_asset.video_type == video_asset.__class__.VideoType.YOUTUBE:
+        thumbnail_url = video_asset.yt_thumbnail_url()
+        return download_image(thumbnail_url)
+
+    if video_asset.video_type == video_asset.__class__.VideoType.VIMEO:
+        thumbnail_data_url = video_asset.vimeo_thumbnail_data_url()
+        thumbnail_url = get_vimeo_thumbnail_url(thumbnail_data_url)
+        return download_image(thumbnail_url)
