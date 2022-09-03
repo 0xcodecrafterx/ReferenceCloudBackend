@@ -153,7 +153,7 @@ class CustomerAssetHistoryView(ListAPIView):
             CustomerAsset.objects.filter(uploaded_by=self.request.user)
             .active()
             .exclude_tags()
-            .order_by('-created_at')
+            .order_by("-created_at")
         )
 
     serializer_class = CustomerAssetHistorySerializer

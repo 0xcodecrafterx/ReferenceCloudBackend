@@ -50,7 +50,7 @@ class CompanyIndustryListView(APIView):
         return Response(
             data=[
                 {"name": industry.name, "value": industry.id}
-                for industry in CompanyIndustry.objects.all()
+                for industry in CompanyIndustry.objects.all().order_by("name")
             ],
             status=HTTP_200_OK,
         )
