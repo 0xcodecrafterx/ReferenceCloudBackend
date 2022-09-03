@@ -157,6 +157,7 @@ class CustomerAssetHistoryView(ListAPIView):
             .order_by("-created_at")
         )
 
+
     serializer_class = CustomerAssetHistorySerializer
     permission_classes = (IsAuthenticated,)
     filter_backends = [DjangoFilterBackend]
