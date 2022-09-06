@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from typing import Dict
 
+from django.conf import settings
 from django.db.models import Count, Prefetch, QuerySet, Sum
 from django.utils import timezone
 
@@ -427,4 +428,16 @@ class AdditionLogoDeleteView(DestroyAPIView):
     def get_queryset(self):
         return Logo.objects.active().filter(
             customer_asset__uploaded_by=self.request.user
+        )
+
+
+class DefaultThumbnailListView(APIView):
+    """List view for returning list of default thumbanils."""
+
+    http_method_names = ("get",)
+
+    def get(self, request, *args, **kwargs):
+        return Response(
+            data=settings.DEFAULT_THUMBNAIL_IMAGES,
+            status=HTTP_200_OK,
         )
