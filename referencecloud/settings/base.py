@@ -18,6 +18,11 @@ INVITE_USER_URL = config(
     "INVITE_USER_URL", default="https://localhost:8000/invite-user/"
 )
 VIMEO_BASE_URL = "https://vimeo.com/api/v2/video"
+
+# list of default thumbnail images that we show on video asset create
+DEFAULT_THUMBNAIL_IMAGES = [
+    "https://protkd.com/wp-content/uploads/2017/04/default-image.jpg"
+]
 # ==============================================================================
 # CORE SETTINGS
 # ==============================================================================

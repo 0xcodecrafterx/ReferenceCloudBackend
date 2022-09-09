@@ -12,6 +12,7 @@ from .views import (
     CustomerAssetRetrieveUpdateDestroyAPIView,
     CustomerAssetSearchView,
     CustomerUploadedAssetsCount,
+    DefaultThumbnailListView,
     LogoMakeDefault,
     LogoSearchApiView,
     RatingListView,
@@ -37,4 +38,5 @@ urlpatterns = [
     ),
     path("logo/<str:customerasset_id>/additional/", AdditionLogoCreateView.as_view()),
     path("logo/<str:logo_id>/delete/", AdditionLogoDeleteView.as_view()),
+    path("thumbnails/default/", DefaultThumbnailListView.as_view()),
 ]
