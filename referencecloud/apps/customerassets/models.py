@@ -8,12 +8,15 @@ from django.utils.translation import gettext as _
 
 from referencecloud.apps.core.models import BaseModel
 
+from ..core.utils import FileValidator
 from .queryset import CustomerAssetQuerySet, LogoQuerySet, ThumbnailQuerySet
 from .utils import (
-    AssetTypeValidator,
     asset_file_path,
     fetch_video_thumbnail,
     first_page_as_thumbnail,
+    get_asset_type_allowed_extension,
+    get_asset_type_allowed_mimetype,
+    get_asset_type_allowed_size,
     get_vimeo_video_id,
     get_yt_video_id,
     parse_pdf,
@@ -249,7 +252,19 @@ class CaseStudy(models.Model):
         upload_to=asset_file_path,
         max_length=512,
         help_text=_("Case study file"),
-        validators=[AssetTypeValidator(CustomerAsset.AssetType.CASE_STUDY)],
+        validators=[
+            FileValidator(
+                allowed_extensions=get_asset_type_allowed_extension(
+                    CustomerAsset.AssetType.CASE_STUDY
+                ),
+                allowed_mime_types=get_asset_type_allowed_mimetype(
+                    CustomerAsset.AssetType.CASE_STUDY
+                ),
+                allowed_size=get_asset_type_allowed_size(
+                    CustomerAsset.AssetType.CASE_STUDY
+                ),
+            )
+        ],
     )
 
     class Meta:
@@ -283,7 +298,17 @@ class Logo(models.Model):
         upload_to=asset_file_path,
         help_text=_("Asset logo"),
         max_length=512,
-        validators=[AssetTypeValidator(CustomerAsset.AssetType.LOGO)],
+        validators=[
+            FileValidator(
+                allowed_extensions=get_asset_type_allowed_extension(
+                    CustomerAsset.AssetType.LOGO
+                ),
+                allowed_mime_types=get_asset_type_allowed_mimetype(
+                    CustomerAsset.AssetType.LOGO
+                ),
+                allowed_size=get_asset_type_allowed_size(CustomerAsset.AssetType.LOGO),
+            )
+        ],
     )
     is_default = models.BooleanField(default=False)
     objects = LogoQuerySet.as_manager()
@@ -324,7 +349,19 @@ class Video(models.Model):
         upload_to=asset_file_path,
         help_text=_("Either video or video url are needed."),
         max_length=512,
-        validators=[AssetTypeValidator(CustomerAsset.AssetType.CUSTOMER_VIDEO)],
+        validators=[
+            FileValidator(
+                allowed_extensions=get_asset_type_allowed_extension(
+                    CustomerAsset.AssetType.CUSTOMER_VIDEO
+                ),
+                allowed_mime_types=get_asset_type_allowed_mimetype(
+                    CustomerAsset.AssetType.CUSTOMER_VIDEO
+                ),
+                allowed_size=get_asset_type_allowed_size(
+                    CustomerAsset.AssetType.CUSTOMER_VIDEO
+                ),
+            )
+        ],
         null=True,
         blank=True,
     )

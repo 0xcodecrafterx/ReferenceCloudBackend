@@ -8,6 +8,8 @@ from django.utils.translation import gettext as _
 from safedelete.models import SafeDeleteModel
 from solo.models import SingletonModel
 
+from referencecloud.apps.core.utils import FileValidator, default_image_file_path
+
 
 class BaseModel(SafeDeleteModel):
     """Django base model for use as parent model."""
@@ -90,3 +92,33 @@ class Settings(SingletonModel):
     is_company_list_from_rapid_api = models.BooleanField(
         default=False, verbose_name="Company list from rapid api"
     )
+
+
+class DefaultImage(BaseModel):
+    """
+    This is a model for storing default images for use across the application.
+    Use an appropriate image_type.
+    """
+
+    class ImageType(models.IntegerChoices):
+        THUMBNAILS = 1, _("Thumbnails")
+
+    image_type = models.PositiveSmallIntegerField(
+        choices=ImageType.choices,
+        help_text=_("Image type for this asset default image."),
+    )
+    image_file = models.FileField(
+        upload_to=default_image_file_path,
+        help_text=_("Default image file"),
+        max_length=512,
+    )
+
+    def __repr__(self):
+        """repr() for DefaultImage object."""
+        return f"<Video: {self.id} - {self.get_image_type_display()}>"
+
+    __str__ = __repr__
+
+    def clean(self):
+        """Override clean for custom validation."""
+        pass

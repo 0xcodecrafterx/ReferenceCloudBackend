@@ -3,9 +3,9 @@ from rest_framework.fields import CurrentUserDefault
 
 from referencecloud.apps.company.models import Company, CompanyIndustry
 from referencecloud.apps.core.serializers import BaseModelSerializer
-from referencecloud.apps.core.utils import get_company_size
 from referencecloud.apps.customers.models import Customer
 
+from ..company.utils import get_company_size
 from .models import (
     CaseStudy,
     CustomerAsset,

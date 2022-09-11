@@ -3,7 +3,7 @@ from django.contrib import admin
 from safedelete.admin import SafeDeleteAdmin
 from solo.admin import SingletonModelAdmin
 
-from .models import Settings
+from .models import DefaultImage, Settings
 
 admin.site.register(Settings, SingletonModelAdmin)
 
@@ -35,3 +35,10 @@ class BaseAdmin(SafeDeleteAdmin):
         Ensure we track which user deleted the particular instance.
         """
         obj.delete(user=request.user)
+
+
+@admin.register(DefaultImage)
+class DefaultImageAdmin(BaseAdmin):
+    list_display = ("id", "get_image_type_display")
+    list_filter = ("image_type",)
+    readonly_fields = ("id",)

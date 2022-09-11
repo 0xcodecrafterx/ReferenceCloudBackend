@@ -7,9 +7,9 @@ from rest_framework import serializers
 from referencecloud.apps.accounts.models import User
 from referencecloud.apps.accounts.serializers import UserCreateSerializer
 from referencecloud.apps.core.serializers import BaseModelSerializer
-from referencecloud.apps.core.utils import get_company_size
 
 from .models import Company, CompanyIndustry
+from .utils import get_company_size
 
 
 class CompanyCreateSerializer(BaseModelSerializer):
