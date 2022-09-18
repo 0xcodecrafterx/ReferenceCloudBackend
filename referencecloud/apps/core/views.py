@@ -13,7 +13,7 @@ class DefaultThumbnailListView(APIView, CustomPagination):
 
     def get(self, request, *args, **kwargs):
         default_images = DefaultImage.objects.filter(
-            image_type=DefaultImage.ImageType.THUMBNAILS
+            image_type=DefaultImage.ImageType.THUMBNAIL
         ).all()
 
         results = self.paginate_queryset(default_images, request, view=self)

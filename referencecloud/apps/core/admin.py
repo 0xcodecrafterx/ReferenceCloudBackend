@@ -39,6 +39,6 @@ class BaseAdmin(SafeDeleteAdmin):
 
 @admin.register(DefaultImage)
 class DefaultImageAdmin(BaseAdmin):
-    list_display = ("id", "get_image_type_display")
-    list_filter = ("image_type",)
-    readonly_fields = ("id",)
+    list_display = ("id", "image_type")
+    list_filter = ("image_type", "is_active")
+    readonly_fields = ("id", "external_id", "deleted_on", "created_at", "updated_at")

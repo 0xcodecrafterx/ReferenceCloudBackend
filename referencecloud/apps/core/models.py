@@ -9,6 +9,7 @@ from safedelete.models import SafeDeleteModel
 from solo.models import SingletonModel
 
 from referencecloud.apps.core.utils import FileValidator, default_image_file_path
+from referencecloud.apps.customerassets.utils import get_asset_type_allowed_extension
 
 
 class BaseModel(SafeDeleteModel):
@@ -101,11 +102,11 @@ class DefaultImage(BaseModel):
     """
 
     class ImageType(models.IntegerChoices):
-        THUMBNAILS = 1, _("Thumbnails")
+        THUMBNAIL = 1, _("Thumbnail")
 
     image_type = models.PositiveSmallIntegerField(
         choices=ImageType.choices,
-        help_text=_("Image type for this asset default image."),
+        help_text=_("Image type for this default image."),
     )
     image_file = models.FileField(
         upload_to=default_image_file_path,
@@ -115,7 +116,7 @@ class DefaultImage(BaseModel):
 
     def __repr__(self):
         """repr() for DefaultImage object."""
-        return f"<Video: {self.id} - {self.get_image_type_display()}>"
+        return f"<Default Image: {self.id} - {self.get_image_type_display()}>"
 
     __str__ = __repr__
 
