@@ -3,23 +3,19 @@ import os
 import uuid
 from urllib.parse import parse_qs, urlparse
 
-from django import forms
 from django.conf import settings
 from django.core.files.uploadedfile import InMemoryUploadedFile
-from django.utils.deconstruct import deconstructible
 
 import fitz
-import magic
 import requests
 from pdf2image import convert_from_bytes
 from PIL import Image
-from rest_framework import serializers
 
 from referencecloud.apps.core.utils import download_image
 
 
 def asset_base_path(customer_asset_instance):
-    # returns company/company_external_id
+    # final path is company/company_external_id
     return f"{settings.COMPANY_ASSETS_BASE_PATH}/{customer_asset_instance.company.external_id}/customer_assets"
 
 
@@ -31,29 +27,6 @@ def asset_file_path(instance, filename):
     return f"{base_path}/{ca_instance.external_id}/{uuid.uuid4().hex}{file_extension}"
 
 
-@deconstructible
-class AssetTypeValidator:
-    def __init__(self, asset_type):
-        self.ALLOWED_EXTENSIONS = get_asset_type_allowed_extension(asset_type)
-        self.ALLOWED_MIME_TYPES = get_asset_type_allowed_mimetype(asset_type)
-        self.ALLOWED_SIZE = get_asset_type_allowed_size(asset_type)
-
-    def __call__(self, file):
-        ext = os.path.splitext(file.name.lower())[1]
-        if ext not in self.ALLOWED_EXTENSIONS:
-            message = "Files with `%s` extension is not supported" % (ext)
-            raise forms.ValidationError(message) or serializers.ValidationError(message)
-        mime_type = magic.from_buffer(file.read(), mime=True)
-        if mime_type not in self.ALLOWED_MIME_TYPES:
-            message = "File is not supported"
-            raise forms.ValidationError(message) or serializers.ValidationError(message)
-        if file.size > self.ALLOWED_SIZE:
-            message = "The size of file should be less than {} MB".format(
-                self.ALLOWED_SIZE // (1024 * 1024)
-            )
-            raise forms.ValidationError(message) or serializers.ValidationError(message)
-
-
 def get_asset_type_allowed_extension(asset_type):
     from .models import CustomerAsset
 
@@ -63,7 +36,7 @@ def get_asset_type_allowed_extension(asset_type):
         CustomerAsset.AssetType.TESTIMONIAL.value: [".pdf"],
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: [".mp4"],
         CustomerAsset.AssetType.USER_REVIEW.value: [""],
-    }.get(asset_type, "")
+    }.get(asset_type, [])
 
 
 def get_asset_type_allowed_mimetype(asset_type):
@@ -76,7 +49,7 @@ def get_asset_type_allowed_mimetype(asset_type):
         CustomerAsset.AssetType.TESTIMONIAL.value: ["pdf"],
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: ["video/mp4"],
         CustomerAsset.AssetType.USER_REVIEW.value: [""],
-    }.get(asset_type, "")
+    }.get(asset_type, [])
 
 
 def get_asset_type_allowed_size(asset_type):
@@ -88,7 +61,7 @@ def get_asset_type_allowed_size(asset_type):
         CustomerAsset.AssetType.TESTIMONIAL.value: (1024 * 1024) * 5,
         CustomerAsset.AssetType.CUSTOMER_VIDEO.value: (1024 * 1024) * 5,
         CustomerAsset.AssetType.USER_REVIEW.value: (1024 * 1024) * 5,
-    }.get(asset_type, "")
+    }.get(asset_type, 0)
 
 
 def parse_pdf(pdf_file, in_memory=False):

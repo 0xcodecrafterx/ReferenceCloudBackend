@@ -1,11 +1,13 @@
 from rest_framework import serializers
-from rest_framework.fields import CurrentUserDefault
+from rest_framework.fields import CurrentUserDefault, UUIDField
 
 from referencecloud.apps.company.models import Company, CompanyIndustry
 from referencecloud.apps.core.serializers import BaseModelSerializer
-from referencecloud.apps.core.utils import get_company_size
 from referencecloud.apps.customers.models import Customer
 
+from ..company.utils import get_company_size
+from ..core.fields import ExternalIdPrimaryKeyRelatedField
+from ..core.models import DefaultImage
 from .models import (
     CaseStudy,
     CustomerAsset,
@@ -131,6 +133,12 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
     customer = serializers.SlugRelatedField(
         slug_field="external_id", queryset=Customer.objects.active(), required=False
     )
+    default_thumbnail = ExternalIdPrimaryKeyRelatedField(
+        queryset=DefaultImage.objects.filter(
+            image_type=DefaultImage.ImageType.THUMBNAIL
+        ).all(),
+        required=False,
+    )
 
     def __init__(self, *args, **kwargs):
         _ = super(CustomerAssetCreateSerializer, self).__init__(*args, **kwargs)
@@ -177,11 +185,13 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             "uploaded_by",
             "thumbnails",
             "tags",
+            "default_thumbnail",
         )
 
     def create(self, validated_data):
         asset_type_data = validated_data.pop(self.asset_type_field, None)
         thumbnails = validated_data.pop("thumbnails", None)
+        default_thumbnail = validated_data.pop("default_thumbnail", None)
         company_size = validated_data.pop("company_size")
         company_name = validated_data.pop("company_name")
         company_industry = validated_data.pop("company_industry")
@@ -212,6 +222,12 @@ class CustomerAssetCreateSerializer(BaseModelSerializer):
             for thumbnail in thumbnails:
                 thumbnail.update({"customer_asset": customer_asset_instance})
                 Thumbnail.objects.create(**thumbnail)
+
+        if default_thumbnail:
+            Thumbnail(
+                file=default_thumbnail.image_file,
+                customer_asset=customer_asset_instance,
+            ).save()
 
         # till this point all serializer validations have already been run
         if asset_type_data:

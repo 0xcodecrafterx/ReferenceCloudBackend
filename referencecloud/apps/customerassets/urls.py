@@ -1,5 +1,6 @@
 from django.urls import path
 
+from ..core.views import DefaultThumbnailListView
 from .views import (
     AdditionLogoCreateView,
     AdditionLogoDeleteView,
@@ -12,7 +13,6 @@ from .views import (
     CustomerAssetRetrieveUpdateDestroyAPIView,
     CustomerAssetSearchView,
     CustomerUploadedAssetsCount,
-    DefaultThumbnailListView,
     LogoMakeDefault,
     LogoSearchApiView,
     RatingListView,

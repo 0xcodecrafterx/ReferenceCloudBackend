@@ -1,4 +1,7 @@
+from django.core.exceptions import ObjectDoesNotExist
+
 from rest_framework import serializers
+from rest_framework.relations import PrimaryKeyRelatedField
 
 
 class CurrentCompanyDefault(serializers.CurrentUserDefault):
@@ -72,3 +75,22 @@ class ReferencePageCustomerAssetSlugRelatedField(serializers.SlugRelatedField):
         queryset = queryset.filter(reference_page__created_by=request.user)
 
         return queryset
+
+
+class ExternalIdPrimaryKeyRelatedField(PrimaryKeyRelatedField):
+    """
+    Enables us to use external id as primary key in serializer.
+    """
+
+    def to_internal_value(self, data):
+        if self.pk_field is not None:
+            data = self.pk_field.to_internal_value(data)
+        queryset = self.get_queryset()
+        try:
+            if isinstance(data, bool):
+                raise TypeError
+            return queryset.get(external_id=data)
+        except ObjectDoesNotExist:
+            self.fail("does_not_exist", pk_value=data)
+        except (TypeError, ValueError):
+            self.fail("incorrect_type", data_type=type(data).__name__)
